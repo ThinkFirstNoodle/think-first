@@ -11,7 +11,7 @@
   try { if (localStorage.getItem(KEY)) return un(); localStorage.setItem(KEY, '1'); } catch (e) {}
   var SUB = 'Family';
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (page !== 'families.html') { if (window.TFIntroPages) return TFIntroPages[page === 'noodle.html' ? 'home' : 'school'](un, still); return un(); }
+  if (page !== 'families.html') { if (window.TFIntroPages) return TFIntroPages[page === 'schools.html' ? 'school' : 'home'](un, still); return un(); }
   var css = document.createElement('style');
   css.textContent = [
     '.tfi{position:fixed;inset:0;z-index:9999;background:#F7F3EA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;cursor:pointer;transition:opacity .45s ease,transform .45s ease;overflow:hidden}',
