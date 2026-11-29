@@ -110,10 +110,17 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
         <div class="kpi"><div class="l">Students in classes</div><div class="v">${a.reduce((x, s) => x + +s.members, 0)}</div><div class="d">${a.reduce((x, s) => x + +s.downloads, 0)} downloads</div></div>
         <div class="kpi"><div class="l">New enquiries</div><div class="v">${enquiries.filter(isNew).length}</div><div class="d">from the Schools page</div></div></div>
       <div class="card hb"><div class="hbi">📘</div><div style="flex:1"><h2>The Owner's Handbook</h2><p class="small muted" style="margin:2px 0 0">Your private guide: the map, what to do when a school pays, testing, catching bugs, what expires. Only you can open it.</p></div>
-        <button class="btn pri" id="hbDl">Download PDF</button><label class="btn" style="cursor:pointer">Upload new version<input type="file" id="hbUp" accept="application/pdf" hidden></label></div>
+        <button class="btn pri" id="hbView">Read handbook</button><button class="btn" id="hbDl">Download PDF</button><label class="btn" style="cursor:pointer">Upload new version<input type="file" id="hbUp" accept="application/pdf" hidden></label></div>
       <div class="tabs"><button data-t="schools" aria-pressed="${tab === 'schools'}">Schools<span class="n">${schools.length}</span></button><button data-t="enq" aria-pressed="${tab === 'enq'}">Enquiries<span class="n">${enquiries.filter(isNew).length}</span></button><button data-t="new" aria-pressed="${tab === 'new'}">Activate a school</button></div>
       <div id="pane"></div>`;
     app.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; draw(); }));
+    $('hbView').onclick = async () => {
+      if (DEMO) return toast('Sample mode: sign in to read your handbook');
+      const { data, error } = await sb.storage.from('owner').createSignedUrl(HB, 3600);
+      if (error) return toast(/not found/i.test(error.message) ? 'No handbook uploaded yet: use Upload new version' : error.message);
+      app.innerHTML = `<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn" id="hbBack">&larr; Back to dashboard</button><a class="btn" href="${data.signedUrl}" target="_blank" rel="noopener">Open in new tab</a></div><iframe src="${data.signedUrl}" title="Owner's Handbook" style="width:100%;height:calc(100vh - 140px);border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>`;
+      $('hbBack').onclick = () => draw();
+    };
     $('hbDl').onclick = async () => {
       if (DEMO) return toast('Sample mode: sign in to download your handbook');
       const { data, error } = await sb.storage.from('owner').createSignedUrl(HB, 120, { download: HB });
