@@ -24,7 +24,7 @@ window.TFIntroPages = (function () {
   function pop(letters) { return letters.split('').map(function (c, i) { return '<i style="--i:' + i + '">' + (c === ' ' ? '&nbsp;' : c) + '</i>'; }).join(''); }
 
   // ---------- Home: hyperspace tunnel through everything we've made, ending at Noodle ----------
-  function home(un, still) {
+  function home(un, still) { return un();
     var IMGS = ['families/app-activity.jpg', 'families/app-pair.jpg', 'tunnel/t1.jpg', 'families/app-signin.jpg', 'tunnel/t2.jpg', 'families/app-settings.jpg', 'tunnel/t3.jpg', 'tunnel/t4.jpg', 'tunnel/t5.jpg', 'families/iphone-app.png'];
     var S = shell(un, 'tfh',
       '.tfh{background:#1F1B16;perspective:700px;perspective-origin:50% 50%}' +
