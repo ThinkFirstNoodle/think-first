@@ -10,148 +10,150 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="See how your class uses AI: who tries first, who leans on it, and in which subjects.">
 <style>
-:root{--ink:#16161A;--ink2:#4A4A52;--ink3:#8A8A93;--line:#E9E3D6;--bg:#F6F1E7;--card:#FFFFFF;--lime:#CFDD3C;--limeS:#F3F7D4;--good:#2F8A43;--goodS:#E6F4EA;--ok:#B58A12;--okS:#FBF3DC;--warn:#D9731E;--warnS:#FCEBDD;--bad:#C9372C;--badS:#FBE4E2;--blue:#3A6FD8;--blueS:#E7EEFC;
-  --serif:"New York",ui-serif,Georgia,serif;--sans:-apple-system,"SF Pro Text","SF Pro Display",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;--shadow:0 1px 2px rgba(20,20,30,.04),0 8px 24px -12px rgba(20,20,30,.12)}
+:root{--ink:#1D1D1F;--ink2:#55555B;--ink3:#8A8A90;--line:#E2DACA;--line2:#D6CCB8;--bg:#F7F3EA;--card:#FBF8F1;--lime:#CFDD3C;--limeS:#EEF2C8;--good:#2E7D45;--goodS:#E3EFE2;--ok:#9A7410;--okS:#F4EBCF;--warn:#C4621A;--warnS:#F6E3D2;--bad:#C0392B;--badS:#F5DEDA;--blue:#2F5BD3;--blueS:#E4EAF8;
+  --serif:-apple-system,"SF Pro Display",system-ui,sans-serif;--sans:-apple-system,"SF Pro Text",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;--shadow:none}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
-a{color:var(--blue)}
-.shell{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+a{color:var(--ink);text-underline-offset:3px}
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
 @media (max-width:980px){.shell{grid-template-columns:1fr}.side{display:none}}
 .side[hidden]{display:none!important}
-.side{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 16px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.01em;padding:4px 8px 18px}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;color:var(--lime);font:800 13px var(--sans);font-style:normal}
+.side{position:sticky;top:0;height:100vh;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.01em;padding:2px 6px 16px}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--ink);display:grid;place-items:center;color:var(--lime);font:800 12px var(--sans);font-style:normal}
 .logo small{display:block;font-weight:500;color:var(--ink3);font-size:12px;margin-top:-2px}
-.side h6{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:14px 8px 8px}
-.cls{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:10px;cursor:pointer;text-align:left;font-weight:600;font-size:14px}
-.cls:hover{background:var(--bg)}.cls[aria-current=true]{background:var(--ink);color:#fff}
+.side h6{font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:12px 8px 6px}
+.cls{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left;font-weight:550;font-size:14px}
+.cls:hover{background:#EFE9DC}.cls[aria-current=true]{background:var(--ink);color:#fff}
 .cls .sw{width:10px;height:10px;border-radius:3px;flex:none}
-.cls .c{margin-left:auto;font:600 11px var(--mono);opacity:.55}
-.newcls{display:flex;gap:6px;margin:10px 4px 0}.newcls input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.cls .c{margin-left:auto;font:500 11px var(--mono);opacity:.5}
+.newcls{display:flex;gap:6px;margin:10px 4px 0}.newcls input{flex:1;min-width:0;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 10px;font-size:14px}
 .side .foot{margin-top:auto;font-size:12px;color:var(--ink3);padding:12px 8px 0;border-top:1px solid var(--line);line-height:1.5}
-.side .me{display:flex;align-items:center;gap:10px;padding:12px 8px 0;font-size:13px}
+.side .me{display:flex;align-items:center;gap:10px;padding:12px 8px;font-size:13px}
 .side .me b{display:block;font-size:14px}
-.av{width:32px;height:32px;border-radius:50%;background:var(--limeS);display:grid;place-items:center;font-weight:700;color:#5B6410;flex:none}
+.av{width:30px;height:30px;border-radius:50%;background:#E8E1D1;display:grid;place-items:center;font-weight:650;font-size:12px;color:var(--ink2);flex:none}
 .main{min-width:0}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 32px;background:rgba(246,241,231,.86);backdrop-filter:saturate(1.6) blur(14px)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 36px;background:rgba(247,243,234,.92);backdrop-filter:blur(10px);border-bottom:1px solid transparent}
 .top .sp{flex:1}
-.wrap{max-width:1280px;margin:0 auto;padding:8px 32px 48px}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
-.btn:hover{border-color:#cfcfd6}
+.wrap{max-width:1180px;margin:0 auto;padding:8px 36px 56px}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:550;font-size:14px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ink3)}
 .btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
 .btn.lime{background:var(--lime);border-color:var(--lime)}
 .btn.ghost{border-color:transparent;background:none;color:var(--ink2)}
 .btn.danger{color:var(--bad)}
-.btn.sm{padding:6px 10px;font-size:13px}
-h1{font:500 36px/1.1 var(--serif);letter-spacing:-.02em;margin:0}
-h2{font:600 19px/1.2 var(--serif);letter-spacing:-.01em;margin:0}
-.ch{display:flex;align-items:center;gap:10px;margin-bottom:14px}.ch .sub{margin-left:auto}
+.btn.sm{padding:5px 10px;font-size:13px}
+h1{font:700 30px/1.15 var(--serif);letter-spacing:-.02em;margin:0}
+h2{font:650 16px/1.3 var(--sans);letter-spacing:-.005em;margin:0}
+.ch{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.ch .sub{margin-left:auto}
 .sub{color:var(--ink3);font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
-.grid{display:grid;gap:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.grid{display:grid;gap:14px;margin-bottom:14px}
 .k4{grid-template-columns:repeat(4,1fr)}.k2{grid-template-columns:1.5fr 1fr}.k3{grid-template-columns:repeat(3,1fr)}.k11{grid-template-columns:1fr 1fr}
 @media (max-width:1100px){.k4{grid-template-columns:1fr 1fr}.k2,.k3,.k11{grid-template-columns:1fr}}
-.hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:6px 0 20px}
+.hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0 18px}
 .hero .t{flex:1;min-width:280px}
-.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 6px 6px 12px;font:700 15px var(--mono);letter-spacing:.12em}
-.chip button{border:0;background:var(--bg);border-radius:7px;padding:4px 8px;cursor:pointer;font:600 12px var(--sans);letter-spacing:0}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:4px 4px 4px 10px;font:650 14px var(--mono);letter-spacing:.1em}
+.chip button{border:0;background:var(--bg);border-radius:6px;padding:3px 8px;cursor:pointer;font:550 12px var(--sans);letter-spacing:0}
 .meta{color:var(--ink3);font-size:14px;margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.seg{display:inline-flex;background:#ECE5D6;border-radius:10px;padding:3px}
-.seg button{border:0;background:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2)}
-.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.kpi{position:relative;overflow:hidden}
-.kpi .l{display:flex;align-items:center;gap:8px;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
-.kpi .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:15px}
-.kpi .v{font-size:38px;font-weight:780;letter-spacing:-.035em;margin-top:10px;line-height:1}
-.kpi .v small{font-size:18px;color:var(--ink3);font-weight:600}
+.seg{display:inline-flex;background:#EAE3D3;border-radius:8px;padding:3px}
+.seg button{border:0;background:none;border-radius:6px;padding:5px 11px;cursor:pointer;font-size:13px;font-weight:550;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+/* summary strip: four numbers in one box */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+@media (max-width:900px){.stats{grid-template-columns:1fr 1fr}}
+.kpi{padding:18px 20px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0}
+@media (max-width:900px){.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}}
+.kpi .l{font:550 13px var(--sans);color:var(--ink2)}
+.kpi .v{font:700 34px/1 var(--serif);letter-spacing:-.03em;margin-top:10px}
+.kpi .v small{font-size:16px;color:var(--ink3);font-weight:550;letter-spacing:0;margin-left:2px}
 .kpi .d{font-size:13px;color:var(--ink3);margin-top:8px}
-.kpi svg.spark{position:absolute;right:18px;top:52px;opacity:.9}
-.delta{font-weight:650}.delta.good{color:var(--good)}.delta.bad{color:var(--bad)}
-.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:650;white-space:nowrap}
-.b-good{background:var(--goodS);color:var(--good)}.b-ok{background:var(--okS);color:var(--ok)}.b-warn{background:var(--warnS);color:var(--warn)}.b-bad{background:var(--badS);color:var(--bad)}.b-none{background:#F0F0F3;color:var(--ink3)}
-.bar{position:relative;height:8px;border-radius:8px;background:#EFEFF3;overflow:hidden}
-.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:var(--ink)}
+.delta{font-weight:600}.delta.good{color:var(--good)}.delta.bad{color:var(--bad)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;color:var(--ink2)}
+.pill::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.b-good::before{background:var(--good)}.b-ok::before{background:#D3A21A}.b-warn::before{background:var(--warn)}.b-bad::before{background:var(--bad)}.b-none::before{background:#C9C3B6}
+.bar{position:relative;height:6px;border-radius:6px;background:#E9E2D2;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+th{text-align:left;font:550 12px var(--sans);color:var(--ink3);padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
 th.num,td.num{text-align:right}
-td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
 tbody tr:last-child td{border-bottom:0}
-tr.row{cursor:pointer}tr.row:hover td{background:#FAFAFC}
+tr.row{cursor:pointer}tr.row:hover td{background:#F3EEE2}
 .who{display:flex;align-items:center;gap:10px}
-.tag{display:inline-block;font-size:12px;color:var(--ink2);background:#F2F2F6;border-radius:6px;padding:2px 8px;margin:1px 3px 1px 0}
+.tag{display:inline-block;font-size:12px;color:var(--ink2);background:#EFE9DC;border-radius:5px;padding:2px 7px;margin:1px 3px 1px 0}
 .muted{color:var(--ink3)}.small{font-size:13px}.mono{font-family:var(--mono)}
 .list{display:flex;flex-direction:column}
-.li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border-bottom:0}
+.li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.li:last-child{border-bottom:0}
 .li .x{margin-left:auto;text-align:right;font-size:13px}
-.feed .dot{width:8px;height:8px;border-radius:50%;flex:none}
-.empty-c{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink3);padding:28px 10px;font-size:14px;gap:6px;min-height:160px}
-.empty-c .e{font-size:28px;opacity:.6}
-.onb{display:grid;grid-template-columns:1.1fr 1fr;gap:0;padding:0;overflow:hidden;margin-bottom:16px}
+.feed .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.empty-c{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink3);padding:24px 10px;font-size:14px;gap:4px;min-height:140px}
+.empty-c .e{display:none}
+.onb{display:grid;grid-template-columns:1.1fr 1fr;gap:0;padding:0;overflow:hidden;margin-bottom:14px}
 @media (max-width:1100px){.onb{grid-template-columns:1fr}}
-.onb .l{padding:32px;background:var(--ink);color:#fff;position:relative}
-.onb .l .lab{font:600 12px var(--mono);letter-spacing:.14em;color:var(--lime);text-transform:uppercase}
-.onb .bigcode{font:800 76px/1 var(--mono);letter-spacing:.12em;margin:16px 0 18px}
-.onb .l p{color:#B8B8C2;margin:0 0 20px;max-width:440px}
-.onb .r{padding:32px}
-.step{display:flex;gap:14px;margin-bottom:20px}
-.step .n{width:32px;height:32px;border-radius:10px;background:var(--limeS);color:#5B6410;display:grid;place-items:center;font-weight:800;flex:none}
+.onb .l{padding:30px;background:var(--ink);color:#fff;position:relative}
+.onb .l .lab{font:600 12px var(--sans);letter-spacing:.06em;color:var(--lime);text-transform:uppercase}
+.onb .bigcode{font:750 72px/1 var(--mono);letter-spacing:.12em;margin:14px 0 16px}
+.onb .l p{color:#B8B8C0;margin:0 0 20px;max-width:440px}
+.onb .r{padding:30px}
+.step{display:flex;gap:14px;margin-bottom:18px}
+.step .n{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-weight:650;font-size:13px;flex:none}
 .step b{display:block}.step span{color:var(--ink3);font-size:14px}
-.notice{border:1px solid #E7E1B8;background:#FCFBEF;border-radius:12px;padding:12px 16px;font-size:14px;margin:0 0 16px}
+.notice{border:1px dashed var(--line2);background:transparent;border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px;color:var(--ink2)}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.field label{font-size:13px;font-weight:600;color:var(--ink2)}
-.field input{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff}
-.login{max-width:440px;margin:10vh auto}
-.back{border:0;background:none;color:var(--ink3);cursor:pointer;padding:0;margin:4px 0 14px;font-weight:600}
+.field label{font-size:13px;font-weight:550;color:var(--ink2)}
+.field input{border:1px solid var(--line2);border-radius:8px;padding:10px 12px;background:#fff}
+.login{max-width:420px;margin:10vh auto}
+.back{border:0;background:none;color:var(--ink3);cursor:pointer;padding:0;margin:6px 0 12px;font-weight:550}
 svg text{font-family:var(--sans)}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--ink3);margin-top:8px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.privacy{font-size:12px;color:var(--ink3);margin-top:24px;line-height:1.6;max-width:900px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
-.proj{position:fixed;inset:0;z-index:40;background:#0E0E11;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink3);margin-top:8px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.privacy{font-size:12px;color:var(--ink3);margin-top:22px;line-height:1.6;max-width:860px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:9px 15px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.proj{position:fixed;inset:0;z-index:40;background:#141416;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
 .proj.on{display:flex}
-.proj .lab{font:600 18px var(--mono);letter-spacing:.2em;color:var(--lime)}
-.proj .code{font:800 min(22vw,260px)/1 var(--mono);letter-spacing:.1em;margin:10px 0}
+.proj .lab{font:600 18px var(--sans);letter-spacing:.08em;color:var(--lime);text-transform:uppercase}
+.proj .code{font:750 min(22vw,260px)/1 var(--mono);letter-spacing:.1em;margin:10px 0}
 .proj .steps{display:flex;gap:40px;font-size:22px;color:#C8C8D0;margin-top:20px;flex-wrap:wrap;justify-content:center}
 .proj .steps b{color:#fff}
-.proj .x{position:absolute;top:24px;right:28px;border:1px solid #333;background:none;color:#fff;border-radius:10px;padding:8px 14px;cursor:pointer}
+.proj .x{position:absolute;top:24px;right:28px;border:1px solid #444;background:none;color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer}
 .heat td{padding:0;border:0}
 .dog{display:block}.nd{display:block}
-.logo .nd{width:44px;margin:-6px 0 -4px -4px}
-.mood{display:grid;grid-template-columns:200px 1fr auto;gap:22px;align-items:center;background:linear-gradient(135deg,#FFFDF6,#F7F2E4);border:1px solid var(--line);border-radius:22px;padding:18px 26px 18px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
-@media (max-width:900px){.mood{grid-template-columns:120px 1fr}}
-.mood .nd{width:200px;margin:-14px 0 -18px}
-.bub{position:relative;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:14px 18px;font:500 20px/1.35 var(--serif);max-width:640px;box-shadow:0 6px 0 rgba(22,22,26,.08)}
-.bub::before{content:'';position:absolute;left:-12px;top:26px;border:10px solid transparent;border-right-color:var(--ink);border-left:0}
-.bub::after{content:'';position:absolute;left:-8px;top:28px;border:8px solid transparent;border-right-color:#fff;border-left:0}
-.bub small{display:block;font:500 13px var(--sans);color:var(--ink3);margin-top:6px}
-.mood .tip{font-size:13px;color:var(--ink3);max-width:220px}
-.mood .tip b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
-.empty-c .nd{width:120px;margin-bottom:4px}
-.onb .nd{width:220px;position:absolute;right:20px;bottom:-6px}
-.login .nd{width:150px;margin:-10px auto 6px}
-.cls .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;flex:none}
-.cls .lv{width:8px;height:8px;border-radius:50%;background:#2F8A43;box-shadow:0 0 0 3px rgba(47,138,67,.2);margin-left:-4px}
-.classic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none}
-.live{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:14px 18px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
-.live.on{background:linear-gradient(135deg,#EEF8EF,#F7FBF2);border-color:#BFE3C5}
-.live .pulse{width:12px;height:12px;border-radius:50%;background:#A0A0A8;flex:none}
-.live.on .pulse{background:#2F8A43;animation:pul 1.6s infinite}
-@keyframes pul{0%{box-shadow:0 0 0 0 rgba(47,138,67,.5)}100%{box-shadow:0 0 0 12px rgba(47,138,67,0)}}
-.live .tx{flex:1;min-width:240px}.live .tx b{display:block;font-size:15px}.live .tx span{font-size:13px;color:var(--ink3)}
-.live select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-weight:600;font-size:14px}
-.live .adj{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.live input[type=time]{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff}
-.btn.go{background:#2F8A43;border-color:#2F8A43;color:#fff}.btn.stop{background:#fff;color:var(--bad);border-color:#F1C4BF}
-.modal{position:fixed;inset:0;z-index:45;background:rgba(20,20,26,.45);display:none;align-items:center;justify-content:center;padding:20px}
+.logo .nd{width:40px;margin:-6px 0 -4px -4px}
+/* summary line with a small Noodle */
+.mood{display:flex;align-items:center;gap:16px;padding:4px 0 16px;margin-bottom:2px}
+.mood .nd{width:84px;margin:-10px 0 -12px;flex:none}
+.bub{font:500 19px/1.4 var(--serif);letter-spacing:-.01em;max-width:760px}
+.bub b{font-weight:700}
+.bub small{display:block;font:400 13px var(--sans);color:var(--ink3);margin-top:3px}
+.mood .tip{display:none}
+.empty-c .nd{width:96px;margin-bottom:4px}
+.onb .nd{width:200px;position:absolute;right:20px;bottom:-6px}
+.login .nd{width:130px;margin:-10px auto 6px}
+.cls .ic{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:12px;flex:none}
+.cls .lv{width:7px;height:7px;border-radius:50%;background:#3FA35A;margin-left:-4px}
+.classic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none}
+.live{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.live.on{border-color:#B9D9BF;background:#EEF5EC}
+.live .pulse{width:10px;height:10px;border-radius:50%;background:#B5AE9F;flex:none}
+.live.on .pulse{background:var(--good)}
+.live .tx{flex:1;min-width:240px}.live .tx b{display:block;font-size:15px;font-weight:650}.live .tx span{font-size:13px;color:var(--ink3)}
+.live select{border:1px solid var(--line2);border-radius:8px;padding:7px 10px;background:#fff;font-weight:550;font-size:14px}
+.live .adj{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.live input[type=time]{border:1px solid var(--line2);border-radius:8px;padding:5px 8px;background:#fff}
+.btn.go{background:var(--ink);border-color:var(--ink);color:#fff}.btn.stop{background:#fff;color:var(--bad);border-color:#E6C2BC}
+.modal{position:fixed;inset:0;z-index:45;background:rgba(20,20,22,.4);display:none;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
-.modal .box{background:#fff;border-radius:20px;padding:26px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
+.modal .box{background:#fff;border-radius:14px;padding:24px;width:min(520px,100%);max-height:90vh;overflow:auto}
 .emo{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:6px 0 14px}
-.emo button{border:1px solid var(--line);background:#fff;border-radius:10px;height:40px;font-size:20px;cursor:pointer}
-.emo button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.emo button{border:1px solid var(--line);background:#fff;border-radius:8px;height:38px;font-size:19px;cursor:pointer}
+.emo button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 .cols{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
-.cols button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.cols button{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line2);cursor:pointer}
 .cols button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 .danger-zone{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.hbars .r{display:grid;grid-template-columns:150px 1fr 90px;gap:12px;align-items:center;margin:9px 0}
 </style>
 </head>
 <body>
@@ -280,26 +282,23 @@ svg text{font-family:var(--sans)}
     const rows = [...Array(days)].map((_, i) => { const a = start + i * DAY, d = evs.filter((e) => e.ts >= a && e.ts < a + DAY); return { a, n: d.length, t: d.filter((e) => e.tried).length }; });
     const max = Math.max(4, ...rows.map((r) => r.n)), y = (v) => h - 26 - (v / max) * (h - 46);
     let s = `<svg viewBox="0 0 ${W} ${h}" width="100%" role="img" aria-label="Questions per day">`;
-    [0, .5, 1].forEach((f) => { const v = Math.round(max * f); s += `<line x1="${pad}" x2="${W - pad}" y1="${y(v)}" y2="${y(v)}" stroke="#EFEFF3"/><text x="${pad - 8}" y="${y(v) + 4}" font-size="10" fill="#8A8A93" text-anchor="end">${v}</text>`; });
+    [0, .5, 1].forEach((f) => { const v = Math.round(max * f); s += `<line x1="${pad}" x2="${W - pad}" y1="${y(v)}" y2="${y(v)}" stroke="#E9E2D2"/><text x="${pad - 8}" y="${y(v) + 4}" font-size="10" fill="#8A8A93" text-anchor="end">${v}</text>`; });
     rows.forEach((r, i) => { const x = pad + i * bw + bw * .18, w = bw * .64;
-      if (r.n) s += `<rect x="${x}" y="${y(r.n)}" width="${w}" height="${y(0) - y(r.n)}" rx="4" fill="#F1B9B3"/><rect x="${x}" y="${y(r.t)}" width="${w}" height="${y(0) - y(r.t)}" rx="4" fill="#16161A"/>`;
+      if (r.n) s += `<rect x="${x}" y="${y(r.n)}" width="${w}" height="${y(0) - y(r.n)}" rx="4" fill="#DCD2BE"/><rect x="${x}" y="${y(r.t)}" width="${w}" height="${y(0) - y(r.t)}" rx="4" fill="#1D1D1F"/>`;
       if (days <= 14 || i % 3 === 0) s += `<text x="${x + w / 2}" y="${h - 8}" font-size="10" fill="#8A8A93" text-anchor="middle">${new Date(r.a).toLocaleDateString([], days <= 7 ? { weekday: 'short' } : { month: 'numeric', day: 'numeric' })}</text>`; });
-    return s + `</svg><div class="legend"><span><i style="background:#16161A"></i>Tried first</span><span><i style="background:#F1B9B3"></i>Asked AI straight away</span></div>`;
+    return s + `</svg><div class="legend"><span><i style="background:#16161A"></i>Tried first</span><span><i style="background:#DCD2BE"></i>Asked AI straight away</span></div>`;
   }
   function donut(entries, total) {
     if (!total) return empty('🤖', 'No AI use yet', 'You’ll see ChatGPT, Claude, Gemini and others here.');
-    let a = -Math.PI / 2, s = '<svg width="150" height="150" viewBox="0 0 150 150">';
-    entries.slice(0, 6).forEach(([k, v], i) => { const f = v / total, a2 = a + f * Math.PI * 2, L = f > .5 ? 1 : 0, r = 60;
-      s += `<path d="M75 75 L${75 + r * Math.cos(a)} ${75 + r * Math.sin(a)} A${r} ${r} 0 ${L} 1 ${75 + r * Math.cos(a2 - .001)} ${75 + r * Math.sin(a2 - .001)}Z" fill="${['#16161A', '#3A6FD8', '#CFDD3C', '#EB6A93', '#2F9A4E', '#F2B33D'][i]}"/>`; a = a2; });
-    s += `<circle cx="75" cy="75" r="38" fill="#fff"/><text x="75" y="72" text-anchor="middle" font-size="22" font-weight="750">${total}</text><text x="75" y="90" text-anchor="middle" font-size="10" fill="#8A8A93">questions</text></svg>`;
-    return `<div style="display:flex;gap:20px;align-items:center">${s}<div style="flex:1">${entries.slice(0, 6).map(([k, v], i) => `<div class="li" style="padding:6px 0"><i style="width:10px;height:10px;border-radius:3px;background:${['#16161A', '#3A6FD8', '#CFDD3C', '#EB6A93', '#2F9A4E', '#F2B33D'][i]}"></i><span class="small">${esc(k)}</span><span class="x mono">${pct(v, total)}%</span></div>`).join('')}</div></div>`;
+    const top = entries.slice(0, 6), mx = top[0][1];
+    return `<div class="hbars">${top.map(([k, v]) => `<div class="r"><span class="small">${esc(k)}</span><div class="bar"><i style="width:${Math.round(100 * v / mx)}%"></i></div><span class="small mono" style="text-align:right">${pct(v, total)}%</span></div>`).join('')}</div><div class="legend"><span>${total} questions</span></div>`;
   }
   function heatmap(evs) {
     if (!evs.length) return empty('🕒', 'No activity yet', 'Shows when your class turns to AI.');
     const D = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], H = [8, 10, 12, 14, 16, 18, 20, 22], g = {}; let mx = 1;
     evs.forEach((e) => { const d = (new Date(e.ts).getDay() + 6) % 7, h = Math.min(7, Math.max(0, Math.floor((new Date(e.ts).getHours() - 8) / 2))); const k = d + '-' + h; g[k] = (g[k] || 0) + 1; mx = Math.max(mx, g[k]); });
     let s = '<table class="heat" style="border-collapse:separate;border-spacing:4px;width:100%"><tr><td></td>' + H.map((h) => `<td class="small muted" style="text-align:center;font-size:11px">${h}h</td>`).join('') + '</tr>';
-    D.forEach((d, i) => { s += `<tr><td class="small muted" style="font-size:11px;width:34px">${d}</td>` + H.map((_, j) => { const v = g[i + '-' + j] || 0; return `<td title="${v} questions" style="height:22px;border-radius:5px;background:${v ? `rgba(58,111,216,${.12 + .88 * v / mx})` : '#F2F2F6'}"></td>`; }).join('') + '</tr>'; });
+    D.forEach((d, i) => { s += `<tr><td class="small muted" style="font-size:11px;width:34px">${d}</td>` + H.map((_, j) => { const v = g[i + '-' + j] || 0; return `<td title="${v} questions" style="height:22px;border-radius:5px;background:${v ? `rgba(29,29,31,${.1 + .85 * v / mx})` : '#EDE7DA'}"></td>`; }).join('') + '</tr>'; });
     return s + '</table><div class="legend"><span>Darker = more AI questions in that time slot</span></div>';
   }
   // Noodle, drawn by the same code as the app (noodle.js). mood: proud | neutral | mope; cls: sit, sleep, carry-ball, run…
@@ -309,13 +308,13 @@ svg text{font-family:var(--sans)}
   const moodOf = (p) => (p == null ? 'neutral' : p >= 70 ? 'proud' : p >= 40 ? 'neutral' : 'mope');
   function moodCard(p, prevP, n, people, days, who) {
     const m = moodOf(p), d = p != null && prevP != null ? p - prevP : null;
-    const line = p == null ? (who ? `${who} hasn't asked an AI anything yet. I'm ready with my ball!` : `No questions yet. I'm waiting by the chat box with my ball! 🎾`)
-      : m === 'proud' ? `${who || 'Your class'} tried first <b>${p}%</b> of the time ${days === 7 ? 'this week' : `in the last ${days} days`}. I'm so proud! 🐾`
-      : m === 'neutral' ? `${who || 'Your class'} tried first <b>${p}%</b> of the time. Pretty good, but I know ${who ? 'they' : 'they'} can throw me more first tries! 🎾`
-      : `Only <b>${p}%</b> tried first. ${who ? 'They\'re' : 'Your class is'} leaning on AI a lot. Maybe a nudge to try first? 🥺`;
+    const line = p == null ? (who ? `${who} hasn't asked an AI anything yet. I'm ready.` : `No questions yet. Numbers show up here once students start asking AI.`)
+      : m === 'proud' ? `${who || 'Your class'} tried first <b>${p}%</b> of the time ${days === 7 ? 'this week' : `in the last ${days} days`}. Nice work.`
+      : m === 'neutral' ? `${who || 'Your class'} tried first <b>${p}%</b> of the time. Good, with room to grow.`
+      : `Only <b>${p}%</b> tried first. ${who ? 'They\'re' : 'Your class is'} leaning on AI a lot. A reminder to try first could help.`;
     const sub = d == null ? `${n} question${n === 1 ? '' : 's'}${people ? ` from ${people} student${people === 1 ? '' : 's'}` : ''}` : `${d > 0 ? 'Up' : d < 0 ? 'Down' : 'Same as'} ${d ? Math.abs(d) + ' points ' : ''}${d ? 'from' : ''} the ${days} days before · ${n} questions`;
     const tip = m === 'proud' ? ['Keep it up', 'Celebrate the streak in class. Noodle earns new tricks when students try first.'] : m === 'neutral' ? ['Try this', 'Ask students to write one sentence before opening an AI.'] : ['A nudge helps', 'A rough guess counts. Even a few words before asking makes a difference.'];
-    return `<div class="mood">${noodle(m, m === 'proud' ? 'happy' : m === 'mope' ? 'sit' : 'sit', 'Noodle, ' + m)}<div class="bub">${line}<small>${sub}</small></div><div class="tip"><b>${tip[0]}</b>${tip[1]}</div></div>`;
+    return `<div class="mood">${noodle(m, 'sit', 'Noodle, ' + m)}<div class="bub">${line}<small>${sub}</small></div><div class="tip"><b>${tip[0]}</b>${tip[1]}</div></div>`;
   }
 
   /* ---------- side bar ---------- */
@@ -356,7 +355,7 @@ svg text{font-family:var(--sans)}
   function screenNoClass() {
     app.innerHTML = `${DEMO ? demoNote() : ''}<div class="card" style="padding:40px;text-align:center;max-width:620px;margin:8vh auto">${noodle('neutral', 'sit carry-ball')}<h1 style="font-size:26px;margin:10px 0 6px">Create your first class</h1><p class="sub" style="font-size:15px">Type a class name in the sidebar, like <b>Biology 10B</b>, and you'll get a code for students.</p></div>`;
   }
-  const demoNote = () => '<div class="notice"><b>Sample data.</b> Made-up students, so you can see how the dashboard works.</div>';
+  const demoNote = () => '<div class="notice">Sample data: made-up students, so you can see how the dashboard works.</div>';
   const showCode = () => { $('projDog').innerHTML = noodle('proud', 'sit carry-ball'); $('projName').textContent = cur.name; $('projCode').textContent = cur.code; $('proj').classList.add('on'); };
   $('projX').onclick = () => $('proj').classList.remove('on');
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('proj').classList.remove('on'); });
@@ -370,12 +369,12 @@ svg text{font-family:var(--sans)}
         : `<b>Class isn't live</b><span>Nothing is shared until you start class. Questions students ask at home or in other lessons never reach you.</span>`}</div>
       ${lv ? `<div class="adj"><button class="btn sm" data-adj="-10">−10</button><button class="btn sm" data-adj="10">+10</button><button class="btn sm" data-adj="30">+30 min</button>
           <label class="small muted" style="display:flex;align-items:center;gap:6px">Ends at <input type="time" id="endAt" value="${new Date(session.ends_at).toTimeString().slice(0, 5)}"></label><button class="btn sm" id="setEnd">Set</button></div>
-          <button class="btn stop" id="endc">■ End class</button>`
+          <button class="btn stop" id="endc">End class</button>`
         : `<select id="dur" aria-label="Class length">${[[30, '30 min'], [50, '50 min'], [90, '90 min'], [120, '2 hours'], [180, '3 hours'], ['c', 'Custom…']].map(([v, n]) => `<option value="${v}" ${v === 50 ? 'selected' : ''}>${n}</option>`).join('')}</select>
-          <input type="number" id="durc" min="5" max="240" placeholder="min" style="width:80px;display:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><button class="btn go" id="startc">▶ Start class</button>`}</div>`;
-    return `${DEMO ? demoNote() : ''}<div class="hero">${clsIcon(cur, true)}<div class="t"><h1>${esc(cur.name)} <button class="btn sm ghost" id="editc" title="Rename, change icon or delete">✎ Edit</button></h1>
-      <div class="meta"><span class="chip">${esc(cur.code)}<button id="cp">Copy</button></span><span>${active.length} student${active.length === 1 ? '' : 's'}</span><span>·</span><button class="btn sm" id="proj1">⛶ Show code</button></div></div>
-      ${active.length ? `<div class="seg">${[7, 14, 30].map((d) => `<button data-range="${d}" aria-pressed="${days === d}">${d} days</button>`).join('')}</div><button class="btn" id="csv">⬇ CSV</button>` : ''}</div>${liveBar}`;
+          <input type="number" id="durc" min="5" max="240" placeholder="min" style="width:80px;display:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><button class="btn go" id="startc">Start class</button>`}</div>`;
+    return `${DEMO ? demoNote() : ''}<div class="hero">${clsIcon(cur, true)}<div class="t"><h1>${esc(cur.name)} <button class="btn sm ghost" id="editc" title="Rename, change icon or delete">Edit</button></h1>
+      <div class="meta"><span class="chip">${esc(cur.code)}<button id="cp">Copy</button></span><span>${active.length} student${active.length === 1 ? '' : 's'}</span><span>·</span><button class="btn sm" id="proj1">Show code</button></div></div>
+      ${active.length ? `<div class="seg">${[7, 14, 30].map((d) => `<button data-range="${d}" aria-pressed="${days === d}">${d} days</button>`).join('')}</div><button class="btn" id="csv">Export CSV</button>` : ''}</div>${liveBar}`;
   }
   function wireHeader() {
     $('cp').onclick = copyCode; $('proj1').onclick = showCode; $('editc').onclick = openEdit;
@@ -414,12 +413,12 @@ svg text{font-family:var(--sans)}
     if (!active.length) {
       app.innerHTML = header(days) + `<div class="card onb"><div class="l" style="padding-bottom:150px"><div class="lab">Class code</div><div class="bigcode">${esc(cur.code)}</div>
           <p>Share this code with your class. Students type it in the Think First for Schools app to join.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn lime" id="proj2">⛶ Show on the projector</button><button class="btn" id="cp2" style="background:#26262c;color:#fff;border-color:#3a3a42">Copy code</button></div>${noodle('proud', 'sit carry-ball flip', 'Noodle waiting with his ball')}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn lime" id="proj2">Show on projector</button><button class="btn" id="cp2" style="background:#26262c;color:#fff;border-color:#3a3a42">Copy code</button></div>${noodle('proud', 'sit carry-ball flip', 'Noodle waiting with his ball')}</div>
         <div class="r"><h2 style="margin-bottom:18px">How students join</h2>
           <div class="step"><div class="n">1</div><div><b>Install Think First for Schools</b><span>The Mac app with the 🎓 icon.${C.appUrl ? ` <a href="${esc(C.appUrl)}">Download</a>` : ''}</span></div></div>
           <div class="step"><div class="n">2</div><div><b>Open the Class page</b><span>In the sidebar of the app.</span></div></div>
           <div class="step"><div class="n">3</div><div><b>Type <span class="mono" style="color:var(--ink)">${esc(cur.code)}</span> and their name</b><span>They see exactly what's shared and tick to agree.</span></div></div>
-          <div class="step" style="margin:0"><div class="n">▶</div><div><b>Press Start class</b><span>Sharing only happens while class is live. Their AI use shows up here within seconds.</span></div></div></div></div>
+          <div class="step" style="margin:0"><div class="n">4</div><div><b>Press Start class</b><span>Sharing only happens while class is live. Their AI use shows up here within seconds.</span></div></div></div></div>
         <div class="grid k3">
           <div class="card"><h2 style="margin-bottom:6px">What you'll see</h2><p class="sub" style="font-size:14px;margin:0">Who tries first before asking AI, each student's Dependency Index, which AIs they use, in which subjects, and when.</p></div>
           <div class="card"><h2 style="margin-bottom:6px">What you won't</h2><p class="sub" style="font-size:14px;margin:0">Their questions, what they wrote, or the AI's answers. Those never leave the student's Mac.</p></div>
@@ -443,28 +442,29 @@ svg text{font-family:var(--sans)}
     const improved = rows.filter((r) => r.s.dep != null && r.s.depPrev != null && r.s.dep < r.s.depPrev).sort((a, b) => (a.s.dep - a.s.depPrev) - (b.s.dep - b.s.depPrev)).slice(0, 5);
     const feed = events.slice().sort((a, b) => b.ts - a.ts).slice(0, 8);
     const nameOf = (id) => (members.find((m) => m.student_id === id) || {}).display_name || 'Student';
-    const avatar = (r) => `<div class="av" style="background:${color(r.i)}22;color:${color(r.i)}">${esc(initials(r.m.display_name))}</div>`;
+    const avatar = (r) => `<div class="av">${esc(initials(r.m.display_name))}</div>`;
     const th = (k, t, cls = '') => `<th class="${cls}" data-sort="${k}">${t}${view.sort === k ? (view.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
 
     app.innerHTML = header(days) + moodCard(triedPct, prevPct, win.length, active.length, days) + `
-      <div class="grid k4">
-        <div class="card kpi"><div class="l"><span class="ic" style="background:var(--goodS)">✋</span>Tried first</div><div class="v">${triedPct ?? '–'}<small>${triedPct == null ? '' : '%'}</small></div><div class="d">${delta(triedPct, prevPct)}</div>${spark(trSeries, 100, 34, '#2F8A43')}</div>
-        <div class="card kpi"><div class="l"><span class="ic" style="background:var(--okS)">🧭</span>Dependency</div><div class="v">${avgDep ?? '–'}<small>/100</small></div><div class="d">${band(avgDep)[0]} · lower is better</div>${spark(depSeries, 100, 34, '#D9731E')}</div>
-        <div class="card kpi"><div class="l"><span class="ic" style="background:var(--blueS)">💬</span>AI questions</div><div class="v">${win.length}</div><div class="d">${(win.length / Math.max(1, active.length)).toFixed(1)} per student</div>${spark(nSeries, 100, 34, '#3A6FD8')}</div>
-        <div class="card kpi"><div class="l"><span class="ic" style="background:var(--limeS)">🟢</span>Active · 48 h</div><div class="v">${activeN}<small>/${active.length}</small></div><div class="d">Think First running on their Mac</div></div></div>
-      <div class="grid k2"><div class="card"><div class="ch"><h2>Questions per day</h2><span class="sub">last ${days} days</span></div>${dailyChart(win, days)}</div>
-        <div class="card"><div class="ch"><h2>Which AI they use</h2></div>${donut(tally((e) => e.ai + (e.surface === 'browser' ? ' · web' : ' · app')), win.length)}</div></div>
+      <div class="stats">
+        <div class="kpi"><div class="l">Tried first</div><div class="v">${triedPct ?? '–'}<small>${triedPct == null ? '' : '%'}</small></div><div class="d">${delta(triedPct, prevPct)}</div></div>
+        <div class="kpi"><div class="l">Dependency on AI</div><div class="v">${avgDep ?? '–'}<small>/100</small></div><div class="d">${band(avgDep)[0]} · lower is better</div></div>
+        <div class="kpi"><div class="l">AI questions</div><div class="v">${win.length}</div><div class="d">${(win.length / Math.max(1, active.length)).toFixed(1)} per student</div></div>
+        <div class="kpi"><div class="l">Active in the last 48 h</div><div class="v">${activeN}<small>/${active.length}</small></div><div class="d">Think First running on their Mac</div></div></div>
       <div class="grid k3">
-        <div class="card"><div class="ch"><h2>⚠️ Needs attention</h2><span class="sub">low tried-first or inactive</span></div><div class="list">${attention.map((r) => `<div class="li row" data-student="${r.m.student_id}" style="cursor:pointer">${avatar(r)}<div><b class="small">${esc(r.m.display_name)}</b><div class="small muted">${!r.m.last_seen || now - r.m.last_seen > 3 * DAY ? `inactive · ${ago(r.m.last_seen)}` : `${r.s.n} questions`}</div></div><span class="x"><span class="pill b-bad">${r.s.triedPct ?? '–'}% tried</span></span></div>`).join('') || empty('🎉', 'Nobody right now', 'Everyone is trying first and active.')}</div></div>
-        <div class="card"><div class="ch"><h2>🚀 Most improved</h2><span class="sub">dependency vs last week</span></div><div class="list">${improved.map((r) => `<div class="li row" data-student="${r.m.student_id}" style="cursor:pointer">${avatar(r)}<div><b class="small">${esc(r.m.display_name)}</b><div class="small muted">${r.s.depPrev} → ${r.s.dep}</div></div><span class="x"><span class="pill b-good">▼ ${r.s.depPrev - r.s.dep}</span></span></div>`).join('') || empty('📈', 'Not enough history yet', 'Shows up after a week of use.')}</div></div>
-        <div class="card"><div class="ch"><h2>Live activity</h2><span class="sub">numbers only</span></div><div class="list feed">${feed.map((e) => `<div class="li"><span class="dot" style="background:${e.tried ? 'var(--good)' : 'var(--bad)'}"></span><div class="small"><b>${esc(nameOf(e.student_id))}</b> ${e.tried ? 'tried first' : 'asked AI straight away'}<div class="muted">${esc(e.subject || 'Other')} · ${esc(e.ai)}${e.surface === 'browser' ? ' (web)' : ''}${e.tried && e.got + e.missed ? ` · knew ${e.got}/${e.got + e.missed}` : ''}</div></div><span class="x muted">${ago(e.ts)}</span></div>`).join('') || empty('⏳', 'Waiting for the first question', '')}</div></div></div>
-      <div class="grid k11"><div class="card"><div class="ch"><h2>When they use AI</h2><span class="sub">last ${days} days</span></div>${heatmap(win)}</div>
-        <div class="card"><div class="ch"><h2>Tried first, by subject</h2></div>${Object.entries(subj).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<div style="display:grid;grid-template-columns:150px 1fr 110px;gap:12px;align-items:center;margin:11px 0"><span class="small">${esc(k)}</span><div class="bar"><i style="width:${pct(v.t, v.n)}%;background:${pct(v.t, v.n) < 40 ? 'var(--bad)' : pct(v.t, v.n) < 70 ? 'var(--warn)' : 'var(--good)'}"></i></div><span class="small mono" style="text-align:right">${pct(v.t, v.n)}% of ${v.n}</span></div>`).join('') || empty('📚', 'No subjects yet', '')}</div></div>
-      <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Students</h2><span class="sub">click a student for details</span></div><table><thead><tr>${th('name', 'Student')}${th('n', 'Questions', 'num')}${th('tried', 'Tried first')}${th('dep', 'Dependency')}${th('effort', 'Avg. words', 'num')}<th>Top subjects</th>${th('seen', 'Last active')}</tr></thead>
+        <div class="card"><div class="ch"><h2>Needs a nudge</h2><span class="sub">rarely tries first, or inactive</span></div><div class="list">${attention.map((r) => `<div class="li row" data-student="${r.m.student_id}" style="cursor:pointer">${avatar(r)}<div><b class="small">${esc(r.m.display_name)}</b><div class="small muted">${!r.m.last_seen || now - r.m.last_seen > 3 * DAY ? `inactive · ${ago(r.m.last_seen)}` : `${r.s.n} questions`}</div></div><span class="x">${!r.m.last_seen || now - r.m.last_seen > 3 * DAY ? '<span class="pill b-none">inactive</span>' : `<span class="pill b-bad">${r.s.triedPct ?? '–'}% tried first</span>`}</span></div>`).join('') || empty('🎉', 'Nobody right now', 'Everyone is trying first and active.')}</div></div>
+        <div class="card"><div class="ch"><h2>Improving</h2><span class="sub">dependency vs last week</span></div><div class="list">${improved.map((r) => `<div class="li row" data-student="${r.m.student_id}" style="cursor:pointer">${avatar(r)}<div><b class="small">${esc(r.m.display_name)}</b><div class="small muted">${r.s.depPrev} → ${r.s.dep}</div></div><span class="x"><span class="pill b-good">−${r.s.depPrev - r.s.dep}</span></span></div>`).join('') || empty('📈', 'Not enough history yet', 'Shows up after a week of use.')}</div></div>
+        <div class="card"><div class="ch"><h2>Recent activity</h2><span class="sub">numbers only</span></div><div class="list feed">${feed.map((e) => `<div class="li"><span class="dot" style="background:${e.tried ? 'var(--good)' : 'var(--bad)'}"></span><div class="small"><b>${esc(nameOf(e.student_id))}</b> ${e.tried ? 'tried first' : 'asked AI straight away'}<div class="muted">${esc(e.subject || 'Other')} · ${esc(e.ai)}${e.surface === 'browser' ? ' (web)' : ''}${e.tried && e.got + e.missed ? ` · knew ${e.got}/${e.got + e.missed}` : ''}</div></div><span class="x muted">${ago(e.ts)}</span></div>`).join('') || empty('⏳', 'Waiting for the first question', '')}</div></div></div>
+      <div class="card" style="padding:6px 6px 0;margin-bottom:14px"><div class="ch" style="padding:14px 14px 0"><h2>Students</h2><span class="sub">click a student for details</span></div><table><thead><tr>${th('name', 'Student')}${th('n', 'Questions', 'num')}${th('tried', 'Tried first')}${th('dep', 'Dependency')}${th('effort', 'Avg. words', 'num')}<th>Top subjects</th>${th('seen', 'Last active')}</tr></thead>
         <tbody>${sorted.map((r) => { const { m, s } = r; return `<tr class="row" data-student="${m.student_id}"><td><div class="who">${avatar(r)}<b>${esc(m.display_name)}</b></div></td><td class="num mono">${s.n}</td>
           <td><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="width:110px"><i style="width:${s.triedPct || 0}%;background:${(s.triedPct ?? 0) < 40 ? 'var(--bad)' : (s.triedPct ?? 0) < 70 ? 'var(--warn)' : 'var(--good)'}"></i></div><span class="mono small">${s.triedPct ?? '–'}${s.triedPct == null ? '' : '%'}</span></div></td>
           <td>${pill(s.dep)}</td><td class="num mono">${s.effort ?? '–'}</td><td>${s.subjects.slice(0, 2).map(([k]) => `<span class="tag">${esc(k)}</span>`).join('')}</td>
           <td class="small ${!m.last_seen || now - m.last_seen > 3 * DAY ? 'delta bad' : 'muted'}">${ago(m.last_seen)}</td></tr>`; }).join('')}</tbody></table></div>
+      <h2 style="margin:26px 0 12px;font-size:18px">Patterns</h2>
+      <div class="grid k2"><div class="card"><div class="ch"><h2>Questions per day</h2><span class="sub">last ${days} days</span></div>${dailyChart(win, days)}</div>
+        <div class="card"><div class="ch"><h2>Which AI they use</h2><span class="sub">share of questions</span></div>${donut(tally((e) => e.ai + (e.surface === 'browser' ? ' · web' : ' · app')), win.length)}</div></div>
+      <div class="grid k11"><div class="card"><div class="ch"><h2>When they use AI</h2><span class="sub">last ${days} days</span></div>${heatmap(win)}</div>
+        <div class="card"><div class="ch"><h2>Tried first, by subject</h2></div>${Object.entries(subj).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<div style="display:grid;grid-template-columns:150px 1fr 110px;gap:12px;align-items:center;margin:11px 0"><span class="small">${esc(k)}</span><div class="bar"><i style="width:${pct(v.t, v.n)}%;background:${pct(v.t, v.n) < 40 ? 'var(--bad)' : pct(v.t, v.n) < 70 ? 'var(--warn)' : 'var(--good)'}"></i></div><span class="small mono" style="text-align:right">${pct(v.t, v.n)}% of ${v.n}</span></div>`).join('') || empty('📚', 'No subjects yet', '')}</div></div>
       <p class="privacy">Numbers only: when a question was asked, whether the student tried first, the subject, which AI, how many words they wrote and how many points they got or missed. Questions, attempts and AI answers stay on the student's Mac. Students can leave the class, and delete what they shared, at any time. "Last active" is when Think First last ran; a student who quits the app isn't counted.</p>`;
     wireHeader();
     app.querySelectorAll('[data-sort]').forEach((b) => (b.onclick = () => { if (view.sort === b.dataset.sort) view.dir *= -1; else { view.sort = b.dataset.sort; view.dir = b.dataset.sort === 'name' ? 1 : -1; } screenClass(); }));
@@ -479,14 +479,14 @@ svg text{font-family:var(--sans)}
     const m = members.find((x) => x.student_id === view.student), idx = members.indexOf(m), days = view.range, s = studentStats(m.student_id, days), mine = events.filter((e) => e.student_id === m.student_id), evs = mine.filter((e) => e.ts >= Date.now() - days * DAY);
     const depSeries = [...Array(14)].map((_, i) => depIndex(mine, Date.now() - (13 - i) * DAY));
     app.innerHTML = `${DEMO ? demoNote() : ''}<button class="back" id="bk">← ${esc(cur.name)}</button>
-      <div class="hero"><div class="av" style="width:56px;height:56px;font-size:20px;background:${color(idx)}22;color:${color(idx)}">${esc(initials(m.display_name))}</div><div class="t"><h1>${esc(m.display_name)}</h1><div class="meta">Joined ${new Date(m.joined_at).toLocaleDateString()} · last active ${ago(m.last_seen)}</div></div>
+      <div class="hero"><div class="av" style="width:52px;height:52px;font-size:18px">${esc(initials(m.display_name))}</div><div class="t"><h1>${esc(m.display_name)}</h1><div class="meta">Joined ${new Date(m.joined_at).toLocaleDateString()} · last active ${ago(m.last_seen)}</div></div>
         <div class="seg">${[7, 14, 30].map((d) => `<button data-range="${d}" aria-pressed="${view.range === d}">${d} days</button>`).join('')}</div>${DEMO ? '' : '<button class="btn danger" id="rm">Remove</button>'}</div>
       ${moodCard(s.triedPct, s.prevPct, s.n, 0, days, m.display_name.split(' ')[0])}
-      <div class="grid k4">
-        <div class="card kpi"><div class="l"><span class="ic" style="background:var(--goodS)">✋</span>Tried first</div><div class="v">${s.triedPct ?? '–'}<small>${s.triedPct == null ? '' : '%'}</small></div><div class="d">${s.tried} of ${s.n} questions</div></div>
-        <div class="card kpi"><div class="l"><span class="ic" style="background:var(--okS)">🧭</span>Dependency</div><div class="v">${s.dep ?? '–'}<small>/100</small></div><div class="d">${pill(s.dep)}</div>${spark(depSeries, 100, 34, '#D9731E')}</div>
-        <div class="card kpi"><div class="l"><span class="ic" style="background:var(--blueS)">✍️</span>Avg. words</div><div class="v">${s.effort ?? '–'}</div><div class="d">written before seeing the answer</div></div>
-        <div class="card kpi"><div class="l"><span class="ic" style="background:var(--limeS)">🧠</span>Points they knew</div><div class="v">${s.recall ?? '–'}<small>${s.recall == null ? '' : '%'}</small></div><div class="d">of the AI's key points, on their own</div></div></div>
+      <div class="stats">
+        <div class="kpi"><div class="l">Tried first</div><div class="v">${s.triedPct ?? '–'}<small>${s.triedPct == null ? '' : '%'}</small></div><div class="d">${s.tried} of ${s.n} questions</div></div>
+        <div class="kpi"><div class="l">Dependency on AI</div><div class="v">${s.dep ?? '–'}<small>/100</small></div><div class="d">${pill(s.dep)}</div></div>
+        <div class="kpi"><div class="l">Words before asking</div><div class="v">${s.effort ?? '–'}</div><div class="d">average, when they tried first</div></div>
+        <div class="kpi"><div class="l">Points they knew</div><div class="v">${s.recall ?? '–'}<small>${s.recall == null ? '' : '%'}</small></div><div class="d">of the AI's key points, on their own</div></div></div>
       <div class="grid k2"><div class="card"><div class="ch"><h2>Questions per day</h2></div>${dailyChart(evs, days)}</div><div class="card"><div class="ch"><h2>Which AI</h2></div>${donut(s.ais, s.n)}</div></div>
       <div class="grid k11"><div class="card"><div class="ch"><h2>When they use AI</h2></div>${heatmap(evs)}</div>
         <div class="card"><div class="ch"><h2>Subjects</h2></div>${s.subjects.map(([k, v]) => { const t = evs.filter((e) => (e.subject || 'Other') === k && e.tried).length; return `<div style="display:grid;grid-template-columns:150px 1fr 110px;gap:12px;align-items:center;margin:11px 0"><span class="small">${esc(k)}</span><div class="bar"><i style="width:${pct(t, v)}%;background:var(--good)"></i></div><span class="small mono" style="text-align:right">${pct(t, v)}% of ${v}</span></div>`; }).join('') || empty('📚', 'No subjects yet', '')}</div></div>

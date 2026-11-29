@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex">
+<title>Think First · School Admin</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--ink:#1D1D1F;--ink2:#55555B;--ink3:#8A8A90;--line:#E2DACA;--line2:#D6CCB8;--bg:#F7F3EA;--card:#FBF8F1;--lime:#CFDD3C;--good:#2E7D45;--bad:#C0392B;--warn:#C4621A;
+  --sans:-apple-system,"SF Pro Text",system-ui,sans-serif;--disp:-apple-system,"SF Pro Display",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--ink);text-underline-offset:3px}
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+@media (max-width:980px){.shell{grid-template-columns:1fr}.side{position:static!important;height:auto!important}.nav{display:flex;flex-wrap:wrap}}
+.side{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;padding:2px 6px 16px}
+.logo small{display:block;font-weight:500;color:var(--ink3);font-size:12px;margin-top:-2px}
+.logo .nd{width:40px;margin:-6px 0 -4px -4px}
+.school{padding:10px;border:1px solid var(--line);border-radius:10px;margin:0 2px 14px;background:var(--card)}
+.school b{display:block;font-size:14px}.school span{font-size:12px;color:var(--ink3)}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;text-decoration:none;font-weight:550;font-size:14px;color:var(--ink2)}
+.nav a:hover{background:#EFE9DC}.nav a[aria-current=page]{background:var(--ink);color:#fff}
+.nav a .n{margin-left:auto;font:500 11px var(--mono);opacity:.6}
+.side .foot{margin-top:auto;font-size:12px;color:var(--ink3);padding:12px 8px 0;border-top:1px solid var(--line);line-height:1.5}
+.main{min-width:0}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 36px;background:rgba(247,243,234,.92);backdrop-filter:blur(10px)}
+.top .sp{flex:1}.sub{color:var(--ink3);font-size:13px}
+.wrap{max-width:1100px;margin:0 auto;padding:8px 36px 64px}
+h1{font:700 30px/1.15 var(--disp);letter-spacing:-.02em;margin:10px 0 4px}
+h2{font:650 16px/1.3 var(--sans);margin:0}
+.lede{color:var(--ink2);margin:0 0 20px;max-width:680px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
+.ch{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.ch .sub{margin-left:auto}
+.grid{display:grid;gap:14px;margin-bottom:14px}.k2{grid-template-columns:1fr 1fr}.k3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:1000px){.k2,.k3{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+@media (max-width:900px){.stats{grid-template-columns:1fr 1fr}}
+.kpi{padding:18px 20px;border-left:1px solid var(--line)}.kpi:first-child{border-left:0}
+@media (max-width:900px){.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}}
+.kpi .l{font:550 13px var(--sans);color:var(--ink2)}
+.kpi .v{font:700 34px/1 var(--disp);letter-spacing:-.03em;margin-top:10px}
+.kpi .v small{font-size:16px;color:var(--ink3);font-weight:550;margin-left:2px}
+.kpi .d{font-size:13px;color:var(--ink3);margin-top:8px}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:550;font-size:14px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ink3)}.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.danger{color:var(--bad)}.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:550 12px var(--sans);color:var(--ink3);padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+th.num,td.num{text-align:right}
+.mono{font-family:var(--mono)}.muted{color:var(--ink3)}.small{font-size:13px}
+.dot{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);white-space:nowrap}
+.dot::before{content:'';width:8px;height:8px;border-radius:50%;background:#C9C3B6}
+.dot.good::before{background:var(--good)}.dot.warn::before{background:#D3A21A}.dot.bad::before{background:var(--bad)}
+.bar{position:relative;height:6px;border-radius:6px;background:#E9E2D2;overflow:hidden;width:110px;display:inline-block;vertical-align:middle;margin-right:8px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--ink)}
+.notice{border:1px dashed var(--line2);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px;color:var(--ink2)}
+/* download link */
+.link{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.link input{flex:1;min-width:260px;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;background:#fff;font:14px var(--mono)}
+.state{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:12px;border:1px solid var(--line);margin-top:14px}
+.state.open{background:#EEF5EC;border-color:#B9D9BF}.state.closed{background:#F5ECE9;border-color:#E6C2BC}
+.state .tx{flex:1;min-width:220px}.state b{display:block}.state span{font-size:13px;color:var(--ink3)}
+.switch{position:relative;width:46px;height:26px;border-radius:13px;background:#CFC7B6;border:0;cursor:pointer;flex:none}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked=true]{background:var(--good)}.switch[aria-checked=true]::after{left:23px}
+.prog{height:10px;border-radius:6px;background:#E9E2D2;overflow:hidden;display:flex;margin:10px 0 6px}
+.prog i{display:block;height:100%}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--ink3);flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.tools input,.tools select{border:1px solid var(--line2);border-radius:8px;padding:7px 10px;background:#fff;font-size:14px}
+.tools input{min-width:220px}
+/* docs */
+.doc{display:flex;gap:14px;align-items:flex-start}
+.doc .ic{display:block;width:40px;height:48px;border:1.5px solid var(--ink);border-radius:5px;flex:none;position:relative;background:#fff}
+.doc .ic::before,.doc .ic::after{content:'';position:absolute;left:8px;right:8px;height:2px;background:var(--line2);top:16px}
+.doc .ic::after{top:24px;right:14px}
+.doc b{display:block}.doc p{margin:2px 0 10px;color:var(--ink2);font-size:14px}
+.modal{position:fixed;inset:0;z-index:45;background:rgba(20,20,22,.4);display:none;align-items:flex-start;justify-content:center;padding:6vh 20px;overflow:auto}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:14px;padding:28px 32px;width:min(720px,100%)}
+.modal .box h2{font:700 22px var(--disp);margin-bottom:4px}
+.modal .box h3{font-size:15px;margin:20px 0 6px}
+.modal .box p,.modal .box li{color:var(--ink2)}
+.modal .box textarea{width:100%;min-height:300px;border:1px solid var(--line2);border-radius:8px;padding:12px;font:14px/1.6 var(--sans)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:9px 15px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.av{width:30px;height:30px;border-radius:50%;background:#E8E1D1;display:inline-grid;place-items:center;font-weight:650;font-size:12px;color:var(--ink2);flex:none;margin-right:10px;vertical-align:middle}
+.plan{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.plan .amt{font:700 40px/1 var(--disp);letter-spacing:-.02em}.plan .amt small{font-size:15px;color:var(--ink3);font-weight:550}
+.inv{display:flex;gap:8px;margin-top:4px}.inv input{flex:1;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:#fff}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="logo" id="logo"><div style="width:40px"></div><div>Think First<small>School Admin</small></div></div>
+    <div class="school"><b id="schoolName">Sample High School</b><span id="planLine">School plan · active</span></div>
+    <nav class="nav" id="nav">
+      <a href="#overview">Overview</a>
+      <a href="#download">Student download <span class="n" id="navDl"></span></a>
+      <a href="#teachers">Teachers &amp; classes <span class="n" id="navT"></span></a>
+      <a href="#docs">Guides &amp; documents</a>
+      <a href="#plan">Plan &amp; billing</a>
+    </nav>
+    <div class="foot">Numbers only. Students' questions and AI answers never leave their Mac. <a href="../privacy.html">Privacy</a></div>
+  </aside>
+  <div class="main">
+    <div class="top"><div class="sp"></div><span class="sub">Preview · sample data</span><a class="btn sm" href="../teacher/?demo">Teacher view</a></div>
+    <main class="wrap" id="app"></main>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="../teacher/noodle.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toast = (t) => { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.opacity = 0), 2200); };
+  const DAY = 864e5, now = Date.now();
+  const fmtDate = (t) => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  const fmtDT = (t) => new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const initials = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  try { $('logo').firstElementChild.outerHTML = `<div class="dog nd proud">${TF.dogSVG('proud', 'Noodle', {})}</div>`; } catch (e) {}
+
+  /* ---------- sample data ---------- */
+  let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const FIRST = ['Ava', 'Ben', 'Chloe', 'Daniel', 'Emma', 'Felix', 'Grace', 'Hyun', 'Isla', 'Jun', 'Kai', 'Lena', 'Minjun', 'Noah', 'Olivia', 'Priya', 'Quinn', 'Ryan', 'Sora', 'Theo', 'Uma', 'Victor', 'Willow', 'Yuna', 'Jisoo', 'Daeho', 'Mia', 'Leo', 'Hana', 'Sam'];
+  const LAST = ['Kim', 'Lee', 'Park', 'Choi', 'Jung', 'Kang', 'Cho', 'Yoon', 'Jang', 'Lim', 'Han', 'Oh', 'Seo', 'Shin', 'Kwon'];
+  const school = { name: 'Sample High School', admin: 'Mr. Park', email: 'admin@sample-school.edu', students: 240, paidUntil: now + 300 * DAY, startedAt: now - 65 * DAY };
+  const teachers = [
+    { name: 'Ms. Kim', email: 'kim@sample-school.edu', classes: [['Biology 10B', 24, 73, 36], ['Biology 10C', 22, 68, 39]], last: now - 2 * 3600e3 },
+    { name: 'Mr. Lee', email: 'lee@sample-school.edu', classes: [['History 11A', 26, 61, 44]], last: now - 26 * 3600e3 },
+    { name: 'Ms. Choi', email: 'choi@sample-school.edu', classes: [['English 9A', 25, 81, 29], ['English 9B', 23, 77, 31]], last: now - 5 * 3600e3 },
+    { name: 'Mr. Jung', email: 'jung@sample-school.edu', classes: [['Maths 12', 21, 52, 51]], last: now - 4 * DAY },
+    { name: 'Ms. Han', email: 'han@sample-school.edu', classes: [], last: null, invited: true },
+  ];
+  const downloads = [];
+  for (let i = 0; i < 212; i++) {
+    const t = now - (2 + r() * 12) * DAY, joined = r() < 0.92;
+    downloads.push({ name: FIRST[Math.floor(r() * FIRST.length)] + ' ' + LAST[Math.floor(r() * LAST.length)], num: String(20240001 + Math.floor(r() * 900)).padStart(8, '0'), grade: ['9', '10', '11', '12'][Math.floor(r() * 4)], at: t, joined: joined ? t + r() * 2 * DAY : null });
+  }
+  downloads.sort((a, b) => b.at - a.at);
+  let link = { token: 'x7k2-m9qa-41tz', open: true, made: now - 14 * DAY, closedAt: null };
+
+  /* ---------- screens ---------- */
+  const app = $('app');
+  const allClasses = () => teachers.flatMap((t) => t.classes.map((c) => ({ t: t.name, name: c[0], n: c[1], tried: c[2], dep: c[3] })));
+  const band = (s) => (s < 25 ? ['Independent', 'good'] : s < 50 ? ['Balanced', 'warn'] : s < 75 ? ['Leaning on AI', 'bad'] : ['Dependent', 'bad']);
+  function nav() {
+    const h = location.hash.slice(1) || 'overview';
+    $('nav').querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + h ? 'page' : 'false'));
+    $('navDl').textContent = downloads.length; $('navT').textContent = teachers.length;
+    ({ overview, download, teachers: screenTeachers, docs, plan }[h] || overview)();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', nav);
+
+  function overview() {
+    const cl = allClasses(), studentsIn = cl.reduce((a, c) => a + c.n, 0), joined = downloads.filter((d) => d.joined).length;
+    const tried = Math.round(cl.reduce((a, c) => a + c.tried * c.n, 0) / studentsIn), dep = Math.round(cl.reduce((a, c) => a + c.dep * c.n, 0) / studentsIn);
+    app.innerHTML = `<div class="notice">Sample data: a made-up school, so you can see how the admin dashboard works.</div>
+      <h1>${esc(school.name)}</h1><p class="lede">How your school uses AI, across every class. Numbers only.</p>
+      <div class="stats">
+        <div class="kpi"><div class="l">Students set up</div><div class="v">${joined}<small>/${school.students}</small></div><div class="d">${downloads.length} downloaded the app</div></div>
+        <div class="kpi"><div class="l">Tried first</div><div class="v">${tried}<small>%</small></div><div class="d">across all classes, last 7 days</div></div>
+        <div class="kpi"><div class="l">Dependency on AI</div><div class="v">${dep}<small>/100</small></div><div class="d">${band(dep)[0]} · lower is better</div></div>
+        <div class="kpi"><div class="l">Teachers</div><div class="v">${teachers.filter((t) => !t.invited).length}</div><div class="d">${cl.length} classes</div></div></div>
+      <div class="grid k2">
+        <div class="card"><div class="ch"><h2>Getting everyone set up</h2><a class="sub" href="#download">Student download →</a></div>
+          ${setupBar(joined)}
+          <p class="small muted" style="margin:12px 0 0">Students download the app from your private link, then join their class with the code from their teacher.</p></div>
+        <div class="card"><div class="ch"><h2>Your plan</h2><a class="sub" href="#plan">Plan &amp; billing →</a></div>
+          <div class="plan"><div class="amt">$225<small> / year</small></div><div class="small"><span class="dot good">Active</span><div class="muted" style="margin-top:4px">Renews ${new Date(school.paidUntil).toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' })}</div></div></div></div></div>
+      <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Classes</h2><span class="sub">last 7 days</span></div>
+        <table><thead><tr><th>Class</th><th>Teacher</th><th class="num">Students</th><th>Tried first</th><th>Dependency</th></tr></thead><tbody>
+        ${cl.sort((a, b) => b.tried - a.tried).map((c) => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.t)}</td><td class="num mono">${c.n}</td><td><span class="bar"><i style="width:${c.tried}%;background:${c.tried < 40 ? 'var(--bad)' : c.tried < 70 ? 'var(--warn)' : 'var(--good)'}"></i></span><span class="mono small">${c.tried}%</span></td><td><span class="dot ${band(c.dep)[1]}">${c.dep} · ${band(c.dep)[0]}</span></td></tr>`).join('')}
+        </tbody></table></div>
+      <p class="small muted">You see each class's totals. Teachers see their own students. Nobody sees questions or AI answers: those never leave the student's Mac.</p>`;
+  }
+  function setupBar(joined) {
+    const dl = downloads.length, S = school.students;
+    return `<div class="prog"><i style="width:${100 * joined / S}%;background:var(--ink)"></i><i style="width:${100 * (dl - joined) / S}%;background:#A9A08E"></i></div>
+      <div class="legend"><span><i style="background:var(--ink)"></i>Set up and in a class · ${joined}</span><span><i style="background:#A9A08E"></i>Downloaded, not set up · ${dl - joined}</span><span><i style="background:#E9E2D2"></i>Not yet · ${S - dl}</span></div>`;
+  }
+
+  let filt = { q: '', show: 'all' };
+  function download() {
+    const url = `https://trythinkfirst.com/get/${link.token}`, joined = downloads.filter((d) => d.joined).length;
+    const list = downloads.filter((d) => (filt.show === 'all' || (filt.show === 'joined' ? d.joined : !d.joined)) && (!filt.q || (d.name + ' ' + d.num).toLowerCase().includes(filt.q.toLowerCase())));
+    app.innerHTML = `<div class="notice">Sample data: a made-up school, so you can see how the admin dashboard works.</div>
+      <h1>Student download</h1><p class="lede">Share this private link with your students. It only works for ${esc(school.name)}. Each student types their name and student number before downloading, so you can see who has it.</p>
+      <div class="card"><div class="ch"><h2>Your private link</h2><span class="sub">made ${fmtDate(link.made)}</span></div>
+        <div class="link"><input id="lk" readonly value="${url}"><button class="btn pri" id="cpy" ${link.open ? '' : 'disabled'}>Copy link</button><button class="btn" id="newl">Make a new link</button></div>
+        <div class="state ${link.open ? 'open' : 'closed'}"><div class="tx">${link.open ? `<b>Link is open</b><span>Students can download the app with it.</span>` : `<b>Link is closed</b><span>Closed ${fmtDate(link.closedAt)}. Nobody can download with it until you open it again. Students who have the app keep it.</span>`}</div>
+          <span class="small muted">${link.open ? 'Open' : 'Closed'}</span><button class="switch" id="sw" role="switch" aria-checked="${link.open}" aria-label="Link open"></button></div>
+        <p class="small muted" style="margin:12px 0 0">Close the link once everyone has the app. If it gets shared outside your school, make a new link: the old one stops working straight away.</p></div>
+      <div class="card"><div class="ch"><h2>Progress</h2><span class="sub">${school.students} students on your plan</span></div>${setupBar(joined)}</div>
+      <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Who downloaded it</h2><span class="sub">${list.length} of ${downloads.length}</span></div>
+        <div class="tools" style="padding:0 14px"><input id="q" placeholder="Search name or number" value="${esc(filt.q)}"><select id="show"><option value="all">Everyone</option><option value="joined">Set up and in a class</option><option value="not">Downloaded, not set up</option></select><span style="flex:1"></span><button class="btn sm" id="csv">Export CSV</button></div>
+        <table><thead><tr><th>Student</th><th>Student number</th><th>Grade</th><th>Downloaded</th><th>Set up</th></tr></thead><tbody>
+        ${list.slice(0, 60).map((d) => `<tr><td><span class="av">${esc(initials(d.name))}</span><b>${esc(d.name)}</b></td><td class="mono small">${esc(d.num)}</td><td>${esc(d.grade)}</td><td class="small muted">${fmtDT(d.at)}</td><td>${d.joined ? `<span class="dot good">In a class</span>` : `<span class="dot">Not yet</span>`}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nobody matches.</td></tr>'}
+        </tbody></table>${list.length > 60 ? `<p class="small muted" style="padding:10px 14px">Showing 60 of ${list.length}. Export CSV for the full list.</p>` : ''}</div>`;
+    $('show').value = filt.show;
+    $('cpy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); toast('Link copied'); };
+    $('sw').onclick = () => { link.open = !link.open; link.closedAt = link.open ? null : Date.now(); toast(link.open ? 'Link opened' : 'Link closed'); download(); };
+    $('newl').onclick = () => { if (!confirm('Make a new link? The current link stops working straight away.')) return; link = { token: Math.random().toString(36).slice(2, 6) + '-' + Math.random().toString(36).slice(2, 6) + '-' + Math.random().toString(36).slice(2, 6), open: true, made: Date.now() }; toast('New link made. The old one no longer works.'); download(); };
+    $('q').oninput = (e) => { filt.q = e.target.value; const pos = e.target.selectionStart; download(); $('q').focus(); $('q').setSelectionRange(pos, pos); };
+    $('show').onchange = (e) => { filt.show = e.target.value; download(); };
+    $('csv').onclick = () => { const rows = [['name', 'student_number', 'grade', 'downloaded_at', 'set_up'].join(',')].concat(list.map((d) => [JSON.stringify(d.name), d.num, d.grade, new Date(d.at).toISOString(), d.joined ? 'yes' : 'no'].join(',')));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'think-first-downloads.csv'; a.click(); };
+  }
+
+  function screenTeachers() {
+    app.innerHTML = `<div class="notice">Sample data: a made-up school, so you can see how the admin dashboard works.</div>
+      <h1>Teachers &amp; classes</h1><p class="lede">Teachers sign in to the Teacher Dashboard with their school email, make classes and share the class code with students.</p>
+      <div class="card"><div class="ch"><h2>Invite a teacher</h2></div><div class="inv"><input id="ie" type="email" placeholder="teacher@your-school.edu"><button class="btn pri" id="ib">Send invite</button></div>
+        <p class="small muted" style="margin:8px 0 0">They get an email with a sign-in link and the teacher guide.</p></div>
+      <div class="card" style="padding:6px 6px 0"><table><thead><tr><th>Teacher</th><th>Classes</th><th class="num">Students</th><th>Last signed in</th><th></th></tr></thead><tbody>
+        ${teachers.map((t, i) => `<tr><td><span class="av">${esc(initials(t.name))}</span><b>${esc(t.name)}</b><div class="small muted" style="margin-left:40px">${esc(t.email)}</div></td>
+          <td>${t.classes.map((c) => `<div class="small">${esc(c[0])}</div>`).join('') || '<span class="small muted">None yet</span>'}</td>
+          <td class="num mono">${t.classes.reduce((a, c) => a + c[1], 0)}</td>
+          <td class="small">${t.invited ? '<span class="dot warn">Invited</span>' : `<span class="muted">${t.last && now - t.last < DAY ? 'Today' : t.last ? Math.round((now - t.last) / DAY) + ' days ago' : '–'}</span>`}</td>
+          <td class="num"><button class="btn sm danger" data-rm="${i}">Remove</button></td></tr>`).join('')}
+        </tbody></table></div>`;
+    $('ib').onclick = () => { const e = $('ie').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return toast('Type a valid email'); teachers.push({ name: e.split('@')[0], email: e, classes: [], invited: true }); toast(`Invite sent to ${e} (sample)`); screenTeachers(); };
+    app.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = () => { const t = teachers[+b.dataset.rm]; if (!confirm(`Remove ${t.name}? Their classes stay, but they can't sign in.`)) return; teachers.splice(+b.dataset.rm, 1); toast('Removed (sample)'); screenTeachers(); }));
+  }
+
+  /* ---------- guides & documents ---------- */
+  const DOCS = [
+    { id: 'how', t: 'How Think First works', d: 'A one-page overview for staff: what students see, what teachers see, and what is never shared.', body: () => `
+      <h2>How Think First works</h2><p class="muted">For staff at ${esc(school.name)}</p>
+      <h3>For students</h3><p>Think First for Schools is a Mac app. When a student asks ChatGPT, Claude, Gemini or another AI a question, Noodle (a small dog) asks them to write a quick attempt first. Then the AI answers, and Noodle shows what they got right, what they missed, and what only they thought of.</p>
+      <h3>For teachers</h3><p>Teachers make a class in the Teacher Dashboard and share a 6-letter code. While class is live, they see numbers: who tried first, how much each student relies on AI (the Dependency Index), which AIs they use and in which subjects.</p>
+      <h3>What is never shared</h3><p>The student's questions, their attempts and the AI's answers. Those stay on the student's Mac. Nothing is shared outside lesson time.</p>
+      <h3>Students stay in control</h3><p>Students see exactly what is shared before joining, and can leave a class, and delete what they shared, at any time.</p>` },
+    { id: 'teacher', t: 'Teacher guide', d: 'Step by step: sign in, make a class, start and end a lesson, read the numbers.', body: () => `
+      <h2>Teacher guide</h2><p class="muted">About 5 minutes to set up</p>
+      <h3>1. Sign in</h3><p>Go to trythinkfirst.com/teacher and sign in with your school email or Google account.</p>
+      <h3>2. Make a class</h3><p>Type a class name, like Biology 10B, and press Add. You get a 6-letter class code.</p>
+      <h3>3. Students join</h3><p>Students open Think First for Schools, click Class, type the code and their name, and agree. Press Show code to put it on the projector.</p>
+      <h3>4. Start class</h3><p>Press Start class at the beginning of the lesson and choose how long it runs. Numbers are only shared while class is live, and sharing stops by itself when time is up.</p>
+      <h3>5. Read the numbers</h3><p><b>Tried first</b>: how often students wrote an attempt before the AI answered. <b>Dependency on AI</b>: 0 to 100, lower is better. <b>Needs a nudge</b>: students who rarely try first, or haven't been active.</p>` },
+    { id: 'student', t: 'Student setup guide', d: 'For students: download from your private link, open the app, join a class.', body: () => `
+      <h2>Student setup guide</h2><p class="muted">Needs a Mac with Apple Silicon (M1 or newer)</p>
+      <h3>1. Download</h3><p>Open the link from your school, type your name and student number, and download Think First for Schools.</p>
+      <h3>2. Install</h3><p>Open the file and drag Think First for Schools into Applications. Open it.</p>
+      <h3>3. Allow</h3><p>Noodle's welcome guide asks for two permissions so he can notice when you ask an AI something. Everything is read on your Mac.</p>
+      <h3>4. Join your class</h3><p>Click Class in the sidebar, type the code from your teacher and your name, read what is shared, and tick to agree.</p>` },
+    { id: 'privacy', t: 'Privacy policy for schools', d: 'What data is collected, where it is stored, who can see it, and how to delete it.', body: () => `
+      <h2>Privacy for schools</h2><p class="muted">Summary. The full policy is at trythinkfirst.com/privacy.html</p>
+      <h3>What is shared</h3><p>Only numbers, and only during live lessons: when a question was asked, whether the student tried first, the subject, which AI, how many words they wrote, and how many key points they got or missed.</p>
+      <h3>What is never shared</h3><p>Questions, attempts and AI answers. They never leave the student's Mac.</p>
+      <h3>Where it is stored</h3><p>On a class server run with Supabase (Seoul region). Only the teacher who owns a class can see that class's students. School admins see class totals.</p>
+      <h3>Deleting data</h3><p>Students can leave and delete what they shared at any time. Teachers can remove students or delete a class. When a school's plan ends, its data is deleted within 30 days.</p>
+      <h3>Download list</h3><p>The private download link records the name and student number a student types, and the time. Only school admins see it.</p>` },
+    { id: 'letter', t: 'Letter to parents and students', d: 'A ready-to-send letter explaining Think First. Edit it, then copy it into your school email.', letter: true },
+  ];
+  const LETTER = () => `Dear parents and students,
+
+This term, ${school.name} is using Think First, a Mac app that helps students build the habit of thinking before asking AI.
+
+When a student asks an AI like ChatGPT a question, a small dog called Noodle asks them to write a quick attempt first. Then the AI answers, and Noodle shows what they already knew and what they missed. It doesn't block AI; it makes students try first.
+
+What teachers can see: during lessons only, numbers such as how often a student tried first and which AI they used.
+What teachers cannot see: the questions, the student's attempts or the AI's answers. These never leave the student's Mac.
+
+Students can see exactly what is shared, and can leave a class at any time.
+
+To set up, students should open this link on their Mac: https://trythinkfirst.com/get/${link.token}
+
+If you have any questions, please contact ${school.admin} at ${school.email}.
+
+Kind regards,
+${school.admin}
+${school.name}`;
+  function docs() {
+    app.innerHTML = `<h1>Guides &amp; documents</h1><p class="lede">Everything your staff, students and parents need. Open a document to read, print or copy it.</p>
+      <div class="grid k2">${DOCS.map((d) => `<div class="card doc"><span class="ic"></span><div><b>${esc(d.t)}</b><p>${esc(d.d)}</p><button class="btn sm" data-doc="${d.id}">${d.letter ? 'Open and edit' : 'Open'}</button></div></div>`).join('')}</div>`;
+    app.querySelectorAll('[data-doc]').forEach((b) => (b.onclick = () => openDoc(DOCS.find((d) => d.id === b.dataset.doc))));
+  }
+  function openDoc(d) {
+    $('mbox').innerHTML = (d.letter ? `<h2>Letter to parents and students</h2><p class="muted" style="margin:0 0 12px">Edit anything, then copy it into your school email or newsletter.</p><textarea id="lt">${esc(LETTER())}</textarea>` : d.body()) +
+      `<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px">${d.letter ? '<button class="btn" id="cpl">Copy letter</button>' : ''}<button class="btn" id="pr">Print</button><button class="btn pri" id="mx">Close</button></div>`;
+    $('modal').classList.add('on');
+    $('mx').onclick = () => $('modal').classList.remove('on');
+    $('pr').onclick = () => { const w = window.open('', '_blank'); w.document.write(`<title>${esc(d.t)}</title><body style="font:15px/1.6 -apple-system,system-ui,sans-serif;max-width:680px;margin:40px auto;color:#1D1D1F">${d.letter ? `<pre style="white-space:pre-wrap;font:inherit">${esc($('lt').value)}</pre>` : d.body()}</body>`); w.document.close(); w.print(); };
+    if ($('cpl')) $('cpl').onclick = () => { navigator.clipboard && navigator.clipboard.writeText($('lt').value); toast('Letter copied'); };
+  }
+  $('modal').onclick = (e) => { if (e.target === $('modal')) $('modal').classList.remove('on'); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('modal').classList.remove('on'); });
+
+  function plan() {
+    app.innerHTML = `<div class="notice">Sample data: a made-up school, so you can see how the admin dashboard works.</div>
+      <h1>Plan &amp; billing</h1><p class="lede">One price for the whole school: every teacher, class and student.</p>
+      <div class="card"><div class="plan"><div class="amt">$225<small> / school / year</small></div>
+        <div><span class="dot good">Active</span><div class="small muted" style="margin-top:4px">Started ${new Date(school.startedAt).toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' })} · renews ${new Date(school.paidUntil).toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' })}</div></div></div>
+        <ul class="small" style="color:var(--ink2);margin:16px 0 0;padding-left:18px;line-height:1.9"><li>Think First for Schools for up to ${school.students} students</li><li>Teacher Dashboard for every teacher</li><li>Private student download link</li><li>Guides, privacy documents and a parent letter</li><li>Help getting set up</li></ul></div>
+      <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Invoices</h2></div>
+        <table><thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>
+        <tr><td>${new Date(school.startedAt).toLocaleDateString()}</td><td>School plan · 1 year</td><td class="num mono">$225.00</td><td><span class="dot good">Paid</span></td></tr></tbody></table></div>
+      <div class="card"><h2>Need more students, or have a question?</h2><p class="small muted" style="margin:6px 0 12px">Email us and we'll sort it out, usually within a day.</p><a class="btn" href="mailto:hello@trythinkfirst.com?subject=School%20plan%3A%20${encodeURIComponent(school.name)}">Email hello@trythinkfirst.com</a></div>`;
+  }
+  nav();
+})();
+</script>
+</body>
+</html>
