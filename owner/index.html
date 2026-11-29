@@ -75,7 +75,8 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
   const today = () => new Date(new Date().toDateString());
   const daysLeft = (d) => Math.round((new Date(d + 'T00:00:00') - today()) / 864e5);
   const PRICE = 225, HB = 'Think-First-Owner-Handbook.pdf';
-  let schools = [], enquiries = [], tab = 'schools';
+  let schools = [], enquiries = [], tab = 'schools', enqView = 'new';
+  const isNew = (q) => !q.done_at;
 
   function status(s) {
     if (s.suspended) return ['Access ended', 'bad'];
@@ -107,10 +108,10 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
         <div class="kpi"><div class="l">Schools with access</div><div class="v">${a.length}</div><div class="d">${schools.length} in total</div></div>
         <div class="kpi"><div class="l">Yearly revenue</div><div class="v">$${(a.length * PRICE).toLocaleString()}</div><div class="d">active schools × $${PRICE}</div></div>
         <div class="kpi"><div class="l">Students in classes</div><div class="v">${a.reduce((x, s) => x + +s.members, 0)}</div><div class="d">${a.reduce((x, s) => x + +s.downloads, 0)} downloads</div></div>
-        <div class="kpi"><div class="l">New enquiries</div><div class="v">${enquiries.length}</div><div class="d">from the Schools page</div></div></div>
+        <div class="kpi"><div class="l">New enquiries</div><div class="v">${enquiries.filter(isNew).length}</div><div class="d">from the Schools page</div></div></div>
       <div class="card hb"><div class="hbi">📘</div><div style="flex:1"><h2>The Owner's Handbook</h2><p class="small muted" style="margin:2px 0 0">Your private guide: the map, what to do when a school pays, testing, catching bugs, what expires. Only you can open it.</p></div>
         <button class="btn pri" id="hbDl">Download PDF</button><label class="btn" style="cursor:pointer">Upload new version<input type="file" id="hbUp" accept="application/pdf" hidden></label></div>
-      <div class="tabs"><button data-t="schools" aria-pressed="${tab === 'schools'}">Schools<span class="n">${schools.length}</span></button><button data-t="enq" aria-pressed="${tab === 'enq'}">Enquiries<span class="n">${enquiries.length}</span></button><button data-t="new" aria-pressed="${tab === 'new'}">Activate a school</button></div>
+      <div class="tabs"><button data-t="schools" aria-pressed="${tab === 'schools'}">Schools<span class="n">${schools.length}</span></button><button data-t="enq" aria-pressed="${tab === 'enq'}">Enquiries<span class="n">${enquiries.filter(isNew).length}</span></button><button data-t="new" aria-pressed="${tab === 'new'}">Activate a school</button></div>
       <div id="pane"></div>`;
     app.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; draw(); }));
     $('hbDl').onclick = async () => {
@@ -175,11 +176,20 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
   $('modal').onclick = (e) => { if (e.target === $('modal')) $('modal').classList.remove('on'); };
 
   function paneEnq() {
-    $('pane').innerHTML = enquiries.length ? enquiries.map((q, i) => `<div class="card"><div class="ch"><h2>${esc(q.school)}</h2><span class="sub">${fmt(q.created_at)}</span></div>
+    const nNew = enquiries.filter(isNew).length, list = enquiries.filter((q) => (enqView === 'new') === isNew(q));
+    $('pane').innerHTML = `<div class="tabs" style="margin:-4px 0 12px"><button data-v="new" aria-pressed="${enqView === 'new'}">New<span class="n">${nNew}</span></button><button data-v="done" aria-pressed="${enqView === 'done'}">Done<span class="n">${enquiries.length - nNew}</span></button></div>` +
+      (list.length ? list.map((q) => { const i = enquiries.indexOf(q); return `<div class="card"><div class="ch"><h2>${esc(q.school)}</h2><span class="sub">${fmt(q.created_at)}${q.done_at ? ` · done ${fmt(q.done_at)}` : ''}</span></div>
       <dl class="kv" style="margin:0 0 12px"><dt>Name</dt><dd>${esc(q.name)} · ${esc(q.role)}</dd><dt>Email</dt><dd><a href="mailto:${esc(q.email)}">${esc(q.email)}</a></dd><dt>Where</dt><dd>${esc(q.place || '–')}</dd><dt>Students</dt><dd>${esc(q.students || '–')}</dd>${q.message ? `<dt>Message</dt><dd>${esc(q.message)}</dd>` : ''}</dl>
-      <div style="display:flex;gap:8px"><a class="btn sm" href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Think First for ' + q.school)}">Reply</a><button class="btn sm pri" data-act="${i}">They paid: activate</button><span style="flex:1"></span><button class="btn sm danger" data-del="${i}">Delete</button></div></div>`).join('')
-      : '<div class="card"><p class="muted" style="margin:0">No enquiries yet. They arrive from the form on trythinkfirst.com/schools.</p></div>';
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Think First for ' + q.school)}">Reply</a>${isNew(q) ? `<button class="btn sm pri" data-act="${i}">They paid: activate</button><button class="btn sm" data-done="${i}">Mark done</button>` : `<button class="btn sm" data-undo="${i}">Move back to New</button>`}<span style="flex:1"></span><button class="btn sm danger" data-del="${i}">Delete</button></div></div>`; }).join('')
+      : `<div class="card"><p class="muted" style="margin:0">${enqView === 'new' ? 'No new enquiries. They arrive from the form on trythinkfirst.com.' : 'Nothing here yet. Enquiries move here when you activate the school or mark them done.'}</p></div>`);
+    $('pane').querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { enqView = b.dataset.v; paneEnq(); }));
     $('pane').querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => { const q = enquiries[+b.dataset.act]; tab = 'new'; draw(); paneNew(q); }));
+    const mark = async (q, done) => {
+      if (!DEMO) { const { error } = await sb.rpc('owner_mark_enquiry', { eid: q.id, done }); if (error) return toast(error.message); }
+      q.done_at = done ? new Date().toISOString() : null; toast(done ? 'Moved to Done' : 'Moved back to New'); draw();
+    };
+    $('pane').querySelectorAll('[data-done]').forEach((b) => (b.onclick = () => mark(enquiries[+b.dataset.done], true)));
+    $('pane').querySelectorAll('[data-undo]').forEach((b) => (b.onclick = () => mark(enquiries[+b.dataset.undo], false)));
     $('pane').querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => { const q = enquiries[+b.dataset.del]; if (!confirm(`Delete the enquiry from ${q.school}?`)) return;
       if (!DEMO) { const { error } = await sb.from('school_inquiries').delete().eq('id', q.id); if (error) return toast(error.message); }
       enquiries = enquiries.filter((x) => x !== q); toast('Deleted'); draw(); }));
@@ -201,10 +211,11 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
       e.preventDefault(); const f = Object.fromEntries(new FormData($('af')));
       if (!f.name.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) return toast('Fill in the school name and a valid admin email');
       if (!confirm(`Activate ${f.name} for ${f.months} months, ${f.students} students, admin ${f.email}? The welcome email is sent straight away.`)) return;
-      if (DEMO) { toast('Activated (sample)'); return; }
+      if (DEMO) { if (q) q.done_at = new Date().toISOString(); toast('Activated (sample). The enquiry moved to Done.'); tab = 'schools'; return draw(); }
       const { data, error } = await sb.rpc('owner_activate', { p_name: f.name.trim(), p_admin_email: f.email.trim(), p_students: +f.students, p_months: +f.months, p_domain: f.domain.trim().replace(/^@/, '') });
       if (error) return toast(error.message);
-      toast('Activated. Welcome email sent.'); await load(); tab = 'schools'; draw();
+      if (q && q.id != null) await sb.rpc('owner_mark_enquiry', { eid: q.id, done: true }); // needs 011; harmless if missing
+      toast(q ? 'Activated. Welcome email sent. The enquiry moved to Done.' : 'Activated. Welcome email sent.'); await load(); tab = 'schools'; draw();
       $('am').textContent = data || '';
     };
   }
