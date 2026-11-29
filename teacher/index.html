@@ -368,11 +368,24 @@ svg text{font-family:var(--sans)}
     $('send').onclick = async () => { const em = $('em').value.trim(); if (!em) return; const { error } = await sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: location.href.split('#')[0].split('?')[0] } }); screenLogin(error ? error.message : `Check ${em} for the sign-in link.`); };
   }
   let profileName = '';
-  function screenProfile() {
-    app.innerHTML = `<div class="login card" style="padding:32px">${noodle('proud', 'happy')}<h1 style="font-size:30px;text-align:center">Nice to meet you!</h1><p class="sub" style="font-size:15px;margin:6px 0 20px">This is the name students see when they join your class.</p>
-      <div class="field"><label for="tn">Your name</label><input id="tn" placeholder="Ms. Kim" value="${esc(profileName)}"></div><div class="field"><label for="ts">School (optional)</label><input id="ts"></div>
+  async function screenProfile() {
+    // If a school admin invited this email, we already know the school: no need to ask.
+    let schoolName = null;
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      const em = ((session && session.user.email) || '').toLowerCase();
+      const st = await sb.from('school_staff').select('school_id').eq('email', em);
+      const ids = (st.data || []).map((x) => x.school_id);
+      if (ids.length) { const sc = await sb.from('schools').select('name').in('id', ids); schoolName = (sc.data && sc.data[0] && sc.data[0].name) || null; }
+    } catch (e) {}
+    app.innerHTML = `<div class="login card" style="padding:32px">${noodle('proud', 'happy')}<h1 style="font-size:30px;text-align:center">Nice to meet you!</h1>
+      ${schoolName ? `<p style="text-align:center;margin:8px 0 0"><span class="tag" style="font-size:13px;padding:4px 10px">Teacher at <b>${esc(schoolName)}</b></span></p>` : ''}
+      <p class="sub" style="font-size:15px;margin:12px 0 20px;text-align:center">What should students call you? It's the name they see when they join your class.</p>
+      <div class="field"><label for="tn">Your name</label><input id="tn" placeholder="Ms. Kim" value="${esc(profileName)}"></div>
       <button class="btn pri" id="save" style="width:100%;justify-content:center;padding:11px">Continue</button></div>`;
-    $('save').onclick = async () => { const name = $('tn').value.trim(); if (!name) return; const { error } = await sb.from('teachers').insert({ name, school: $('ts').value.trim() || null }); if (error) return toast(error.message); boot(); };
+    $('tn').focus();
+    $('tn').onkeydown = (e) => { if (e.key === 'Enter') $('save').click(); };
+    $('save').onclick = async () => { const name = $('tn').value.trim(); if (!name) return $('tn').focus(); const { error } = await sb.from('teachers').insert({ name, school: schoolName }); if (error) return toast(error.message); boot(); };
   }
   function screenNoClass() {
     app.innerHTML = `${DEMO ? demoNote() : ''}<div class="card" style="padding:40px;text-align:center;max-width:620px;margin:8vh auto">${noodle('neutral', 'sit carry-ball')}<h1 style="font-size:26px;margin:10px 0 6px">Create your first class</h1><p class="sub" style="font-size:15px">Type a class name in the sidebar, like <b>Biology 10B</b>, and you'll get a code for students.</p></div>`;
