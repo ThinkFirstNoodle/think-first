@@ -748,18 +748,18 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
 <main>
 <section class="hs" id="hs" aria-label="Everything we've made, then Noodle"><div class="hs-pin"><div class="hs-world"></div><div class="hs-hint">Scroll ↓</div><div class="hs-end"><div class="dog proud carry-ball" id="hsDog"></div><h2>Think <em>First</em></h2><p>Try first, then ask the AI.</p></div></div></section>
 <style>
-.hs{position:relative;height:700vh;background:#1F1B16}
-.hs-pin{position:sticky;top:0;height:100vh;overflow:hidden;perspective:700px;background:#1F1B16}
+.hs{position:relative;height:600vh;background:var(--paper)}
+.hs-pin{position:sticky;top:0;height:100vh;overflow:hidden;perspective:700px;background:var(--paper);background-image:radial-gradient(rgba(31,27,22,.12) 1.2px,transparent 1.3px);background-size:26px 26px}
 .hs-world{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
-.hs-card{position:absolute;left:0;top:0;border:3px solid #F7F3EA;border-radius:16px;background:#F7F3EA center/cover no-repeat;box-shadow:0 0 30px rgba(207,221,60,.25)}
-.hs-streak{position:absolute;left:0;top:0;width:3px;border-radius:3px;background:linear-gradient(#CFDD3C,transparent)}
-.hs-hint{position:absolute;left:0;right:0;bottom:28px;text-align:center;font:600 13px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#CFC7B8;animation:hsb 1.6s ease-in-out infinite}
+.hs-card{position:absolute;left:0;top:0;border:2.5px solid var(--ink);border-radius:16px;background:#FBF8F1 center/cover no-repeat;box-shadow:8px 10px 0 rgba(31,27,22,.14)}
+.hs-streak{position:absolute;left:0;top:0;width:3px;border-radius:3px;background:linear-gradient(var(--ink),transparent);opacity:.5}.hs-streak:nth-child(3n){background:linear-gradient(#CFDD3C,transparent)}
+.hs-hint{position:absolute;left:0;right:0;bottom:28px;text-align:center;font:600 13px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);animation:hsb 1.6s ease-in-out infinite}
 @keyframes hsb{50%{transform:translateY(6px);opacity:.6}}
-.hs-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F7F3EA;opacity:0;pointer-events:none}
+.hs-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none}
 .hs-end .dog{width:min(300px,55vw)}.hs-end .dog svg{width:100%;display:block}
-.hs-end h2{margin:18px 0 0;font:700 clamp(48px,9vw,96px)/1 var(--serif);letter-spacing:-.045em;color:#1F1B16}
+.hs-end h2{margin:18px 0 0;font:700 clamp(48px,9vw,96px)/1 var(--serif);letter-spacing:-.045em;color:var(--ink)}
 .hs-end h2 em{font-style:normal;background:linear-gradient(transparent 65%,#CFDD3C 65%,#CFDD3C 92%,transparent 92%)}
-.hs-end p{margin:12px 0 0;font-size:clamp(17px,2.4vw,22px);color:#5E574C}
+.hs-end p{margin:12px 0 0;font-size:clamp(17px,2.4vw,22px);color:var(--ink2)}
 @media (prefers-reduced-motion:reduce){.hs{display:none}}
 </style>
 <script>
@@ -790,7 +790,7 @@ addEventListener('DOMContentLoaded', function () {
       if (o > 0) it.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px)' + (it.card ? ' rotateZ(' + ((it.a * 57.3) % 20 - 10).toFixed(1) + 'deg)' : ' rotateX(90deg)');
     });
     if (r.bottom > innerHeight * 0.6) document.documentElement.classList.remove('snap');
-    var e = Math.max(0, Math.min(1, (p - 0.84) / 0.08)); end.style.opacity = e.toFixed(3);
+    var e = Math.max(0, Math.min(1, (p - 0.78) / 0.14)); end.style.opacity = e.toFixed(3);
     end.firstElementChild.style.transform = 'scale(' + (0.4 + 0.6 * e).toFixed(3) + ')'; hint.style.display = p > 0.03 ? 'none' : '';
   }
   function req() { if (!raf) raf = requestAnimationFrame(frame); }
