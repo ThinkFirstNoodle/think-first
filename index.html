@@ -748,8 +748,8 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
 <main>
 <section class="hs" id="hs" aria-label="Everything we've made, then Noodle"><div class="hs-pin"><div class="hs-world"></div><div class="hs-intro"><span>Everything we&#8217;ve built</span><b>Scroll to fly through it</b></div><div class="hs-hint">Scroll ↓</div><div class="hs-end"><div class="dog proud carry-ball" id="hsDog"></div><p>Here&#8217;s Noodle. Keep scrolling ↓</p></div></div></section>
 <style>
-.hs{position:relative;height:600vh;background:var(--paper)}
-.hs-pin{position:sticky;top:0;height:100vh;overflow:hidden;perspective:700px;background:var(--paper);background-image:radial-gradient(rgba(31,27,22,.12) 1.2px,transparent 1.3px);background-size:26px 26px}
+.hs{position:relative;z-index:0;isolation:isolate;height:600vh;background:var(--paper)}
+.hs-pin{position:sticky;top:0;height:100vh;overflow:hidden;isolation:isolate;perspective:700px;background:var(--paper);background-image:radial-gradient(rgba(31,27,22,.12) 1.2px,transparent 1.3px);background-size:26px 26px}
 .hs-world{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
 .hs-pin:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--paper) 0,var(--paper) 6%,transparent 22%)}
 .hs-card{position:absolute;left:0;top:0;border:2.5px solid var(--ink);border-radius:16px;background:#FBF8F1 center/cover no-repeat;box-shadow:8px 10px 0 rgba(31,27,22,.14)}
@@ -793,7 +793,7 @@ addEventListener('DOMContentLoaded', function () {
   var raf = 0;
   function frame() {
     raf = 0; var r = sec.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
-    var cz = Math.min(1, p / 0.86) * (DEPTH - L * 4), ahead = cz + L * 3;
+    var cz = L * 4 + Math.min(1, p / 0.86) * (DEPTH - L * 9), ahead = cz + L * 3;
     var yaw = Math.atan2(px(ahead) - px(cz), ahead - cz) * 57.3, pitch = Math.atan2(py(ahead) - py(cz), ahead - cz) * 57.3, roll = Math.sin(cz / DEPTH * 6.28) * 25 + p * 90;
     world.style.transform = 'rotateZ(' + roll.toFixed(2) + 'deg) rotateY(' + yaw.toFixed(2) + 'deg) rotateX(' + (-pitch).toFixed(2) + 'deg) translate3d(' + (-px(cz)).toFixed(1) + 'px,' + (-py(cz)).toFixed(1) + 'px,' + cz.toFixed(1) + 'px)';
     if (r.bottom > innerHeight * 0.6) document.documentElement.classList.remove('snap');
