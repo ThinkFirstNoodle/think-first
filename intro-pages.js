@@ -23,59 +23,48 @@ window.TFIntroPages = (function () {
   }
   function pop(letters) { return letters.split('').map(function (c, i) { return '<i style="--i:' + i + '">' + (c === ' ' ? '&nbsp;' : c) + '</i>'; }).join(''); }
 
-  // ---------- Home: hyperspace tunnel through everything we've made, ending at Noodle ----------
-  function home(un, still) { return un();
-    var IMGS = ['families/app-activity.jpg', 'families/app-pair.jpg', 'tunnel/t1.jpg', 'families/app-signin.jpg', 'tunnel/t2.jpg', 'families/app-settings.jpg', 'tunnel/t3.jpg', 'tunnel/t4.jpg', 'tunnel/t5.jpg', 'families/iphone-app.png'];
+  // ---------- Home: the chat ----------
+  function home(un, still) {
+    var Q = 'What makes the sky blue?';
     var S = shell(un, 'tfh',
-      '.tfh{background:#1F1B16;perspective:700px;perspective-origin:50% 50%}' +
-      '.tfh-world{position:absolute;left:50%;top:50%;transform-style:preserve-3d}' +
-      '.tfh-card{position:absolute;left:0;top:0;border:3px solid #F7F3EA;border-radius:16px;background:#F7F3EA center/cover no-repeat;box-shadow:0 0 30px rgba(207,221,60,.25);will-change:transform,opacity}' +
-      '.tfh-streak{position:absolute;left:0;top:0;width:3px;border-radius:3px;background:linear-gradient(#CFDD3C,transparent);will-change:transform,opacity}' +
-      '.tfh-flash{position:absolute;inset:0;background:#F7F3EA;opacity:0;pointer-events:none}' +
-      '.tfh-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none}' +
-      '.tfh-end .dog{width:min(300px,55vw)}.tfh-end .dog svg{width:100%;display:block}' +
-      '.tfh-end h1{margin:18px 0 0;font:700 clamp(48px,9vw,96px)/1 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.045em;color:#1F1B16}' +
-      '.tfh-end h1 em{font-style:normal;background:linear-gradient(transparent 65%,#CFDD3C 65%,#CFDD3C 92%,transparent 92%)}' +
-      '.tfh-end p{margin:12px 0 0;font:500 clamp(17px,2.4vw,22px) -apple-system,system-ui,sans-serif;color:#5E574C}');
-    S.el.innerHTML = '<div class="tfh-world"></div><div class="tfh-flash"></div><div class="tfh-end"><div class="dog proud carry-ball">' + TF.dogSVG('proud', 'Noodle') + '</div><h1>Think <em>First</em></h1><p>Try first, then ask the AI.</p></div><div class="tfx-skip" style="color:#CFC7B8">Click to skip</div>';
-    var world = S.q('.tfh-world'), flash = S.q('.tfh-flash'), end = S.q('.tfh-end');
-    if (still) { S.el.style.background = '#F7F3EA'; end.style.opacity = 1; S.at(1300, S.finish); return; }
-    var items = [], N = 22, DEPTH = 5200, R = Math.max(innerWidth, innerHeight) * 0.5;
-    for (var i = 0; i < N; i++) {
-      var c = document.createElement('div'); c.className = 'tfh-card';
-      var w = 230 + (i % 3) * 40; c.style.width = w + 'px'; c.style.height = (w * (i % 2 ? 1.6 : 0.72)) + 'px';
-      c.style.backgroundImage = 'url(' + IMGS[i % IMGS.length] + ')'; c.style.marginLeft = (-w / 2) + 'px';
-      world.appendChild(c); items.push({ el: c, a: i / N * Math.PI * 2 * 3.1, r: R * (0.85 + (i % 4) * 0.15), z: -DEPTH * (i / N), card: true });
-    }
-    for (var j = 0; j < 60; j++) {
-      var st = document.createElement('div'); st.className = 'tfh-streak'; st.style.height = (60 + Math.random() * 140) + 'px';
-      world.appendChild(st); items.push({ el: st, a: Math.random() * Math.PI * 2, r: R * (0.3 + Math.random() * 1.2), z: -Math.random() * DEPTH, card: false });
-    }
-    var t0 = performance.now(), last = t0, dur = 3200, raf;
-    function speed(t) { var k = t / dur; return 400 + 5200 * Math.sin(Math.min(1, k) * Math.PI * 0.92); } // accelerate, then ease
-    function frame(now) {
-      var t = now - t0, dt = Math.min(50, now - last) / 1000; last = now; var v = speed(t);
-      items.forEach(function (it) {
-        it.z += v * dt * (it.card ? 1 : 1.6);
-        if (it.z > 600) it.z -= DEPTH;
-        var x = Math.cos(it.a) * it.r, y = Math.sin(it.a) * it.r;
-        var o = Math.max(0, Math.min(1, (it.z + DEPTH) / 900)) * (it.z > 300 ? Math.max(0, 1 - (it.z - 300) / 300) : 1);
-        it.el.style.opacity = o.toFixed(3);
-        it.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + it.z.toFixed(1) + 'px)' + (it.card ? ' rotateZ(' + ((it.a * 57.3) % 20 - 10).toFixed(1) + 'deg)' : ' rotateX(90deg)');
-      });
-      if (t < dur + 400) raf = requestAnimationFrame(frame);
-    }
-    raf = requestAnimationFrame(frame);
-    S.at(dur - 250, function () { flash.style.transition = 'opacity .25s ease-in'; flash.style.opacity = 1; });
-    S.at(dur + 50, function () {
-      world.style.display = 'none'; S.el.style.background = '#F7F3EA';
-      flash.style.transition = 'opacity .5s ease-out'; flash.style.opacity = 0;
-      end.style.transition = 'opacity .35s'; end.style.opacity = 1;
-      var d = end.querySelector('.dog'); d.animate([{ transform: 'scale(.3) translateY(80px)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 650, easing: 'cubic-bezier(.3,1.5,.5,1)' });
-      end.querySelector('h1').animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 200, fill: 'both' });
-      end.querySelector('p').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 450, fill: 'both' });
-    });
-    S.at(dur + 1900, function () { cancelAnimationFrame(raf); S.finish(); });
+      '.tfh{background:#F7F3EA;color:#1F1B16;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}' +
+      '.tfh-stage{position:relative;width:min(560px,88vw);height:min(560px,72vh)}' +
+      '.tfh-win{position:absolute;left:0;right:0;top:20%;margin:auto;width:100%;min-height:240px;box-sizing:border-box;overflow:hidden;border:1.5px solid #1F1B16;border-radius:22px;background:#FBF8F1;box-shadow:0 30px 60px -30px rgba(31,27,22,.35);padding:14px 18px 22px;transform:translateY(40px) scale(.94);opacity:0;transition:transform .55s cubic-bezier(.3,1.4,.5,1),opacity .3s}' +
+      '.tfh-win.in{transform:none;opacity:1}.tfh-win.away{transform:translateY(60px) scale(.88);opacity:0;transition:transform .45s ease-in,opacity .4s}' +
+      '.tfh-bar{display:flex;gap:6px;margin-bottom:16px}.tfh-bar i{width:10px;height:10px;border-radius:50%;border:1.3px solid #1F1B16}.tfh-bar i:first-child{background:#CFDD3C}' +
+      '.tfh-me{margin-left:auto;width:max-content;max-width:80%;background:#1F1B16;color:#F7F3EA;border-radius:18px 18px 4px 18px;padding:11px 15px;font-size:clamp(15px,2.6vw,19px);min-height:1.4em}' +
+      '.tfh-me:after{content:"";display:inline-block;width:2px;height:1em;background:#CFDD3C;margin-left:2px;vertical-align:-2px;animation:tfhc .6s steps(1) infinite}.tfh-me.sent:after{display:none}@keyframes tfhc{50%{opacity:0}}' +
+      '.tfh-ai{margin-top:14px;width:62%;border:1.3px solid #DED6C6;border-radius:18px 18px 18px 4px;padding:12px 15px;background:#F7F3EA;opacity:0;transform:translateY(8px);transition:all .3s;position:relative}' +
+      '.tfh-ai.in{opacity:1;transform:none}.tfh-ai b{display:block;height:9px;border-radius:5px;background:#DED6C6;margin:6px 0}.tfh-ai b:nth-child(2){width:85%}.tfh-ai b:nth-child(3){width:60%}' +
+      '.tfh-ai .dots{display:flex;gap:5px}.tfh-ai .dots i{width:7px;height:7px;border-radius:50%;background:#8A8275;animation:tfhd .9s infinite}.tfh-ai .dots i:nth-child(2){animation-delay:.15s}.tfh-ai .dots i:nth-child(3){animation-delay:.3s}@keyframes tfhd{40%{transform:translateY(-5px);opacity:.5}}' +
+      '.tfh-ai.blur{filter:blur(6px);opacity:.45;transition:filter .3s,opacity .3s}' +
+      '.tfh-dog{position:absolute;left:46%;bottom:-8px;width:min(180px,34vw);transform:translateY(115%);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .15s}.tfh-dog.in{transform:none;opacity:1}.tfh-dog svg{width:100%;display:block}' +
+      '.tfh-sign{position:absolute;left:-74%;top:6%;font:800 clamp(13px,2.4vw,17px)/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:#CFDD3C;border:2px solid #1F1B16;border-radius:10px;padding:10px 13px;white-space:nowrap;transform:rotate(-8deg) scale(0);transform-origin:right bottom;transition:transform .4s cubic-bezier(.3,1.9,.5,1)}.tfh-sign.in{transform:rotate(-8deg) scale(1)}' +
+      '.tfh-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}' +
+      '.tfh-h{position:relative;isolation:isolate;font:700 clamp(54px,10vw,112px)/1 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.045em;opacity:0;transform:scale(2.4);filter:blur(8px)}' +
+      '.tfh-h.in{opacity:1;transform:none;filter:none;transition:transform .32s cubic-bezier(.5,0,.75,0),opacity .12s,filter .25s}' +
+      '.tfh-h.thud{animation:tfht .45s ease-out}@keyframes tfht{0%{transform:none}25%{transform:translateY(5px) scale(1.02,.96)}60%{transform:translateY(-3px)}100%{transform:none}}' +
+      '.tfh-h em{font-style:normal;position:relative}.tfh-h em:after{content:"";position:absolute;left:-.04em;right:-.04em;bottom:.08em;height:.24em;background:#CFDD3C;z-index:-1;transform:scaleX(0);transform-origin:left;transition:transform .35s ease-out}.tfh-h em.on:after{transform:none}' +
+      '.tfh-s{margin-top:16px;font-size:clamp(17px,2.6vw,24px);color:#5E574C;opacity:0;transform:translateY(10px);transition:all .4s}.tfh-s.in{opacity:1;transform:none}' +
+      '.tfh-ring{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px;border-radius:50%;border:3px solid #CFDD3C;opacity:0}.tfh-ring.go{animation:tfhr .6s ease-out}@keyframes tfhr{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(3.2)}}');
+    S.el.innerHTML = '<div class="tfh-stage"><div class="tfh-win"><div class="tfh-bar"><i></i><i></i><i></i></div><div class="tfh-me"></div>' +
+      '<div class="tfh-ai"><div class="dots"><i></i><i></i><i></i></div></div>' +
+      '<div class="tfh-dog"><span class="tfh-sign">TRY FIRST!</span><div class="dog proud">' + TF.dogSVG('proud', 'Noodle') + '</div></div></div>' +
+      '<div class="tfh-t"><div class="tfh-ring"></div><div class="tfh-h">Think <em>First</em></div><div class="tfh-s">Try first, then ask the AI.</div></div></div><div class="tfx-skip">Click to skip</div>';
+    var me = S.q('.tfh-me'), ai = S.q('.tfh-ai');
+    if (still) { S.q('.tfh-h').classList.add('in'); S.q('.tfh-h em').classList.add('on'); S.q('.tfh-s').classList.add('in'); S.at(1300, S.finish); return; }
+    S.at(60, function () { S.q('.tfh-win').classList.add('in'); });
+    for (var k = 1; k <= Q.length; k++) (function (k) { S.at(300 + k * 24, function () { me.textContent = Q.slice(0, k); }); })(k);
+    var typed = 300 + Q.length * 24;
+    S.at(typed + 120, function () { me.classList.add('sent'); ai.classList.add('in'); });
+    S.at(typed + 520, function () { ai.innerHTML = '<b></b><b></b><b></b>'; });
+    S.at(typed + 600, function () { S.q('.tfh-dog').classList.add('in'); ai.classList.add('blur'); });
+    S.at(typed + 860, function () { S.q('.tfh-sign').classList.add('in'); });
+    S.at(typed + 1600, function () { S.q('.tfh-win').classList.add('away'); });
+    S.at(typed + 1800, function () { S.q('.tfh-h').classList.add('in'); });
+    S.at(typed + 2130, function () { var h = S.q('.tfh-h'); h.classList.add('thud'); S.q('.tfh-ring').classList.add('go'); S.q('.tfh-h em').classList.add('on'); });
+    S.at(typed + 2330, function () { S.q('.tfh-s').classList.add('in'); });
+    S.at(typed + 3050, S.finish);
   }
 
   // ---------- Schools: the chalkboard ----------
