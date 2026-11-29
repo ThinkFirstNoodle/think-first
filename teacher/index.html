@@ -171,7 +171,7 @@ svg text{font-family:var(--sans)}
   </div>
 </div>
 <div class="proj" id="proj"><button class="x" id="projX">Close ✕</button><div id="projDog" style="width:240px;margin-bottom:-10px"></div><div class="lab" id="projName"></div><div class="code" id="projCode"></div>
-  <div class="steps"><span><b>1</b> Open Think First for Schools</span><span><b>2</b> Click <b>Class</b></span><span><b>3</b> Type the code and your name</span></div></div>
+  <div class="steps"><span><b>1</b> Menu bar: Noodle → <b>Open Think First</b></span><span><b>2</b> Click <b>Class</b></span><span><b>3</b> Type the code and your first name + last initial</span></div></div>
 <div class="modal" id="edit"><div class="box">
   <h2 style="font-size:22px;margin-bottom:16px">Edit class</h2>
   <div class="field"><label for="enm">Name</label><input id="enm" maxlength="60"></div>
@@ -223,6 +223,7 @@ svg text{font-family:var(--sans)}
   const pill = (s) => { const b = band(s); return `<span class="pill b-${b[1]}">${s == null ? '–' : s} · ${b[0]}</span>`; };
 
   /* ---------- state ---------- */
+  let expected = []; // students the school put in this class (school plans only)
   let me = null, classes = [], cur = null, members = [], events = [], view = { sort: 'dep', dir: -1, student: null, range: 7 };
 
   function demoData() {
@@ -247,7 +248,11 @@ svg text{font-family:var(--sans)}
 
   async function loadClass(c) {
     cur = c; view.student = null;
-    if (DEMO) { const d = demoData(); members = c.id === 'c3' ? [] : c.id === 'c1' ? d.members : d.members.slice(0, 16); events = c.id === 'c3' ? [] : c.id === 'c1' ? d.events : d.events.filter((e, i) => i % 3 === 0 && +e.student_id.slice(1) < 16); if (!c.demoSession) c.demoSession = c.id === 'c1' ? { ends_at: new Date(Date.now() + 37 * 60000).toISOString() } : null; session = c.demoSession; return; }
+    if (DEMO) { const d = demoData(); members = c.id === 'c3' ? [] : c.id === 'c1' ? d.members : d.members.slice(0, 16); events = c.id === 'c3' ? [] : c.id === 'c1' ? d.events : d.events.filter((e, i) => i % 3 === 0 && +e.student_id.slice(1) < 16); if (!c.demoSession) c.demoSession = c.id === 'c1' ? { ends_at: new Date(Date.now() + 37 * 60000).toISOString() } : null; session = c.demoSession;
+      const SUR = { A: 'Ahn', B: 'Baek', C: 'Choi', D: 'Do', E: 'Eun', F: 'Fox', G: 'Go', H: 'Han', I: 'Im', J: 'Jung', K: 'Kim', L: 'Lee', M: 'Moon', N: 'Noh', O: 'Oh', P: 'Park', Q: 'Quinn', R: 'Ryu', S: 'Shin', T: 'Tak', U: 'Um', V: 'Vu', W: 'Wang', Y: 'Yoon', Z: 'Zhang' };
+      const full = (n) => n.replace(/ (\w)\.$/, (_, l) => ' ' + (SUR[l] || l));
+      expected = c.id === 'c1' ? members.slice(0, 20).map((m) => ({ name: full(m.display_name), email: full(m.display_name).toLowerCase().replace(' ', '.') + '@sample-school.edu', emailed: true })).concat([{ name: 'Zoe Park', email: 'zoe.park@sample-school.edu', emailed: true }, { name: 'Leo Han', email: 'leo.han@sample-school.edu', emailed: false }]) : c.id === 'c3' ? [{ name: 'Mina Cho', email: 'mina.cho@sample-school.edu', emailed: true }, { name: 'Jae Lim', email: 'jae.lim@sample-school.edu', emailed: true }] : [];
+      return; }
     const ss = await sb.from('sessions').select('started_at,ends_at').eq('class_id', c.id).order('started_at', { ascending: false }).limit(1);
     session = ss.data && ss.data[0] && Date.parse(ss.data[0].ends_at) > Date.now() ? ss.data[0] : null;
     const [m, ev] = await Promise.all([
@@ -256,6 +261,8 @@ svg text{font-family:var(--sans)}
     ]);
     if (m.error || ev.error) throw m.error || ev.error;
     members = m.data.map((x) => ({ ...x, last_seen: x.last_seen ? Date.parse(x.last_seen) : null }));
+    const ex = await sb.rpc('class_expected', { cls: c.id }); // only exists once the school-plan SQL is installed
+    expected = ex.error ? [] : ex.data;
     events = ev.data.map((e) => ({ ...e, ts: Date.parse(e.ts) }));
   }
 
@@ -316,6 +323,21 @@ svg text{font-family:var(--sans)}
     const tip = m === 'proud' ? ['Keep it up', 'Celebrate the streak in class. Noodle earns new tricks when students try first.'] : m === 'neutral' ? ['Try this', 'Ask students to write one sentence before opening an AI.'] : ['A nudge helps', 'A rough guess counts. Even a few words before asking makes a difference.'];
     return `<div class="mood">${noodle(m, 'sit', 'Noodle, ' + m)}<div class="bub">${line}<small>${sub}</small></div><div class="tip"><b>${tip[0]}</b>${tip[1]}</div></div>`;
   }
+
+  /* ---------- expected students (put in this class by the school admin) ---------- */
+  const nrm = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9가-힣\s]/g, '').replace(/\s+/g, ' ').trim();
+  const shrt = (n) => { const w = nrm(n).split(' '); return w.length > 1 ? w[0] + ' ' + w[1][0] : w[0]; };
+  function expectedCard() {
+    if (!expected.length) return '';
+    const have = new Set(); members.filter((m) => !m.left_at).forEach((m) => { have.add(nrm(m.display_name)); have.add(shrt(m.display_name)); });
+    const rows = expected.map((e) => ({ ...e, joined: have.has(nrm(e.name)) || have.has(shrt(e.name)) })).sort((a, b) => a.joined - b.joined || a.name.localeCompare(b.name));
+    const missing = rows.filter((r) => !r.joined);
+    return `<div class="card" style="margin-bottom:14px"><div class="ch"><h2>Expected from your school</h2><span class="sub">${rows.length - missing.length} of ${rows.length} joined</span></div>
+      <p class="small muted" style="margin:-4px 0 10px">Your school put these students in ${esc(cur.name)} and emailed them the code <b class="mono">${esc(cur.code)}</b>. ${missing.length ? 'Students who haven’t joined yet are listed first.' : 'Everyone has joined.'}</p>
+      <div class="list">${rows.slice(0, view.allExp ? 999 : 8).map((r) => `<div class="li"><div class="av">${esc(initials(r.name))}</div><div><b class="small">${esc(r.name)}</b><div class="small muted">${esc(r.email)}</div></div><span class="x">${r.joined ? '<span class="pill b-good">Joined</span>' : r.emailed ? '<span class="pill b-none">Not joined yet · code emailed</span>' : '<span class="pill b-none">Not joined yet · email waiting</span>'}</span></div>`).join('')}</div>
+      ${rows.length > 8 ? `<button class="btn sm ghost" id="expAll" style="margin-top:6px">${view.allExp ? 'Show fewer' : `Show all ${rows.length}`}</button>` : ''}</div>`;
+  }
+  const wireExpected = () => { if ($('expAll')) $('expAll').onclick = () => { view.allExp = !view.allExp; screenClass(); }; };
 
   /* ---------- side bar ---------- */
   function drawSide() {
@@ -416,14 +438,15 @@ svg text{font-family:var(--sans)}
           <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn lime" id="proj2">Show on projector</button><button class="btn" id="cp2" style="background:#26262c;color:#fff;border-color:#3a3a42">Copy code</button></div>${noodle('proud', 'sit carry-ball flip', 'Noodle waiting with his ball')}</div>
         <div class="r"><h2 style="margin-bottom:18px">How students join</h2>
           <div class="step"><div class="n">1</div><div><b>Install Think First for Schools</b><span>The Mac app with the 🎓 icon.${C.appUrl ? ` <a href="${esc(C.appUrl)}">Download</a>` : ''}</span></div></div>
-          <div class="step"><div class="n">2</div><div><b>Open the Class page</b><span>In the sidebar of the app.</span></div></div>
-          <div class="step"><div class="n">3</div><div><b>Type <span class="mono" style="color:var(--ink)">${esc(cur.code)}</span> and their name</b><span>They see exactly what's shared and tick to agree.</span></div></div>
+          <div class="step"><div class="n">2</div><div><b>Open the Class page</b><span>Click Noodle's icon in the menu bar, then Open Think First, then Class in the sidebar.</span></div></div>
+          <div class="step"><div class="n">3</div><div><b>Type <span class="mono" style="color:var(--ink)">${esc(cur.code)}</span> and their name</b><span>First name and last initial. They see exactly what's shared, tick to agree and click Join class.</span></div></div>
           <div class="step" style="margin:0"><div class="n">4</div><div><b>Press Start class</b><span>Sharing only happens while class is live. Their AI use shows up here within seconds.</span></div></div></div></div>
         <div class="grid k3">
           <div class="card"><h2 style="margin-bottom:6px">What you'll see</h2><p class="sub" style="font-size:14px;margin:0">Who tries first before asking AI, each student's Dependency Index, which AIs they use, in which subjects, and when.</p></div>
           <div class="card"><h2 style="margin-bottom:6px">What you won't</h2><p class="sub" style="font-size:14px;margin:0">Their questions, what they wrote, or the AI's answers. Those never leave the student's Mac.</p></div>
           <div class="card"><h2 style="margin-bottom:6px">Want a preview?</h2><p class="sub" style="font-size:14px;margin:0 0 12px">See the dashboard filled with a sample class of 24 students.</p><a class="btn sm" href="?demo">Open sample dashboard →</a></div></div>`;
-      wireHeader(); $('proj2').onclick = showCode; $('cp2').onclick = copyCode; return;
+      if (expected.length) app.querySelector('.onb').insertAdjacentHTML('afterend', expectedCard());
+      wireHeader(); wireExpected(); $('proj2').onclick = showCode; $('cp2').onclick = copyCode; return;
     }
     const rows = active.map((m, i) => ({ m, i, s: studentStats(m.student_id, days) }));
     const win = events.filter((e) => e.ts >= now - days * DAY), prev = events.filter((e) => e.ts >= now - 2 * days * DAY && e.ts < now - days * DAY);
@@ -455,7 +478,7 @@ svg text{font-family:var(--sans)}
         <div class="card"><div class="ch"><h2>Needs a nudge</h2><span class="sub">rarely tries first, or inactive</span></div><div class="list">${attention.map((r) => `<div class="li row" data-student="${r.m.student_id}" style="cursor:pointer">${avatar(r)}<div><b class="small">${esc(r.m.display_name)}</b><div class="small muted">${!r.m.last_seen || now - r.m.last_seen > 3 * DAY ? `inactive · ${ago(r.m.last_seen)}` : `${r.s.n} questions`}</div></div><span class="x">${!r.m.last_seen || now - r.m.last_seen > 3 * DAY ? '<span class="pill b-none">inactive</span>' : `<span class="pill b-bad">${r.s.triedPct ?? '–'}% tried first</span>`}</span></div>`).join('') || empty('🎉', 'Nobody right now', 'Everyone is trying first and active.')}</div></div>
         <div class="card"><div class="ch"><h2>Improving</h2><span class="sub">dependency vs last week</span></div><div class="list">${improved.map((r) => `<div class="li row" data-student="${r.m.student_id}" style="cursor:pointer">${avatar(r)}<div><b class="small">${esc(r.m.display_name)}</b><div class="small muted">${r.s.depPrev} → ${r.s.dep}</div></div><span class="x"><span class="pill b-good">−${r.s.depPrev - r.s.dep}</span></span></div>`).join('') || empty('📈', 'Not enough history yet', 'Shows up after a week of use.')}</div></div>
         <div class="card"><div class="ch"><h2>Recent activity</h2><span class="sub">numbers only</span></div><div class="list feed">${feed.map((e) => `<div class="li"><span class="dot" style="background:${e.tried ? 'var(--good)' : 'var(--bad)'}"></span><div class="small"><b>${esc(nameOf(e.student_id))}</b> ${e.tried ? 'tried first' : 'asked AI straight away'}<div class="muted">${esc(e.subject || 'Other')} · ${esc(e.ai)}${e.surface === 'browser' ? ' (web)' : ''}${e.tried && e.got + e.missed ? ` · knew ${e.got}/${e.got + e.missed}` : ''}</div></div><span class="x muted">${ago(e.ts)}</span></div>`).join('') || empty('⏳', 'Waiting for the first question', '')}</div></div></div>
-      <div class="card" style="padding:6px 6px 0;margin-bottom:14px"><div class="ch" style="padding:14px 14px 0"><h2>Students</h2><span class="sub">click a student for details</span></div><table><thead><tr>${th('name', 'Student')}${th('n', 'Questions', 'num')}${th('tried', 'Tried first')}${th('dep', 'Dependency')}${th('effort', 'Avg. words', 'num')}<th>Top subjects</th>${th('seen', 'Last active')}</tr></thead>
+      ${expectedCard()}<div class="card" style="padding:6px 6px 0;margin-bottom:14px"><div class="ch" style="padding:14px 14px 0"><h2>Students</h2><span class="sub">click a student for details</span></div><table><thead><tr>${th('name', 'Student')}${th('n', 'Questions', 'num')}${th('tried', 'Tried first')}${th('dep', 'Dependency')}${th('effort', 'Avg. words', 'num')}<th>Top subjects</th>${th('seen', 'Last active')}</tr></thead>
         <tbody>${sorted.map((r) => { const { m, s } = r; return `<tr class="row" data-student="${m.student_id}"><td><div class="who">${avatar(r)}<b>${esc(m.display_name)}</b></div></td><td class="num mono">${s.n}</td>
           <td><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="width:110px"><i style="width:${s.triedPct || 0}%;background:${(s.triedPct ?? 0) < 40 ? 'var(--bad)' : (s.triedPct ?? 0) < 70 ? 'var(--warn)' : 'var(--good)'}"></i></div><span class="mono small">${s.triedPct ?? '–'}${s.triedPct == null ? '' : '%'}</span></div></td>
           <td>${pill(s.dep)}</td><td class="num mono">${s.effort ?? '–'}</td><td>${s.subjects.slice(0, 2).map(([k]) => `<span class="tag">${esc(k)}</span>`).join('')}</td>
@@ -466,7 +489,7 @@ svg text{font-family:var(--sans)}
       <div class="grid k11"><div class="card"><div class="ch"><h2>When they use AI</h2><span class="sub">last ${days} days</span></div>${heatmap(win)}</div>
         <div class="card"><div class="ch"><h2>Tried first, by subject</h2></div>${Object.entries(subj).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<div style="display:grid;grid-template-columns:150px 1fr 110px;gap:12px;align-items:center;margin:11px 0"><span class="small">${esc(k)}</span><div class="bar"><i style="width:${pct(v.t, v.n)}%;background:${pct(v.t, v.n) < 40 ? 'var(--bad)' : pct(v.t, v.n) < 70 ? 'var(--warn)' : 'var(--good)'}"></i></div><span class="small mono" style="text-align:right">${pct(v.t, v.n)}% of ${v.n}</span></div>`).join('') || empty('📚', 'No subjects yet', '')}</div></div>
       <p class="privacy">Numbers only: when a question was asked, whether the student tried first, the subject, which AI, how many words they wrote and how many points they got or missed. Questions, attempts and AI answers stay on the student's Mac. Students can leave the class, and delete what they shared, at any time. "Last active" is when Think First last ran; a student who quits the app isn't counted.</p>`;
-    wireHeader();
+    wireHeader(); wireExpected();
     app.querySelectorAll('[data-sort]').forEach((b) => (b.onclick = () => { if (view.sort === b.dataset.sort) view.dir *= -1; else { view.sort = b.dataset.sort; view.dir = b.dataset.sort === 'name' ? 1 : -1; } screenClass(); }));
     app.querySelectorAll('[data-student]').forEach((r) => (r.onclick = () => { view.student = r.dataset.student; screenClass(); window.scrollTo(0, 0); }));
     $('csv').onclick = () => {

@@ -155,6 +155,9 @@ details[open] summary{margin-bottom:8px}
     <h4>Who downloaded it</h4>
     <p>In <b>Student download</b> you see everyone who used the link: name, student ID, email and when. Once a student opens the app and joins a class, they're marked <b>In a class</b>, so you can see who downloaded but hasn't set up yet. Search the list, filter it, or export it as a CSV for your records.</p>
     <div class="box"><span class="t">How "In a class" is worked out</span><p>We match the name a student typed on the download page with the name they used to join a class. If a student used a nickname in one place, they may show as "Not yet" even though they're set up. Their teacher's class list is always the final word.</p></div>
+    <h4>Putting students into classes</h4>
+    <p>Once teachers have made their classes, tick students in the download list (or tick the box at the top to select everyone shown), choose a class, and press <b>Put in class and email code</b>. Each student gets an email with their class, teacher, code and exact steps to join. The teacher sees them in an <b>Expected from your school</b> list until they join. A student can be in several classes; choose another class and do it again.</p>
+    <p>Up to 80 class emails are sent per day. If you assign more, the rest wait: press <b>Send waiting emails</b> the next day. To filter students you haven't placed yet, choose <b>Not put in a class yet</b>.</p>
     <h4>Closing the link</h4>
     <p>When everyone has the app, switch the link to <b>Closed</b>. Nobody can download with it until you open it again. Students who already have the app keep it and keep working normally. Reopen it any time, for example for new students.</p>
     <h4>If the link leaks</h4>
@@ -164,7 +167,8 @@ details[open] summary{margin-bottom:8px}
     <table>
       <tr><th style="width:24%">When</th><th>What to do</th></tr>
       <tr><td><b>Week 0</b></td><td>Invite teachers. Send the parent letter. Ask teachers to read section 3 of this guide (10 minutes).</td></tr>
-      <tr><td><b>Week 1, lesson 1</b></td><td>Students download from the link in class (5 minutes), set up permissions and join their class with the code on the projector. Teachers press <b>Start class</b>.</td></tr>
+      <tr><td><b>Week 1, before lesson 1</b></td><td>Share the download link. As students download, put them into their classes in Student download: they're emailed their class code.</td></tr>
+      <tr><td><b>Week 1, lesson 1</b></td><td>Students who haven't installed yet do it in class (5 minutes), set up permissions and join their class with the emailed code (or the code on the projector). Teachers press <b>Start class</b>.</td></tr>
       <tr><td><b>Week 1</b></td><td>Check <b>Student download</b> for anyone marked "Not yet" and follow up through their teacher.</td></tr>
       <tr><td><b>Week 2</b></td><td>Close the link. Look at the Overview: which classes try first most? Share what's working with staff.</td></tr>
       <tr><td><b>Every month</b></td><td>Review tried-first and dependency per class. Celebrate improvements; teachers can show the class its own numbers.</td></tr>
@@ -193,6 +197,8 @@ details[open] summary{margin-bottom:8px}
       <li><b>Make a class.</b>Type a name in the sidebar, like <b>Biology 10B</b>, and press <b>Add</b>. You get a 6-letter class code, like <span class="k">BIO10B</span>.</li>
       <li><b>Students join.</b>Press <b>Show code</b> to put the code full-screen on the projector. Students open Think First for Schools, click <b>Class</b>, type the code and their name, read what's shared and tick to agree. They appear in your Students list straight away.</li>
     </ol>
+    <h4>Expected from your school</h4>
+    <p>If your school admin puts students into your class, they're emailed the code automatically, and your class shows an <b>Expected from your school</b> list: who has joined, and who hasn't yet (listed first). Students who haven't joined can still join with the code on the projector.</p>
     <p>You can rename a class, give it an icon and colour, or delete it with <b>Edit</b> next to its name. Deleting a class removes its code and every student's shared numbers, and can't be undone.</p>
 
     <h3 id="t-live">Running a lesson</h3>
@@ -250,7 +256,7 @@ details[open] summary{margin-bottom:8px}
       <li><b>Type your full name, student ID number and school email,</b>then press <b>Download for Mac</b>.</li>
       <li><b>Open the downloaded file</b>(<code>Think-First-for-Schools</code> in your Downloads folder).</li>
       <li><b>Drag Think First for Schools into Applications,</b>then open it from Applications (or press ⌘ Space and type "Think First"). If your Mac asks "Are you sure you want to open it?", click <b>Open</b>.</li>
-      <li><b>Follow Noodle's welcome guide.</b>It shows you the two permissions below.</li>
+      <li><b>Follow Noodle's welcome guide.</b>It opens by itself: "Meet Noodle", then "Give Noodle two permissions" (below), then how to ask, try and compare. You can open it again any time from Noodle's menu-bar icon → <b>How to use Think First</b>.</li>
     </ol>
 
     <h3 id="s-perms">Permissions</h3>
@@ -260,28 +266,33 @@ details[open] summary{margin-bottom:8px}
       <tr><td><b>Accessibility</b></td><td>To notice when you send a question to an AI, and read it from the chat box so he can compare later.</td><td>System Settings → Privacy &amp; Security → Accessibility → turn on <b>Think First for Schools</b></td></tr>
       <tr><td><b>Screen Recording</b></td><td>To see when the AI has finished answering, so he can compare its answer with your attempt. He only looks while an AI chat is in front.</td><td>System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording → turn on <b>Think First for Schools</b></td></tr>
     </table>
-    <p>After turning on Screen Recording, macOS may ask you to quit and reopen the app. Do that, and you're set.</p>
+    <p>The welcome guide has buttons that open the right place in System Settings. Screen Recording only works after the app restarts, so once you've switched it on the guide shows a <b>Restart Think First for Schools</b> button: click it (or click <b>Quit &amp; Reopen</b> if macOS asks), and the guide carries on.</p>
+    <p>If a permission looks on but Noodle still can't see anything, the welcome guide has a reset option; or in System Settings select Think First for Schools in the list, remove it with <b>−</b>, add it again with <b>+</b>, and restart the app.</p>
 
-    <h3>Join your class</h3>
+    <h3>Join your class (once)</h3>
+    <p>Your class code comes from your teacher: on the projector, or in an email from your school titled <i>"Your class code for …"</i>.</p>
     <ol class="steps">
-      <li><b>Click Class</b>in the app's sidebar.</li>
-      <li><b>Type the 6-letter code</b>from your teacher, and your name as your teacher knows you.</li>
-      <li><b>Read what's shared</b>and tick to agree. That's it.</li>
+      <li><b>Open the Think First window.</b>Click Noodle's icon in the <b>menu bar</b> at the top of your screen, then click <b>Open Think First</b>.</li>
+      <li><b>Click Class</b>in the sidebar on the left.</li>
+      <li><b>Type the class code</b>(6 letters and numbers, like <span class="k">BIO10B</span>) and <b>your name: first name and last initial</b>, like "Minjun C.".</li>
+      <li><b>Read the two lists</b>("Your teacher sees" and "Never leaves your Mac"), tick <b>I understand what my teacher will see</b>, and click <b>Join class</b>.</li>
     </ol>
+    <p>That's it. You stay in the class from now on; you never type the code again. Each lesson, your teacher presses Start class and sharing switches on by itself, as long as Think First is running. The Class page shows <b>"Class is live"</b> while it's on, and <b>"Not sharing"</b> the rest of the time.</p>
+    <div class="box"><span class="t">Keep Think First running</span><p>Noodle only counts while the app is open. Don't quit it from the menu bar during lessons. If you restart your Mac, open Think First for Schools again from Applications.</p></div>
 
     <h3 id="s-use">Using Noodle</h3>
     <ol class="steps">
       <li><b>Ask an AI anything,</b>as usual.</li>
-      <li><b>Noodle asks for your answer first.</b>Type what you think, even a few words. One idea per line works well.</li>
-      <li><b>Press Throw it to Noodle.</b>He fetches the AI's answer.</li>
+      <li><b>Noodle asks for your answer first.</b>A card says <i>"Throw me your answer first."</i> Type what you think in the box, even a few words. One idea per line works well.</li>
+      <li><b>Click Throw it to Noodle.</b>He runs off and fetches the AI's answer.</li>
       <li><b>Read "How yours compares":</b>what you got on your own, what you missed, and what only you said.</li>
     </ol>
-    <p>In a hurry? Press <b>Skip</b> and you get the answer straight away. It counts as "asked straight away", and that's fine sometimes. The goal is the habit, not perfection. The more you try first, the more tricks Noodle learns.</p>
+    <p>In a hurry? Click <b>Skip</b> (it says "counts as outsourced") and you get the answer straight away. It counts as "asked straight away", and that's fine sometimes. The goal is the habit, not perfection. The more you try first, the more tricks Noodle learns.</p>
     <h3>What your teacher sees</h3>
     <div class="box"><p><b>Your teacher sees</b>, only during live lessons: when you asked an AI, whether you tried first, the subject, which AI, how many words you wrote, and how many key points you got or missed.</p>
     <p><b>Your teacher never sees</b> your questions, what you wrote, or the AI's answers. Those stay on your Mac. Nothing is shared at home or outside class.</p></div>
     <h3>Leaving a class</h3>
-    <p>Click <b>Class</b> in the app, then <b>Leave</b>, or <b>Leave and delete</b> to also delete everything you shared with that class.</p>
+    <p>Open the <b>Class</b> page, click <b>Leave class…</b>, then choose <b>Leave, keep what's shared</b> or <b>Leave and delete what I shared</b>.</p>
   </section>
 
   <!-- ================= 5 ================= -->
@@ -356,6 +367,8 @@ details[open] summary{margin-bottom:8px}
     <span class="for">For everyone</span>
     <h2>7. Troubleshooting</h2>
     <details><summary>Noodle doesn't appear when I ask an AI</summary><ul><li>Check Think First for Schools is running (Noodle's icon in the menu bar at the top of the screen).</li><li>Check both permissions are on (see <a href="#s-perms">Permissions</a>). If they look on but nothing happens, turn them off and on again, then quit and reopen the app.</li><li>Make sure the AI chat window is in front.</li></ul></details>
+    <details><summary>I can't find the Class page</summary><p>Click Noodle's icon in the menu bar, then <b>Open Think First</b>. <b>Class</b> is in the sidebar on the left. If it isn't there, you may have the personal Think First app instead of <b>Think First for Schools</b>: download it from your school's link.</p></details>
+    <details><summary>"No class with that code" when joining</summary><p>Check the code with your teacher (or in your school's email): it's exactly 6 letters and numbers, and 0 (zero) and O look alike. Make sure you're online.</p></details>
     <details><summary>A student doesn't show up on the teacher's dashboard</summary><ul><li>Is the class <b>live</b>? Numbers are only shared during live lessons.</li><li>Did the student join the right class code?</li><li>Is the app running on their Mac? "Last active" shows when it last ran.</li><li>Is the Mac online, and does your school's network allow <code>*.supabase.co</code>?</li></ul></details>
     <details><summary>The download link says it's closed or doesn't work</summary><p>Your school may have closed the link, or made a new one. Ask your teacher or school admin for the current link.</p></details>
     <details><summary>"Please use your school email"</summary><p>Your school only allows its own email addresses. Use the email address your school gave you.</p></details>

@@ -93,7 +93,14 @@ th.num,td.num{text-align:right}
 .av{width:30px;height:30px;border-radius:50%;background:#E8E1D1;display:inline-grid;place-items:center;font-weight:650;font-size:12px;color:var(--ink2);flex:none;margin-right:10px;vertical-align:middle}
 .plan{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
 .plan .amt{font:700 40px/1 var(--disp);letter-spacing:-.02em}.plan .amt small{font-size:15px;color:var(--ink3);font-weight:550}
-.inv{display:flex;gap:8px;margin-top:4px}.inv input{flex:1;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:#fff}
+.inv{display:flex;gap:8px;margin-top:4px}
+.bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 14px 10px;padding:10px 12px;border-radius:10px;background:#EFE9DC}
+.bulk select{border:1px solid var(--line2);border-radius:8px;padding:6px 8px;background:#fff;font-size:13px;max-width:340px}
+.btn.ghost{border-color:transparent;background:none;color:var(--ink2)}
+.cchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:#EFE9DC;border-radius:6px;padding:2px 8px;margin:1px 0;white-space:nowrap}
+.cchip i{font-style:normal;color:var(--ink3)}.cchip.in{background:#E3EFE2}.cchip.in i{color:var(--good)}
+[hidden]{display:none!important}
+input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}.inv input{flex:1;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:#fff}
 </style>
 </head>
 <body>
@@ -141,7 +148,8 @@ th.num,td.num{text-align:right}
   const note = () => (DEMO ? '<div class="notice">Sample data: a made-up school, so you can see how the admin dashboard works.</div>' : '');
 
   /* ---------- state: school, staff (with classes), downloads, link ---------- */
-  let school = null, staff = [], downloads = [], link = null, me = '';
+  let school = null, staff = [], downloads = [], link = null, me = '', classOpts = [], waiting = 0;
+  const sel = new Set(); // selected download ids
 
   function demoData() {
     let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -163,6 +171,10 @@ th.num,td.num{text-align:right}
       downloads.push({ id: i, name, num: String(20240001 + Math.floor(r() * 900)), email: name.toLowerCase().replace(' ', '.') + '@sample-school.edu', at: t, joined: r() < 0.92 }); }
     downloads.sort((a, b) => b.at - a.at);
     link = { token: 'k7m2x9qa41tz', open: true, created_at: new Date(now - 14 * DAY).toISOString(), closed_at: null };
+    const CODES = { 'Biology 10B': 'BIO10B', 'Biology 10C': 'BIO10C', 'History 11A': 'HIS11A', 'English 9A': 'ENG09A', 'English 9B': 'ENG09B', 'Maths 12': 'MAT12X' };
+    classOpts = staff.flatMap((t) => t.classes.map((c) => ({ class_id: c.name, class_name: c.name, code: CODES[c.name], teacher_name: t.name })));
+    downloads.forEach((d, i) => { d.classes = i % 5 === 4 ? [] : [{ id: classOpts[i % classOpts.length].class_id, name: classOpts[i % classOpts.length].class_name, emailed: i > 6, joined: d.joined }]; });
+    waiting = downloads.filter((d) => d.classes.some((c) => !c.emailed)).length;
   }
 
   async function load() {
@@ -179,9 +191,16 @@ th.num,td.num{text-align:right}
       sb.rpc('school_members', { s: sid }),
     ]);
     for (const x of [sc, sf, dl, lk, cl, mem]) if (x.error) throw x.error;
+    const [opt, asg] = await Promise.all([sb.rpc('school_class_options', { s: sid }), sb.rpc('school_assignment_list', { s: sid })]);
+    // class assignments need migration 007; without it, the rest still works
+    classOpts = opt.error ? [] : opt.data;
+    const inClass = {}; mem.data.forEach((m) => { (inClass[m.class_name] = inClass[m.class_name] || new Set()).add(norm(m.display_name)); inClass[m.class_name].add(short(m.display_name)); });
+    const asgBy = {}; (asg.error ? [] : asg.data).forEach((a) => (asgBy[a.download_id] = asgBy[a.download_id] || []).push(a));
+    waiting = (asg.error ? [] : asg.data).filter((a) => !a.emailed).length;
     school = sc.data; link = lk.data[0] || null;
     const names = new Set(); mem.data.forEach((m) => { names.add(norm(m.display_name)); names.add(short(m.display_name)); });
-    downloads = dl.data.map((d) => ({ id: d.id, name: d.name, num: d.student_number, email: d.email, at: Date.parse(d.created_at), joined: names.has(norm(d.name)) || names.has(short(d.name)) }));
+    downloads = dl.data.map((d) => ({ id: d.id, name: d.name, num: d.student_number, email: d.email, at: Date.parse(d.created_at), joined: names.has(norm(d.name)) || names.has(short(d.name)),
+      classes: (asgBy[d.id] || []).map((a) => ({ id: a.class_id, name: a.class_name, emailed: a.emailed, joined: !!(inClass[a.class_name] && (inClass[a.class_name].has(norm(d.name)) || inClass[a.class_name].has(short(d.name)))) })) }));
     staff = sf.data.map((x) => ({ email: x.email, role: x.role, name: null, classes: [] }));
     cl.data.forEach((c) => { let t = staff.find((x) => x.email === c.teacher_email); if (!t) return; t.name = t.name || c.teacher_name; t.classes.push({ name: c.class_name, students: +c.students, questions: +c.questions, tried: +c.tried }); });
     return true;
@@ -235,20 +254,31 @@ th.num,td.num{text-align:right}
   let filt = { q: '', show: 'all' };
   function download() {
     const joined = downloads.filter((d) => d.joined).length;
-    const list = downloads.filter((d) => (filt.show === 'all' || (filt.show === 'joined' ? d.joined : !d.joined)) && (!filt.q || (d.name + ' ' + d.num + ' ' + d.email).toLowerCase().includes(filt.q.toLowerCase())));
+    const match = (d) => (filt.show === 'all' || (filt.show === 'joined' && d.joined) || (filt.show === 'not' && !d.joined) || (filt.show === 'none' && !d.classes.length))
+      && (!filt.q || (d.name + ' ' + d.num + ' ' + d.email + ' ' + d.classes.map((c) => c.name).join(' ')).toLowerCase().includes(filt.q.toLowerCase()));
+    const list = downloads.filter(match), shown = list.slice(0, 200);
+    [...sel].forEach((id) => { if (!downloads.some((d) => d.id === id)) sel.delete(id); });
     const url = link ? linkUrl(link.token) : '';
-    app.innerHTML = `${note()}<h1>Student download</h1><p class="lede">Share this private link with your students. It only works for ${esc(school.name)}. Each student types their name, student ID number and school email before downloading, so you can see who has it.</p>
+    const chip = (c) => `<span class="cchip ${c.joined ? 'in' : ''}" title="${c.joined ? 'Joined this class' : c.emailed ? 'Emailed the code, not joined yet' : 'Email waiting to be sent'}">${esc(c.name)} <i>${c.joined ? '✓ joined' : c.emailed ? 'emailed' : 'email waiting'}</i></span>`;
+    app.innerHTML = `${note()}<h1>Student download</h1><p class="lede">Share this private link with your students. It only works for ${esc(school.name)}. Each student types their name, student ID number and school email before downloading, so you can see who has it. Then put them into classes: each student is emailed their class code.</p>
       <div class="card"><div class="ch"><h2>Your private link</h2><span class="sub">${link ? 'made ' + fmtDate(link.created_at) : ''}</span></div>
         <div class="link"><input id="lk" readonly value="${esc(url)}"><button class="btn pri" id="cpy" ${link && link.open ? '' : 'disabled'}>Copy link</button><button class="btn" id="newl">Make a new link</button></div>
         ${link ? `<div class="state ${link.open ? 'open' : 'closed'}"><div class="tx">${link.open ? `<b>Link is open</b><span>Students can download the app with it.</span>` : `<b>Link is closed</b><span>Closed ${link.closed_at ? fmtDate(link.closed_at) : ''}. Nobody can download with it until you open it again. Students who have the app keep it.</span>`}</div>
           <span class="small muted">${link.open ? 'Open' : 'Closed'}</span><button class="switch" id="sw" role="switch" aria-checked="${link.open}" aria-label="Link open"></button></div>` : ''}
         <p class="small muted" style="margin:12px 0 0">${school.email_domain ? `Only school emails ending in <b>@${esc(school.email_domain)}</b> are accepted. ` : ''}Close the link once everyone has the app. If it gets shared outside your school, make a new link: the old one stops working straight away.</p></div>
       <div class="card"><div class="ch"><h2>Progress</h2><span class="sub">${school.students} students on your plan</span></div>${setupBar(joined)}</div>
+      ${waiting ? `<div class="state open" style="margin:0 0 14px;background:#FBF4E2;border-color:#E8D49A"><div class="tx"><b>${waiting} class email${waiting === 1 ? '' : 's'} waiting</b><span>Up to 80 class emails go out each day. Press the button tomorrow to send the next batch (or students can join with the code on the projector meanwhile).</span></div><button class="btn" id="sendw">Send waiting emails</button></div>` : ''}
       <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Who downloaded it</h2><span class="sub">${list.length} of ${downloads.length}</span></div>
-        <div class="tools" style="padding:0 14px"><input id="q" placeholder="Search name, ID or email" value="${esc(filt.q)}"><select id="show"><option value="all">Everyone</option><option value="joined">Set up and in a class</option><option value="not">Downloaded, not set up</option></select><span style="flex:1"></span><button class="btn sm" id="csv">Export CSV</button></div>
-        <table><thead><tr><th>Student</th><th>Student ID</th><th>School email</th><th>Downloaded</th><th>Set up</th></tr></thead><tbody>
-        ${list.slice(0, 100).map((d) => `<tr><td><span class="av">${esc(initials(d.name))}</span><b>${esc(d.name)}</b></td><td class="mono small">${esc(d.num)}</td><td class="small">${esc(d.email)}</td><td class="small muted">${fmtDT(d.at)}</td><td>${d.joined ? `<span class="dot good">In a class</span>` : `<span class="dot">Not yet</span>`}</td></tr>`).join('') || `<tr><td colspan="5" class="muted">${downloads.length ? 'Nobody matches.' : 'Nobody has downloaded yet. Share your link to get started.'}</td></tr>`}
-        </tbody></table>${list.length > 100 ? `<p class="small muted" style="padding:10px 14px">Showing 100 of ${list.length}. Export CSV for the full list.</p>` : ''}</div>`;
+        <div class="tools" style="padding:0 14px"><input id="q" placeholder="Search name, ID, email or class" value="${esc(filt.q)}"><select id="show"><option value="all">Everyone</option><option value="none">Not put in a class yet</option><option value="joined">Set up and in a class</option><option value="not">Downloaded, not set up</option></select><span style="flex:1"></span><button class="btn sm" id="csv">Export CSV</button></div>
+        <div class="bulk" id="bulk" ${sel.size ? '' : 'hidden'}><b>${sel.size} selected</b>
+          ${classOpts.length ? `<select id="toCls"><option value="">Choose a class…</option>${classOpts.map((c) => `<option value="${esc(c.class_id)}">${esc(c.class_name)} · ${esc(c.teacher_name)} · ${esc(c.code)}</option>`).join('')}</select>
+          <button class="btn pri sm" id="assign">Put in class and email code</button><button class="btn sm" id="unassign">Take out of this class</button>` : `<span class="small muted">No classes yet. Teachers make classes in the Teacher Dashboard; <a href="#teachers">invite your teachers</a> first.</span>`}
+          <span style="flex:1"></span><button class="btn sm ghost" id="clr">Clear</button></div>
+        <table><thead><tr><th style="width:34px"><input type="checkbox" id="all" aria-label="Select all shown" ${shown.length && shown.every((d) => sel.has(d.id)) ? 'checked' : ''}></th><th>Student</th><th>Student ID</th><th>School email</th><th>Downloaded</th><th>Class</th></tr></thead><tbody>
+        ${shown.map((d) => `<tr><td><input type="checkbox" data-sel="${d.id}" ${sel.has(d.id) ? 'checked' : ''} aria-label="Select ${esc(d.name)}"></td><td><span class="av">${esc(initials(d.name))}</span><b>${esc(d.name)}</b></td><td class="mono small">${esc(d.num)}</td><td class="small">${esc(d.email)}</td><td class="small muted">${fmtDT(d.at)}</td>
+          <td>${d.classes.length ? d.classes.map(chip).join(' ') : d.joined ? '<span class="dot good">Joined a class</span>' : '<span class="dot">Not in a class yet</span>'}</td></tr>`).join('') || `<tr><td colspan="6" class="muted">${downloads.length ? 'Nobody matches.' : 'Nobody has downloaded yet. Share your link to get started.'}</td></tr>`}
+        </tbody></table>${list.length > 200 ? `<p class="small muted" style="padding:10px 14px">Showing 200 of ${list.length}. Search or filter to narrow it down, or export CSV for the full list.</p>` : ''}</div>
+      <p class="small muted">"✓ joined" means a student with the same name joined that class in the app. Students type their first name and last initial when joining, which still matches.</p>`;
     $('show').value = filt.show;
     $('cpy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); toast('Link copied'); };
     if ($('sw')) $('sw').onclick = async () => {
@@ -264,7 +294,35 @@ th.num,td.num{text-align:right}
     };
     $('q').oninput = (e) => { filt.q = e.target.value; const pos = e.target.selectionStart; download(); $('q').focus(); $('q').setSelectionRange(pos, pos); };
     $('show').onchange = (e) => { filt.show = e.target.value; download(); };
-    $('csv').onclick = () => { const rows = [['name', 'student_id', 'school_email', 'downloaded_at', 'set_up'].join(',')].concat(list.map((d) => [JSON.stringify(d.name), JSON.stringify(d.num), d.email, new Date(d.at).toISOString(), d.joined ? 'yes' : 'no'].join(',')));
+    app.querySelectorAll('[data-sel]').forEach((c) => (c.onchange = () => { const id = DEMO ? +c.dataset.sel : +c.dataset.sel; c.checked ? sel.add(id) : sel.delete(id); download(); }));
+    $('all').onchange = (e) => { shown.forEach((d) => (e.target.checked ? sel.add(d.id) : sel.delete(d.id))); download(); };
+    if ($('clr')) $('clr').onclick = () => { sel.clear(); download(); };
+    const pick = () => { const v = $('toCls') && $('toCls').value; if (!v) { toast('Choose a class first'); return null; } return classOpts.find((c) => String(c.class_id) === v); };
+    if ($('assign')) $('assign').onclick = async () => {
+      const c = pick(); if (!c) return; const ids = [...sel];
+      if (!confirm(`Put ${ids.length} student${ids.length === 1 ? '' : 's'} in ${c.class_name} and email them the code ${c.code}?`)) return;
+      let res = { assigned: 0, emailed: 0, waiting: 0 };
+      if (DEMO) { ids.forEach((id) => { const d = downloads.find((x) => x.id === id); if (!d.classes.some((x) => x.id === c.class_id)) { d.classes.push({ id: c.class_id, name: c.class_name, emailed: true, joined: false }); res.assigned++; res.emailed++; } }); }
+      else {
+        const { data, error } = await sb.rpc('assign_students', { s: school.id, cls: c.class_id, ids }); if (error) return toast(error.message);
+        res = data; await load();
+      }
+      waiting = DEMO ? waiting : res.waiting; sel.clear();
+      toast(`${res.assigned} put in ${c.class_name}. ${res.emailed} email${res.emailed === 1 ? '' : 's'} sent${res.waiting ? `, ${res.waiting} waiting for tomorrow` : ''}.`); nav();
+    };
+    if ($('unassign')) $('unassign').onclick = async () => {
+      const c = pick(); if (!c) return; const ids = [...sel];
+      if (!confirm(`Take ${ids.length} student${ids.length === 1 ? '' : 's'} out of ${c.class_name}'s expected list? (If they already joined in the app, their teacher can remove them there.)`)) return;
+      if (DEMO) ids.forEach((id) => { const d = downloads.find((x) => x.id === id); d.classes = d.classes.filter((x) => x.id !== c.class_id); });
+      else { const { error } = await sb.rpc('unassign_students', { s: school.id, cls: c.class_id, ids }); if (error) return toast(error.message); await load(); }
+      sel.clear(); toast('Done'); nav();
+    };
+    if ($('sendw')) $('sendw').onclick = async () => {
+      if (DEMO) { downloads.forEach((d) => d.classes.forEach((c) => (c.emailed = true))); waiting = 0; toast('Emails sent (sample)'); return nav(); }
+      const { data, error } = await sb.rpc('send_class_emails', { s: school.id }); if (error) return toast(error.message);
+      await load(); toast(data ? `${data} email${data === 1 ? '' : 's'} sent` : 'Today’s email limit is used up. Try again tomorrow.'); nav();
+    };
+    $('csv').onclick = () => { const rows = [['name', 'student_id', 'school_email', 'downloaded_at', 'classes', 'joined_a_class'].join(',')].concat(list.map((d) => [JSON.stringify(d.name), JSON.stringify(d.num), d.email, new Date(d.at).toISOString(), JSON.stringify(d.classes.map((c) => c.name + (c.joined ? ' (joined)' : '')).join('; ')), d.joined ? 'yes' : 'no'].join(',')));
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'think-first-downloads.csv'; a.click(); };
   }
 
