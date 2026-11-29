@@ -584,6 +584,15 @@ svg text{font-family:var(--sans)}
     const md = session.user.user_metadata || {}; profileName = md.full_name || md.name || '';
     if (!t.data) { $('side').hidden = true; document.querySelector('.shell').style.gridTemplateColumns = '1fr'; return screenProfile(); }
     me = t.data;
+    const acc = await sb.rpc('teacher_has_access'); // needs 014; without it everyone keeps access
+    if (!acc.error && acc.data === false) {
+      $('side').hidden = true; document.querySelector('.shell').style.gridTemplateColumns = '1fr';
+      app.innerHTML = `<div class="login card" style="padding:32px;text-align:center">${noodle('neutral', 'sit')}<h1 style="font-size:26px">Your school doesn't have Think First yet</h1>
+        <p class="sub" style="font-size:15px;margin:8px 0 20px">The Teacher Dashboard is part of a school plan. If your school has one, ask your school admin to add <b>${esc(session.user.email)}</b> to its teacher list, then reload this page.</p>
+        <a class="btn pri" href="/#pricing" style="width:100%;justify-content:center;padding:11px">Get Think First for your school</a>
+        <p class="privacy" style="text-align:center"><a href="?demo">See a sample dashboard →</a></p></div>`;
+      return;
+    }
     const ms = await sb.rpc('my_teacher_schools'); mySchools = ms.error ? [] : ms.data; // needs 012; fine without
     const c = await sb.from('classes').select('*').eq('archived', false).order('created_at');
     classes = c.data || [];
