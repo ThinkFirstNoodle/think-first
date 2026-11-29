@@ -54,6 +54,7 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
 .notice{border:1px dashed var(--line2);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px;color:var(--ink2)}
 .login{max-width:420px;margin:12vh auto;text-align:center}
 [hidden]{display:none!important}
+.hb{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hbi{width:44px;height:44px;border-radius:12px;background:var(--lime);display:grid;place-items:center;font-size:22px;flex:none}
 </style>
 </head>
 <body>
@@ -73,7 +74,7 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
   const fmt = (d) => (d ? new Date(d).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' }) : '–');
   const today = () => new Date(new Date().toDateString());
   const daysLeft = (d) => Math.round((new Date(d + 'T00:00:00') - today()) / 864e5);
-  const PRICE = 225;
+  const PRICE = 225, HB = 'Think-First-Owner-Handbook.pdf';
   let schools = [], enquiries = [], tab = 'schools';
 
   function status(s) {
@@ -107,9 +108,25 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
         <div class="kpi"><div class="l">Yearly revenue</div><div class="v">$${(a.length * PRICE).toLocaleString()}</div><div class="d">active schools × $${PRICE}</div></div>
         <div class="kpi"><div class="l">Students in classes</div><div class="v">${a.reduce((x, s) => x + +s.members, 0)}</div><div class="d">${a.reduce((x, s) => x + +s.downloads, 0)} downloads</div></div>
         <div class="kpi"><div class="l">New enquiries</div><div class="v">${enquiries.length}</div><div class="d">from the Schools page</div></div></div>
+      <div class="card hb"><div class="hbi">📘</div><div style="flex:1"><h2>The Owner's Handbook</h2><p class="small muted" style="margin:2px 0 0">Your private guide: the map, what to do when a school pays, testing, catching bugs, what expires. Only you can open it.</p></div>
+        <button class="btn pri" id="hbDl">Download PDF</button><label class="btn" style="cursor:pointer">Upload new version<input type="file" id="hbUp" accept="application/pdf" hidden></label></div>
       <div class="tabs"><button data-t="schools" aria-pressed="${tab === 'schools'}">Schools<span class="n">${schools.length}</span></button><button data-t="enq" aria-pressed="${tab === 'enq'}">Enquiries<span class="n">${enquiries.length}</span></button><button data-t="new" aria-pressed="${tab === 'new'}">Activate a school</button></div>
       <div id="pane"></div>`;
     app.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; draw(); }));
+    $('hbDl').onclick = async () => {
+      if (DEMO) return toast('Sample mode: sign in to download your handbook');
+      const { data, error } = await sb.storage.from('owner').createSignedUrl(HB, 120, { download: HB });
+      if (error) return toast(/not found|Object not found/i.test(error.message) ? 'No handbook uploaded yet: use Upload new version' : error.message);
+      location.href = data.signedUrl;
+    };
+    $('hbUp').onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      if (DEMO) return toast('Sample mode: sign in to upload');
+      if (f.type !== 'application/pdf') return toast('Choose a PDF');
+      toast('Uploading…');
+      const { error } = await sb.storage.from('owner').upload(HB, f, { upsert: true, contentType: 'application/pdf' });
+      toast(error ? error.message : 'Handbook uploaded');
+    };
     ({ schools: paneSchools, enq: paneEnq, new: () => paneNew() })[tab]();
   }
 
