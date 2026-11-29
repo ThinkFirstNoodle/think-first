@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex">
+<title>Download Think First for Schools</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--ink:#1D1D1F;--ink2:#55555B;--ink3:#8A8A90;--line:#E2DACA;--line2:#D6CCB8;--bg:#F7F3EA;--card:#FBF8F1;--lime:#CFDD3C;--bad:#C0392B;--good:#2E7D45;
+  --sans:-apple-system,"SF Pro Text",system-ui,sans-serif;--disp:-apple-system,"SF Pro Display",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-underline-offset:3px}
+.wrap{max-width:560px;margin:0 auto;padding:40px 20px 64px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:28px}
+.brand .nd{width:44px}
+h1{font:700 30px/1.15 var(--disp);letter-spacing:-.02em;margin:0 0 8px}
+.lede{color:var(--ink2);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+label{display:flex;flex-direction:column;gap:6px;font:600 14px var(--sans);color:var(--ink2);margin-bottom:14px}
+input{font:16px var(--sans);color:var(--ink);background:#fff;border:1.5px solid var(--line2);border-radius:10px;padding:12px 14px;outline:none}
+input:focus{border-color:var(--ink)}
+.hint{font-weight:400;color:var(--ink3);font-size:13px}
+.btn{display:flex;width:100%;justify-content:center;border:0;background:var(--ink);color:#fff;border-radius:12px;padding:14px;font:600 17px var(--sans);cursor:pointer;margin-top:6px}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{margin:12px 0 0;font-size:14px;color:var(--bad);min-height:1em}
+.small{font-size:13px;color:var(--ink3)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0 0}
+.steps li{counter-increment:s;position:relative;padding:0 0 16px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:650 13px var(--sans)}
+.steps b{display:block}.steps span{color:var(--ink2);font-size:15px}
+.ok{width:56px;height:56px;border-radius:50%;background:var(--lime);display:grid;place-items:center;font:800 28px var(--sans);margin-bottom:12px}
+.school{display:inline-block;font:600 13px var(--sans);color:var(--ink2);background:#EFE9DC;border-radius:999px;padding:5px 12px;margin-bottom:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div id="dog" style="width:44px"></div>Think First for Schools</div>
+
+  <div id="loading"><p class="small">Checking your school's link…</p></div>
+
+  <div id="bad" hidden>
+    <h1 id="badH">This link doesn't work</h1>
+    <p class="lede" id="badP">Ask your teacher or school for the right download link.</p>
+  </div>
+
+  <div id="form" hidden>
+    <span class="school" id="schoolName"></span>
+    <h1>Get Think First for Schools</h1>
+    <p class="lede">Your school uses Think First: a small dog called Noodle asks you to have a go before AI answers. Type your details so your school knows you have the app, then the download starts.</p>
+    <form class="card" id="f" novalidate>
+      <label>Full name<input name="name" autocomplete="name" maxlength="80" required></label>
+      <label>Student ID number<input name="number" maxlength="40" required inputmode="text" autocomplete="off"></label>
+      <label>School email <span class="hint" id="domHint">The email address your school gave you.</span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+      <button class="btn" id="go">Download for Mac</button>
+      <p class="msg" id="msg" role="status"></p>
+      <p class="small" style="margin:6px 0 0">Needs a Mac with Apple Silicon (M1 or newer), macOS 13 or later. Your name, student ID and email are shared only with your school's Think First admin. <a href="/privacy.html">Privacy</a></p>
+    </form>
+  </div>
+
+  <div id="done" hidden>
+    <div class="ok">✓</div>
+    <h1>Your download has started</h1>
+    <p class="lede">If it didn't, <a href="#" id="again">click here to download again</a>. Then:</p>
+    <ol class="steps">
+      <li><b>Open the downloaded file</b><span>It's called Think-First-for-Schools and is in your Downloads folder.</span></li>
+      <li><b>Drag Think First for Schools into Applications</b><span>Then open it from Applications. If your Mac asks whether you want to open an app from the internet, click Open.</span></li>
+      <li><b>Follow Noodle's welcome guide</b><span>He'll ask for two permissions (Accessibility and Screen Recording) so he can notice when you ask an AI something. Everything is read on your Mac.</span></li>
+      <li><b>Join your class</b><span>Click <b>Class</b> in the app, type the 6-letter code from your teacher and your name, read what's shared, and tick to agree.</span></li>
+    </ol>
+    <p class="small">Stuck? See the <a href="/school-guide/#students">student setup guide</a>, or ask your teacher.</p>
+  </div>
+</div>
+<script src="/teacher/config.js"></script>
+<script src="/teacher/noodle.js"></script>
+<script>
+(function () {
+  const C = window.TF_SCHOOL || {}, $ = (id) => document.getElementById(id);
+  try { $('dog').innerHTML = `<div class="nd">${TF.dogSVG('proud', 'Noodle', {})}</div>`; } catch (e) {}
+  const q = new URLSearchParams(location.search), token = (q.get('k') || location.hash.slice(1) || '').trim().toLowerCase();
+  const show = (id) => ['loading', 'bad', 'form', 'done'].forEach((x) => ($(x).hidden = x !== id));
+  const bad = (h, p) => { $('badH').textContent = h; $('badP').textContent = p; show('bad'); };
+  if (!token) return bad('This link is missing a code', 'Use the full download link from your school.');
+  const H = { apikey: C.anonKey, Authorization: 'Bearer ' + C.anonKey, 'Content-Type': 'application/json' };
+  let lastUrl = '';
+  fetch(C.url + '/rest/v1/rpc/school_link_info', { method: 'POST', headers: H, body: JSON.stringify({ tok: token }) })
+    .then((r) => r.json()).then((rows) => {
+      const s = Array.isArray(rows) && rows[0];
+      if (!s) return bad('This link doesn’t work', 'Ask your teacher or school for the right download link.');
+      if (!s.open) return bad(`${s.school}'s download link is closed`, 'If you still need the app, ask your teacher.');
+      $('schoolName').textContent = s.school;
+      if (s.email_domain) { $('domHint').textContent = `Your school email, ending in @${s.email_domain}.`; document.querySelector('[name=email]').placeholder = `you@${s.email_domain}`; }
+      show('form');
+    }).catch(() => bad('We couldn’t check this link', 'Please check your internet connection and try again.'));
+  $('f').onsubmit = (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData($('f')));
+    if (!d.name.trim() || !d.number.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim())) { $('msg').textContent = 'Please fill in your name, student ID number and school email.'; return; }
+    $('go').disabled = true; $('msg').textContent = '';
+    fetch(C.url + '/functions/v1/school-download', { method: 'POST', headers: H, body: JSON.stringify({ token, ...d }) })
+      .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
+      .then(({ ok, j }) => {
+        $('go').disabled = false;
+        if (!ok || !j.url) { $('msg').textContent = j.error || 'Something went wrong. Please try again.'; return; }
+        lastUrl = j.url; show('done'); location.href = j.url;
+      })
+      .catch(() => { $('go').disabled = false; $('msg').textContent = 'Couldn’t connect. Check your internet and try again.'; });
+  };
+  $('again').onclick = (e) => { e.preventDefault(); $('f').requestSubmit ? (show('form'), $('f').requestSubmit()) : (location.href = lastUrl); };
+})();
+</script>
+</body>
+</html>

@@ -4,3 +4,4 @@ Disallow: /parent/
 
 Sitemap: https://trythinkfirst.com/sitemap.xml
 Disallow: /school-admin/
+Disallow: /get/

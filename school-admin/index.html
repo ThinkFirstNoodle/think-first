@@ -111,205 +111,280 @@ th.num,td.num{text-align:right}
     <div class="foot">Numbers only. Students' questions and AI answers never leave their Mac. <a href="../privacy.html">Privacy</a></div>
   </aside>
   <div class="main">
-    <div class="top"><div class="sp"></div><span class="sub">Preview · sample data</span><a class="btn sm" href="../teacher/?demo">Teacher view</a></div>
+    <div class="top"><div class="sp"></div><span class="sub">Preview · sample data</span><a class="btn sm" href="../teacher/">Teacher view</a></div>
     <main class="wrap" id="app"></main>
   </div>
 </div>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="../teacher/config.js"></script>
 <script src="../teacher/noodle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function () {
+  const C = window.TF_SCHOOL || {};
+  const DEMO = new URLSearchParams(location.search).has('demo') || !(C.url && C.anonKey);
+  const sb = !DEMO && window.supabase ? window.supabase.createClient(C.url, C.anonKey) : null;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const toast = (t) => { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.opacity = 0), 2200); };
+  const toast = (t) => { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.opacity = 0), 2400); };
   const DAY = 864e5, now = Date.now();
   const fmtDate = (t) => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  const fmtLong = (t) => new Date(t).toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
   const fmtDT = (t) => new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  const initials = (n) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const initials = (n) => String(n || '?').split(/[\s@.]+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
   try { $('logo').firstElementChild.outerHTML = `<div class="dog nd proud">${TF.dogSVG('proud', 'Noodle', {})}</div>`; } catch (e) {}
-
-  /* ---------- sample data ---------- */
-  let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const FIRST = ['Ava', 'Ben', 'Chloe', 'Daniel', 'Emma', 'Felix', 'Grace', 'Hyun', 'Isla', 'Jun', 'Kai', 'Lena', 'Minjun', 'Noah', 'Olivia', 'Priya', 'Quinn', 'Ryan', 'Sora', 'Theo', 'Uma', 'Victor', 'Willow', 'Yuna', 'Jisoo', 'Daeho', 'Mia', 'Leo', 'Hana', 'Sam'];
-  const LAST = ['Kim', 'Lee', 'Park', 'Choi', 'Jung', 'Kang', 'Cho', 'Yoon', 'Jang', 'Lim', 'Han', 'Oh', 'Seo', 'Shin', 'Kwon'];
-  const school = { name: 'Sample High School', admin: 'Mr. Park', email: 'admin@sample-school.edu', students: 240, paidUntil: now + 300 * DAY, startedAt: now - 65 * DAY };
-  const teachers = [
-    { name: 'Ms. Kim', email: 'kim@sample-school.edu', classes: [['Biology 10B', 24, 73, 36], ['Biology 10C', 22, 68, 39]], last: now - 2 * 3600e3 },
-    { name: 'Mr. Lee', email: 'lee@sample-school.edu', classes: [['History 11A', 26, 61, 44]], last: now - 26 * 3600e3 },
-    { name: 'Ms. Choi', email: 'choi@sample-school.edu', classes: [['English 9A', 25, 81, 29], ['English 9B', 23, 77, 31]], last: now - 5 * 3600e3 },
-    { name: 'Mr. Jung', email: 'jung@sample-school.edu', classes: [['Maths 12', 21, 52, 51]], last: now - 4 * DAY },
-    { name: 'Ms. Han', email: 'han@sample-school.edu', classes: [], last: null, invited: true },
-  ];
-  const downloads = [];
-  for (let i = 0; i < 212; i++) {
-    const t = now - (2 + r() * 12) * DAY, joined = r() < 0.92;
-    downloads.push({ name: FIRST[Math.floor(r() * FIRST.length)] + ' ' + LAST[Math.floor(r() * LAST.length)], num: String(20240001 + Math.floor(r() * 900)).padStart(8, '0'), grade: ['9', '10', '11', '12'][Math.floor(r() * 4)], at: t, joined: joined ? t + r() * 2 * DAY : null });
-  }
-  downloads.sort((a, b) => b.at - a.at);
-  let link = { token: 'x7k2-m9qa-41tz', open: true, made: now - 14 * DAY, closedAt: null };
-
-  /* ---------- screens ---------- */
+  const linkUrl = (t) => `https://trythinkfirst.com/get/?k=${t}`;
   const app = $('app');
-  const allClasses = () => teachers.flatMap((t) => t.classes.map((c) => ({ t: t.name, name: c[0], n: c[1], tried: c[2], dep: c[3] })));
-  const band = (s) => (s < 25 ? ['Independent', 'good'] : s < 50 ? ['Balanced', 'warn'] : s < 75 ? ['Leaning on AI', 'bad'] : ['Dependent', 'bad']);
+  const note = () => (DEMO ? '<div class="notice">Sample data: a made-up school, so you can see how the admin dashboard works.</div>' : '');
+
+  /* ---------- state: school, staff (with classes), downloads, link ---------- */
+  let school = null, staff = [], downloads = [], link = null, me = '';
+
+  function demoData() {
+    let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const FIRST = ['Ava', 'Ben', 'Chloe', 'Daniel', 'Emma', 'Felix', 'Grace', 'Hyun', 'Isla', 'Jun', 'Kai', 'Lena', 'Minjun', 'Noah', 'Olivia', 'Priya', 'Quinn', 'Ryan', 'Sora', 'Theo', 'Uma', 'Victor', 'Willow', 'Yuna', 'Jisoo', 'Daeho', 'Mia', 'Leo', 'Hana', 'Sam'];
+    const LAST = ['Kim', 'Lee', 'Park', 'Choi', 'Jung', 'Kang', 'Cho', 'Yoon', 'Jang', 'Lim', 'Han', 'Oh', 'Seo', 'Shin', 'Kwon'];
+    me = 'admin@sample-school.edu';
+    school = { id: 'demo', name: 'Sample High School', students: 240, paid_until: new Date(now + 300 * DAY).toISOString().slice(0, 10), created_at: new Date(now - 65 * DAY).toISOString(), email_domain: 'sample-school.edu' };
+    const cls = (name, n, q, t) => ({ name, students: n, questions: q, tried: t });
+    staff = [
+      { email: 'admin@sample-school.edu', role: 'admin', name: 'Mr. Park', classes: [] },
+      { email: 'kim@sample-school.edu', role: 'teacher', name: 'Ms. Kim', classes: [cls('Biology 10B', 24, 503, 367), cls('Biology 10C', 22, 388, 264)] },
+      { email: 'lee@sample-school.edu', role: 'teacher', name: 'Mr. Lee', classes: [cls('History 11A', 26, 441, 269)] },
+      { email: 'choi@sample-school.edu', role: 'teacher', name: 'Ms. Choi', classes: [cls('English 9A', 25, 362, 293), cls('English 9B', 23, 301, 232)] },
+      { email: 'jung@sample-school.edu', role: 'teacher', name: 'Mr. Jung', classes: [cls('Maths 12', 21, 296, 154)] },
+      { email: 'han@sample-school.edu', role: 'teacher', name: null, classes: [] },
+    ];
+    downloads = [];
+    for (let i = 0; i < 212; i++) { const t = now - (2 + r() * 12) * DAY, name = FIRST[Math.floor(r() * FIRST.length)] + ' ' + LAST[Math.floor(r() * LAST.length)];
+      downloads.push({ id: i, name, num: String(20240001 + Math.floor(r() * 900)), email: name.toLowerCase().replace(' ', '.') + '@sample-school.edu', at: t, joined: r() < 0.92 }); }
+    downloads.sort((a, b) => b.at - a.at);
+    link = { token: 'k7m2x9qa41tz', open: true, created_at: new Date(now - 14 * DAY).toISOString(), closed_at: null };
+  }
+
+  async function load() {
+    const st = await sb.from('school_staff').select('school_id, role').eq('email', me).eq('role', 'admin');
+    if (st.error) throw st.error;
+    if (!st.data.length) return false;
+    const sid = st.data[0].school_id;
+    const [sc, sf, dl, lk, cl, mem] = await Promise.all([
+      sb.from('schools').select('*').eq('id', sid).single(),
+      sb.from('school_staff').select('email, role, added_at').eq('school_id', sid).order('added_at'),
+      sb.from('school_downloads').select('id, name, student_number, email, created_at').eq('school_id', sid).order('created_at', { ascending: false }).limit(5000),
+      sb.from('school_links').select('token, open, created_at, closed_at').eq('school_id', sid).eq('replaced', false).order('created_at', { ascending: false }).limit(1),
+      sb.rpc('school_classes', { s: sid, days: 7 }),
+      sb.rpc('school_members', { s: sid }),
+    ]);
+    for (const x of [sc, sf, dl, lk, cl, mem]) if (x.error) throw x.error;
+    school = sc.data; link = lk.data[0] || null;
+    const names = new Set(); mem.data.forEach((m) => { names.add(norm(m.display_name)); names.add(short(m.display_name)); });
+    downloads = dl.data.map((d) => ({ id: d.id, name: d.name, num: d.student_number, email: d.email, at: Date.parse(d.created_at), joined: names.has(norm(d.name)) || names.has(short(d.name)) }));
+    staff = sf.data.map((x) => ({ email: x.email, role: x.role, name: null, classes: [] }));
+    cl.data.forEach((c) => { let t = staff.find((x) => x.email === c.teacher_email); if (!t) return; t.name = t.name || c.teacher_name; t.classes.push({ name: c.class_name, students: +c.students, questions: +c.questions, tried: +c.tried }); });
+    return true;
+  }
+  // "Minjun Choi" matches "minjun choi" or "minjun c"
+  const norm = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9가-힣\s]/g, '').replace(/\s+/g, ' ').trim();
+  const short = (n) => { const w = norm(n).split(' '); return w.length > 1 ? w[0] + ' ' + w[1][0] : w[0]; };
+
+  /* ---------- nav ---------- */
   function nav() {
     const h = location.hash.slice(1) || 'overview';
     $('nav').querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + h ? 'page' : 'false'));
-    $('navDl').textContent = downloads.length; $('navT').textContent = teachers.length;
+    $('navDl').textContent = downloads.length; $('navT').textContent = staff.filter((t) => t.role === 'teacher').length;
+    $('schoolName').textContent = school.name;
+    $('planLine').textContent = new Date(school.paid_until) >= new Date(new Date().toDateString()) ? 'School plan · active' : 'School plan · ended';
     ({ overview, download, teachers: screenTeachers, docs, plan }[h] || overview)();
     window.scrollTo(0, 0);
   }
-  window.addEventListener('hashchange', nav);
+  window.addEventListener('hashchange', () => school && nav());
+  const allClasses = () => staff.flatMap((t) => t.classes.map((c) => ({ ...c, t: t.name || t.email })));
+  const triedCol = (p) => (p == null ? '<span class="muted small">–</span>' : `<span class="bar"><i style="width:${p}%;background:${p < 40 ? 'var(--bad)' : p < 70 ? 'var(--warn)' : 'var(--good)'}"></i></span><span class="mono small">${p}%</span>`);
 
   function overview() {
-    const cl = allClasses(), studentsIn = cl.reduce((a, c) => a + c.n, 0), joined = downloads.filter((d) => d.joined).length;
-    const tried = Math.round(cl.reduce((a, c) => a + c.tried * c.n, 0) / studentsIn), dep = Math.round(cl.reduce((a, c) => a + c.dep * c.n, 0) / studentsIn);
-    app.innerHTML = `<div class="notice">Sample data: a made-up school, so you can see how the admin dashboard works.</div>
-      <h1>${esc(school.name)}</h1><p class="lede">How your school uses AI, across every class. Numbers only.</p>
+    const cl = allClasses(), q = cl.reduce((a, c) => a + c.questions, 0), t = cl.reduce((a, c) => a + c.tried, 0), joined = downloads.filter((d) => d.joined).length;
+    const teachersN = staff.filter((x) => x.classes.length).length;
+    app.innerHTML = `${note()}<h1>${esc(school.name)}</h1><p class="lede">How your school uses AI, across every class. Numbers only.</p>
       <div class="stats">
         <div class="kpi"><div class="l">Students set up</div><div class="v">${joined}<small>/${school.students}</small></div><div class="d">${downloads.length} downloaded the app</div></div>
-        <div class="kpi"><div class="l">Tried first</div><div class="v">${tried}<small>%</small></div><div class="d">across all classes, last 7 days</div></div>
-        <div class="kpi"><div class="l">Dependency on AI</div><div class="v">${dep}<small>/100</small></div><div class="d">${band(dep)[0]} · lower is better</div></div>
-        <div class="kpi"><div class="l">Teachers</div><div class="v">${teachers.filter((t) => !t.invited).length}</div><div class="d">${cl.length} classes</div></div></div>
+        <div class="kpi"><div class="l">Tried first</div><div class="v">${pct(t, q) ?? '–'}<small>${q ? '%' : ''}</small></div><div class="d">across all classes, last 7 days</div></div>
+        <div class="kpi"><div class="l">AI questions</div><div class="v">${q}</div><div class="d">in live lessons, last 7 days</div></div>
+        <div class="kpi"><div class="l">Teachers</div><div class="v">${teachersN}</div><div class="d">${cl.length} class${cl.length === 1 ? '' : 'es'}</div></div></div>
       <div class="grid k2">
-        <div class="card"><div class="ch"><h2>Getting everyone set up</h2><a class="sub" href="#download">Student download →</a></div>
-          ${setupBar(joined)}
+        <div class="card"><div class="ch"><h2>Getting everyone set up</h2><a class="sub" href="#download">Student download →</a></div>${setupBar(joined)}
           <p class="small muted" style="margin:12px 0 0">Students download the app from your private link, then join their class with the code from their teacher.</p></div>
         <div class="card"><div class="ch"><h2>Your plan</h2><a class="sub" href="#plan">Plan &amp; billing →</a></div>
-          <div class="plan"><div class="amt">$225<small> / year</small></div><div class="small"><span class="dot good">Active</span><div class="muted" style="margin-top:4px">Renews ${new Date(school.paidUntil).toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' })}</div></div></div></div></div>
+          <div class="plan"><div class="amt">$225<small> / year</small></div><div class="small"><span class="dot good">Active</span><div class="muted" style="margin-top:4px">Until ${fmtLong(school.paid_until)}</div></div></div></div></div>
       <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Classes</h2><span class="sub">last 7 days</span></div>
-        <table><thead><tr><th>Class</th><th>Teacher</th><th class="num">Students</th><th>Tried first</th><th>Dependency</th></tr></thead><tbody>
-        ${cl.sort((a, b) => b.tried - a.tried).map((c) => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.t)}</td><td class="num mono">${c.n}</td><td><span class="bar"><i style="width:${c.tried}%;background:${c.tried < 40 ? 'var(--bad)' : c.tried < 70 ? 'var(--warn)' : 'var(--good)'}"></i></span><span class="mono small">${c.tried}%</span></td><td><span class="dot ${band(c.dep)[1]}">${c.dep} · ${band(c.dep)[0]}</span></td></tr>`).join('')}
-        </tbody></table></div>
+        ${cl.length ? `<table><thead><tr><th>Class</th><th>Teacher</th><th class="num">Students</th><th class="num">Questions</th><th>Tried first</th></tr></thead><tbody>
+        ${cl.sort((a, b) => (pct(b.tried, b.questions) ?? -1) - (pct(a.tried, a.questions) ?? -1)).map((c) => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.t)}</td><td class="num mono">${c.students}</td><td class="num mono">${c.questions}</td><td>${triedCol(pct(c.tried, c.questions))}</td></tr>`).join('')}
+        </tbody></table>` : `<p class="muted" style="padding:0 14px 16px">No classes yet. <a href="#teachers">Invite your teachers</a>; their classes show up here.</p>`}</div>
       <p class="small muted">You see each class's totals. Teachers see their own students. Nobody sees questions or AI answers: those never leave the student's Mac.</p>`;
   }
   function setupBar(joined) {
-    const dl = downloads.length, S = school.students;
+    const dl = downloads.length, S = Math.max(school.students, dl);
     return `<div class="prog"><i style="width:${100 * joined / S}%;background:var(--ink)"></i><i style="width:${100 * (dl - joined) / S}%;background:#A9A08E"></i></div>
-      <div class="legend"><span><i style="background:var(--ink)"></i>Set up and in a class · ${joined}</span><span><i style="background:#A9A08E"></i>Downloaded, not set up · ${dl - joined}</span><span><i style="background:#E9E2D2"></i>Not yet · ${S - dl}</span></div>`;
+      <div class="legend"><span><i style="background:var(--ink)"></i>Set up and in a class · ${joined}</span><span><i style="background:#A9A08E"></i>Downloaded, not set up · ${dl - joined}</span><span><i style="background:#E9E2D2"></i>Not yet · ${Math.max(0, school.students - dl)}</span></div>`;
   }
 
   let filt = { q: '', show: 'all' };
   function download() {
-    const url = `https://trythinkfirst.com/get/${link.token}`, joined = downloads.filter((d) => d.joined).length;
-    const list = downloads.filter((d) => (filt.show === 'all' || (filt.show === 'joined' ? d.joined : !d.joined)) && (!filt.q || (d.name + ' ' + d.num).toLowerCase().includes(filt.q.toLowerCase())));
-    app.innerHTML = `<div class="notice">Sample data: a made-up school, so you can see how the admin dashboard works.</div>
-      <h1>Student download</h1><p class="lede">Share this private link with your students. It only works for ${esc(school.name)}. Each student types their name and student number before downloading, so you can see who has it.</p>
-      <div class="card"><div class="ch"><h2>Your private link</h2><span class="sub">made ${fmtDate(link.made)}</span></div>
-        <div class="link"><input id="lk" readonly value="${url}"><button class="btn pri" id="cpy" ${link.open ? '' : 'disabled'}>Copy link</button><button class="btn" id="newl">Make a new link</button></div>
-        <div class="state ${link.open ? 'open' : 'closed'}"><div class="tx">${link.open ? `<b>Link is open</b><span>Students can download the app with it.</span>` : `<b>Link is closed</b><span>Closed ${fmtDate(link.closedAt)}. Nobody can download with it until you open it again. Students who have the app keep it.</span>`}</div>
-          <span class="small muted">${link.open ? 'Open' : 'Closed'}</span><button class="switch" id="sw" role="switch" aria-checked="${link.open}" aria-label="Link open"></button></div>
-        <p class="small muted" style="margin:12px 0 0">Close the link once everyone has the app. If it gets shared outside your school, make a new link: the old one stops working straight away.</p></div>
+    const joined = downloads.filter((d) => d.joined).length;
+    const list = downloads.filter((d) => (filt.show === 'all' || (filt.show === 'joined' ? d.joined : !d.joined)) && (!filt.q || (d.name + ' ' + d.num + ' ' + d.email).toLowerCase().includes(filt.q.toLowerCase())));
+    const url = link ? linkUrl(link.token) : '';
+    app.innerHTML = `${note()}<h1>Student download</h1><p class="lede">Share this private link with your students. It only works for ${esc(school.name)}. Each student types their name, student ID number and school email before downloading, so you can see who has it.</p>
+      <div class="card"><div class="ch"><h2>Your private link</h2><span class="sub">${link ? 'made ' + fmtDate(link.created_at) : ''}</span></div>
+        <div class="link"><input id="lk" readonly value="${esc(url)}"><button class="btn pri" id="cpy" ${link && link.open ? '' : 'disabled'}>Copy link</button><button class="btn" id="newl">Make a new link</button></div>
+        ${link ? `<div class="state ${link.open ? 'open' : 'closed'}"><div class="tx">${link.open ? `<b>Link is open</b><span>Students can download the app with it.</span>` : `<b>Link is closed</b><span>Closed ${link.closed_at ? fmtDate(link.closed_at) : ''}. Nobody can download with it until you open it again. Students who have the app keep it.</span>`}</div>
+          <span class="small muted">${link.open ? 'Open' : 'Closed'}</span><button class="switch" id="sw" role="switch" aria-checked="${link.open}" aria-label="Link open"></button></div>` : ''}
+        <p class="small muted" style="margin:12px 0 0">${school.email_domain ? `Only school emails ending in <b>@${esc(school.email_domain)}</b> are accepted. ` : ''}Close the link once everyone has the app. If it gets shared outside your school, make a new link: the old one stops working straight away.</p></div>
       <div class="card"><div class="ch"><h2>Progress</h2><span class="sub">${school.students} students on your plan</span></div>${setupBar(joined)}</div>
       <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Who downloaded it</h2><span class="sub">${list.length} of ${downloads.length}</span></div>
-        <div class="tools" style="padding:0 14px"><input id="q" placeholder="Search name or number" value="${esc(filt.q)}"><select id="show"><option value="all">Everyone</option><option value="joined">Set up and in a class</option><option value="not">Downloaded, not set up</option></select><span style="flex:1"></span><button class="btn sm" id="csv">Export CSV</button></div>
-        <table><thead><tr><th>Student</th><th>Student number</th><th>Grade</th><th>Downloaded</th><th>Set up</th></tr></thead><tbody>
-        ${list.slice(0, 60).map((d) => `<tr><td><span class="av">${esc(initials(d.name))}</span><b>${esc(d.name)}</b></td><td class="mono small">${esc(d.num)}</td><td>${esc(d.grade)}</td><td class="small muted">${fmtDT(d.at)}</td><td>${d.joined ? `<span class="dot good">In a class</span>` : `<span class="dot">Not yet</span>`}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nobody matches.</td></tr>'}
-        </tbody></table>${list.length > 60 ? `<p class="small muted" style="padding:10px 14px">Showing 60 of ${list.length}. Export CSV for the full list.</p>` : ''}</div>`;
+        <div class="tools" style="padding:0 14px"><input id="q" placeholder="Search name, ID or email" value="${esc(filt.q)}"><select id="show"><option value="all">Everyone</option><option value="joined">Set up and in a class</option><option value="not">Downloaded, not set up</option></select><span style="flex:1"></span><button class="btn sm" id="csv">Export CSV</button></div>
+        <table><thead><tr><th>Student</th><th>Student ID</th><th>School email</th><th>Downloaded</th><th>Set up</th></tr></thead><tbody>
+        ${list.slice(0, 100).map((d) => `<tr><td><span class="av">${esc(initials(d.name))}</span><b>${esc(d.name)}</b></td><td class="mono small">${esc(d.num)}</td><td class="small">${esc(d.email)}</td><td class="small muted">${fmtDT(d.at)}</td><td>${d.joined ? `<span class="dot good">In a class</span>` : `<span class="dot">Not yet</span>`}</td></tr>`).join('') || `<tr><td colspan="5" class="muted">${downloads.length ? 'Nobody matches.' : 'Nobody has downloaded yet. Share your link to get started.'}</td></tr>`}
+        </tbody></table>${list.length > 100 ? `<p class="small muted" style="padding:10px 14px">Showing 100 of ${list.length}. Export CSV for the full list.</p>` : ''}</div>`;
     $('show').value = filt.show;
     $('cpy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); toast('Link copied'); };
-    $('sw').onclick = () => { link.open = !link.open; link.closedAt = link.open ? null : Date.now(); toast(link.open ? 'Link opened' : 'Link closed'); download(); };
-    $('newl').onclick = () => { if (!confirm('Make a new link? The current link stops working straight away.')) return; link = { token: Math.random().toString(36).slice(2, 6) + '-' + Math.random().toString(36).slice(2, 6) + '-' + Math.random().toString(36).slice(2, 6), open: true, made: Date.now() }; toast('New link made. The old one no longer works.'); download(); };
+    if ($('sw')) $('sw').onclick = async () => {
+      const open = !link.open;
+      if (!DEMO) { const { error } = await sb.rpc('set_school_link_open', { s: school.id, is_open: open }); if (error) return toast(error.message); }
+      link.open = open; link.closed_at = open ? null : new Date().toISOString(); toast(open ? 'Link opened' : 'Link closed'); download();
+    };
+    $('newl').onclick = async () => {
+      if (!confirm('Make a new link? The current link stops working straight away.')) return;
+      let t = Math.random().toString(36).slice(2, 14);
+      if (!DEMO) { const { data, error } = await sb.rpc('new_school_link', { s: school.id }); if (error) return toast(error.message); t = data; }
+      link = { token: t, open: true, created_at: new Date().toISOString(), closed_at: null }; toast('New link made. The old one no longer works.'); download();
+    };
     $('q').oninput = (e) => { filt.q = e.target.value; const pos = e.target.selectionStart; download(); $('q').focus(); $('q').setSelectionRange(pos, pos); };
     $('show').onchange = (e) => { filt.show = e.target.value; download(); };
-    $('csv').onclick = () => { const rows = [['name', 'student_number', 'grade', 'downloaded_at', 'set_up'].join(',')].concat(list.map((d) => [JSON.stringify(d.name), d.num, d.grade, new Date(d.at).toISOString(), d.joined ? 'yes' : 'no'].join(',')));
+    $('csv').onclick = () => { const rows = [['name', 'student_id', 'school_email', 'downloaded_at', 'set_up'].join(',')].concat(list.map((d) => [JSON.stringify(d.name), JSON.stringify(d.num), d.email, new Date(d.at).toISOString(), d.joined ? 'yes' : 'no'].join(',')));
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'think-first-downloads.csv'; a.click(); };
   }
 
   function screenTeachers() {
-    app.innerHTML = `<div class="notice">Sample data: a made-up school, so you can see how the admin dashboard works.</div>
-      <h1>Teachers &amp; classes</h1><p class="lede">Teachers sign in to the Teacher Dashboard with their school email, make classes and share the class code with students.</p>
-      <div class="card"><div class="ch"><h2>Invite a teacher</h2></div><div class="inv"><input id="ie" type="email" placeholder="teacher@your-school.edu"><button class="btn pri" id="ib">Send invite</button></div>
-        <p class="small muted" style="margin:8px 0 0">They get an email with a sign-in link and the teacher guide.</p></div>
-      <div class="card" style="padding:6px 6px 0"><table><thead><tr><th>Teacher</th><th>Classes</th><th class="num">Students</th><th>Last signed in</th><th></th></tr></thead><tbody>
-        ${teachers.map((t, i) => `<tr><td><span class="av">${esc(initials(t.name))}</span><b>${esc(t.name)}</b><div class="small muted" style="margin-left:40px">${esc(t.email)}</div></td>
-          <td>${t.classes.map((c) => `<div class="small">${esc(c[0])}</div>`).join('') || '<span class="small muted">None yet</span>'}</td>
-          <td class="num mono">${t.classes.reduce((a, c) => a + c[1], 0)}</td>
-          <td class="small">${t.invited ? '<span class="dot warn">Invited</span>' : `<span class="muted">${t.last && now - t.last < DAY ? 'Today' : t.last ? Math.round((now - t.last) / DAY) + ' days ago' : '–'}</span>`}</td>
-          <td class="num"><button class="btn sm danger" data-rm="${i}">Remove</button></td></tr>`).join('')}
+    const list = staff.slice().sort((a, b) => (a.role === 'admin' ? -1 : 1) - (b.role === 'admin' ? -1 : 1));
+    app.innerHTML = `${note()}<h1>Teachers &amp; classes</h1><p class="lede">Teachers sign in to the Teacher Dashboard with their school email, make classes and share the class code with students. Invite them here so their classes count toward ${esc(school.name)}.</p>
+      <div class="card"><div class="ch"><h2>Invite a teacher</h2></div><div class="inv"><input id="ie" type="email" placeholder="teacher@${esc(school.email_domain || 'your-school.edu')}"><button class="btn pri" id="ib">Send invite</button></div>
+        <p class="small muted" style="margin:8px 0 0">They get an email with a sign-in link and the teacher guide. They must sign in with this same address.</p></div>
+      <div class="card" style="padding:6px 6px 0"><table><thead><tr><th>Teacher</th><th>Classes</th><th class="num">Students</th><th>Status</th><th></th></tr></thead><tbody>
+        ${list.map((t) => `<tr><td><span class="av">${esc(initials(t.name || t.email))}</span><b>${esc(t.name || t.email.split('@')[0])}</b><div class="small muted" style="margin-left:40px">${esc(t.email)}</div></td>
+          <td>${t.classes.map((c) => `<div class="small">${esc(c.name)}</div>`).join('') || '<span class="small muted">None yet</span>'}</td>
+          <td class="num mono">${t.classes.reduce((a, c) => a + c.students, 0)}</td>
+          <td class="small">${t.role === 'admin' ? '<span class="dot good">Admin</span>' : t.classes.length ? '<span class="dot good">Teaching</span>' : '<span class="dot warn">Invited</span>'}</td>
+          <td class="num">${t.role === 'teacher' ? `<button class="btn sm danger" data-rm="${esc(t.email)}">Remove</button>` : ''}</td></tr>`).join('')}
         </tbody></table></div>`;
-    $('ib').onclick = () => { const e = $('ie').value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return toast('Type a valid email'); teachers.push({ name: e.split('@')[0], email: e, classes: [], invited: true }); toast(`Invite sent to ${e} (sample)`); screenTeachers(); };
-    app.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = () => { const t = teachers[+b.dataset.rm]; if (!confirm(`Remove ${t.name}? Their classes stay, but they can't sign in.`)) return; teachers.splice(+b.dataset.rm, 1); toast('Removed (sample)'); screenTeachers(); }));
+    $('ib').onclick = async () => {
+      const e = $('ie').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return toast('Type a valid email');
+      if (staff.some((x) => x.email === e)) return toast('Already on the list');
+      if (!DEMO) { const { error } = await sb.from('school_staff').insert({ school_id: school.id, email: e, role: 'teacher' }); if (error) return toast(error.message); }
+      staff.push({ email: e, role: 'teacher', name: null, classes: [] }); toast(DEMO ? `Invite sent to ${e} (sample)` : `Invite sent to ${e}`); screenTeachers();
+    };
+    app.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = async () => {
+      const e = b.dataset.rm; if (!confirm(`Remove ${e}? Their classes stay with them, but no longer count toward your school.`)) return;
+      if (!DEMO) { const { error } = await sb.from('school_staff').delete().eq('school_id', school.id).eq('email', e); if (error) return toast(error.message); }
+      staff = staff.filter((x) => x.email !== e); toast('Removed'); screenTeachers();
+    }));
   }
 
   /* ---------- guides & documents ---------- */
   const DOCS = [
-    { id: 'how', t: 'How Think First works', d: 'A one-page overview for staff: what students see, what teachers see, and what is never shared.', body: () => `
-      <h2>How Think First works</h2><p class="muted">For staff at ${esc(school.name)}</p>
-      <h3>For students</h3><p>Think First for Schools is a Mac app. When a student asks ChatGPT, Claude, Gemini or another AI a question, Noodle (a small dog) asks them to write a quick attempt first. Then the AI answers, and Noodle shows what they got right, what they missed, and what only they thought of.</p>
-      <h3>For teachers</h3><p>Teachers make a class in the Teacher Dashboard and share a 6-letter code. While class is live, they see numbers: who tried first, how much each student relies on AI (the Dependency Index), which AIs they use and in which subjects.</p>
-      <h3>What is never shared</h3><p>The student's questions, their attempts and the AI's answers. Those stay on the student's Mac. Nothing is shared outside lesson time.</p>
-      <h3>Students stay in control</h3><p>Students see exactly what is shared before joining, and can leave a class, and delete what they shared, at any time.</p>` },
-    { id: 'teacher', t: 'Teacher guide', d: 'Step by step: sign in, make a class, start and end a lesson, read the numbers.', body: () => `
-      <h2>Teacher guide</h2><p class="muted">About 5 minutes to set up</p>
-      <h3>1. Sign in</h3><p>Go to trythinkfirst.com/teacher and sign in with your school email or Google account.</p>
-      <h3>2. Make a class</h3><p>Type a class name, like Biology 10B, and press Add. You get a 6-letter class code.</p>
-      <h3>3. Students join</h3><p>Students open Think First for Schools, click Class, type the code and their name, and agree. Press Show code to put it on the projector.</p>
-      <h3>4. Start class</h3><p>Press Start class at the beginning of the lesson and choose how long it runs. Numbers are only shared while class is live, and sharing stops by itself when time is up.</p>
-      <h3>5. Read the numbers</h3><p><b>Tried first</b>: how often students wrote an attempt before the AI answered. <b>Dependency on AI</b>: 0 to 100, lower is better. <b>Needs a nudge</b>: students who rarely try first, or haven't been active.</p>` },
-    { id: 'student', t: 'Student setup guide', d: 'For students: download from your private link, open the app, join a class.', body: () => `
-      <h2>Student setup guide</h2><p class="muted">Needs a Mac with Apple Silicon (M1 or newer)</p>
-      <h3>1. Download</h3><p>Open the link from your school, type your name and student number, and download Think First for Schools.</p>
-      <h3>2. Install</h3><p>Open the file and drag Think First for Schools into Applications. Open it.</p>
-      <h3>3. Allow</h3><p>Noodle's welcome guide asks for two permissions so he can notice when you ask an AI something. Everything is read on your Mac.</p>
-      <h3>4. Join your class</h3><p>Click Class in the sidebar, type the code from your teacher and your name, read what is shared, and tick to agree.</p>` },
-    { id: 'privacy', t: 'Privacy policy for schools', d: 'What data is collected, where it is stored, who can see it, and how to delete it.', body: () => `
-      <h2>Privacy for schools</h2><p class="muted">Summary. The full policy is at trythinkfirst.com/privacy.html</p>
-      <h3>What is shared</h3><p>Only numbers, and only during live lessons: when a question was asked, whether the student tried first, the subject, which AI, how many words they wrote, and how many key points they got or missed.</p>
-      <h3>What is never shared</h3><p>Questions, attempts and AI answers. They never leave the student's Mac.</p>
-      <h3>Where it is stored</h3><p>On a class server run with Supabase (Seoul region). Only the teacher who owns a class can see that class's students. School admins see class totals.</p>
-      <h3>Deleting data</h3><p>Students can leave and delete what they shared at any time. Teachers can remove students or delete a class. When a school's plan ends, its data is deleted within 30 days.</p>
-      <h3>Download list</h3><p>The private download link records the name and student number a student types, and the time. Only school admins see it.</p>` },
-    { id: 'letter', t: 'Letter to parents and students', d: 'A ready-to-send letter explaining Think First. Edit it, then copy it into your school email.', letter: true },
+    { t: 'How Think First works', d: 'For all staff: the try-first loop, every number explained, and requirements.', href: '/school-guide/#overview' },
+    { t: 'Admin guide', d: 'Getting started, the private download link, a week-by-week rollout plan, and managing teachers.', href: '/school-guide/#admins' },
+    { t: 'Teacher guide', d: 'Sign in, make a class, run live lessons, read every part of the dashboard, and classroom ideas.', href: '/school-guide/#teachers' },
+    { t: 'Student setup guide', d: 'Download, install, permissions step by step, joining a class, and using Noodle.', href: '/school-guide/#students' },
+    { t: 'Privacy & data protection', d: 'Exactly what is and isn’t shared, who sees what, where it’s stored, deleting data, and consent.', href: '/school-guide/#privacy' },
+    { t: 'Troubleshooting', d: 'Noodle not appearing, students missing from the dashboard, link and sign-in problems.', href: '/school-guide/#help' },
+    { t: 'Letter to parents and students', d: 'A ready-to-send letter with your school’s download link. Edit it, then copy it into your school email.', letter: true },
   ];
   const LETTER = () => `Dear parents and students,
 
-This term, ${school.name} is using Think First, a Mac app that helps students build the habit of thinking before asking AI.
+This term, ${school.name} is starting to use Think First, a Mac app that helps students build the habit of thinking before they ask AI.
 
-When a student asks an AI like ChatGPT a question, a small dog called Noodle asks them to write a quick attempt first. Then the AI answers, and Noodle shows what they already knew and what they missed. It doesn't block AI; it makes students try first.
+How it works
+When a student asks an AI like ChatGPT a question, a small dog called Noodle asks them to write a quick attempt first. Then the AI answers as normal, and Noodle shows what the student already knew, what they missed, and what only they thought of. Think First doesn't block AI: students can always skip and get the answer straight away.
 
-What teachers can see: during lessons only, numbers such as how often a student tried first and which AI they used.
-What teachers cannot see: the questions, the student's attempts or the AI's answers. These never leave the student's Mac.
+What teachers can see
+During lessons only, and only as numbers: how often a student tried first, which AI they used, the subject, how many words they wrote, and how many key points they knew.
 
-Students can see exactly what is shared, and can leave a class at any time.
+What teachers can't see
+The questions, the student's attempts, or the AI's answers. These never leave the student's Mac. Nothing is shared outside lesson time, including at home.
 
-To set up, students should open this link on their Mac: https://trythinkfirst.com/get/${link.token}
+Students stay in control
+Before joining a class, students see exactly what is shared and must agree. They can leave a class, and delete what they shared, at any time.
 
-If you have any questions, please contact ${school.admin} at ${school.email}.
+Getting the app
+Students need a Mac with Apple Silicon (M1 or newer). To download, open this link on the Mac and type your name, student ID number and school email:
+${link ? linkUrl(link.token) : '[your school download link]'}
+
+More information, including the full privacy details: https://trythinkfirst.com/school-guide/
+
+If you have any questions, please contact ${me}.
 
 Kind regards,
-${school.admin}
 ${school.name}`;
   function docs() {
-    app.innerHTML = `<h1>Guides &amp; documents</h1><p class="lede">Everything your staff, students and parents need. Open a document to read, print or copy it.</p>
-      <div class="grid k2">${DOCS.map((d) => `<div class="card doc"><span class="ic"></span><div><b>${esc(d.t)}</b><p>${esc(d.d)}</p><button class="btn sm" data-doc="${d.id}">${d.letter ? 'Open and edit' : 'Open'}</button></div></div>`).join('')}</div>`;
-    app.querySelectorAll('[data-doc]').forEach((b) => (b.onclick = () => openDoc(DOCS.find((d) => d.id === b.dataset.doc))));
+    app.innerHTML = `<h1>Guides &amp; documents</h1><p class="lede">Everything your staff, students and parents need. Each guide opens the full School Guide, which you can print or save as a PDF.</p>
+      <div class="grid k2">${DOCS.map((d, i) => `<div class="card doc"><span class="ic"></span><div><b>${esc(d.t)}</b><p>${esc(d.d)}</p>${d.letter ? `<button class="btn sm" data-doc="${i}">Open and edit</button>` : `<a class="btn sm" href="${d.href}" target="_blank" rel="noopener">Open</a>`}</div></div>`).join('')}</div>`;
+    app.querySelectorAll('[data-doc]').forEach((b) => (b.onclick = openLetter));
   }
-  function openDoc(d) {
-    $('mbox').innerHTML = (d.letter ? `<h2>Letter to parents and students</h2><p class="muted" style="margin:0 0 12px">Edit anything, then copy it into your school email or newsletter.</p><textarea id="lt">${esc(LETTER())}</textarea>` : d.body()) +
-      `<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px">${d.letter ? '<button class="btn" id="cpl">Copy letter</button>' : ''}<button class="btn" id="pr">Print</button><button class="btn pri" id="mx">Close</button></div>`;
+  function openLetter() {
+    $('mbox').innerHTML = `<h2>Letter to parents and students</h2><p class="muted" style="margin:0 0 12px">Edit anything, then copy it into your school email or newsletter.</p><textarea id="lt">${esc(LETTER())}</textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px"><button class="btn" id="cpl">Copy letter</button><button class="btn" id="pr">Print</button><button class="btn pri" id="mx">Close</button></div>`;
     $('modal').classList.add('on');
     $('mx').onclick = () => $('modal').classList.remove('on');
-    $('pr').onclick = () => { const w = window.open('', '_blank'); w.document.write(`<title>${esc(d.t)}</title><body style="font:15px/1.6 -apple-system,system-ui,sans-serif;max-width:680px;margin:40px auto;color:#1D1D1F">${d.letter ? `<pre style="white-space:pre-wrap;font:inherit">${esc($('lt').value)}</pre>` : d.body()}</body>`); w.document.close(); w.print(); };
-    if ($('cpl')) $('cpl').onclick = () => { navigator.clipboard && navigator.clipboard.writeText($('lt').value); toast('Letter copied'); };
+    $('pr').onclick = () => { const w = window.open('', '_blank'); w.document.write(`<title>Letter</title><body style="font:15px/1.6 -apple-system,system-ui,sans-serif;max-width:680px;margin:40px auto;color:#1D1D1F"><pre style="white-space:pre-wrap;font:inherit">${esc($('lt').value)}</pre></body>`); w.document.close(); w.print(); };
+    $('cpl').onclick = () => { navigator.clipboard && navigator.clipboard.writeText($('lt').value); toast('Letter copied'); };
   }
   $('modal').onclick = (e) => { if (e.target === $('modal')) $('modal').classList.remove('on'); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('modal').classList.remove('on'); });
 
   function plan() {
-    app.innerHTML = `<div class="notice">Sample data: a made-up school, so you can see how the admin dashboard works.</div>
-      <h1>Plan &amp; billing</h1><p class="lede">One price for the whole school: every teacher, class and student.</p>
+    app.innerHTML = `${note()}<h1>Plan &amp; billing</h1><p class="lede">One price for the whole school: every teacher, class and student.</p>
       <div class="card"><div class="plan"><div class="amt">$225<small> / school / year</small></div>
-        <div><span class="dot good">Active</span><div class="small muted" style="margin-top:4px">Started ${new Date(school.startedAt).toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' })} · renews ${new Date(school.paidUntil).toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' })}</div></div></div>
-        <ul class="small" style="color:var(--ink2);margin:16px 0 0;padding-left:18px;line-height:1.9"><li>Think First for Schools for up to ${school.students} students</li><li>Teacher Dashboard for every teacher</li><li>Private student download link</li><li>Guides, privacy documents and a parent letter</li><li>Help getting set up</li></ul></div>
-      <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Invoices</h2></div>
-        <table><thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>
-        <tr><td>${new Date(school.startedAt).toLocaleDateString()}</td><td>School plan · 1 year</td><td class="num mono">$225.00</td><td><span class="dot good">Paid</span></td></tr></tbody></table></div>
+        <div><span class="dot good">Active</span><div class="small muted" style="margin-top:4px">Since ${fmtLong(school.created_at)} · paid until ${fmtLong(school.paid_until)}</div></div></div>
+        <ul class="small" style="color:var(--ink2);margin:16px 0 0;padding-left:18px;line-height:1.9"><li>Think First for Schools for up to ${school.students} students</li><li>Teacher Dashboard for every teacher</li><li>Private student download link with a download list</li><li>The School Guide, privacy documents and a parent letter</li><li>Help getting set up</li></ul></div>
+      <div class="card"><h2>Renewing</h2><p class="small muted" style="margin:6px 0 0">Plans are paid by bank transfer. We'll email you before your plan ends with the details for renewing.</p></div>
       <div class="card"><h2>Need more students, or have a question?</h2><p class="small muted" style="margin:6px 0 12px">Email us and we'll sort it out, usually within a day.</p><a class="btn" href="mailto:hello@trythinkfirst.com?subject=School%20plan%3A%20${encodeURIComponent(school.name)}">Email hello@trythinkfirst.com</a></div>`;
   }
-  nav();
+
+  /* ---------- sign-in ---------- */
+  function screenLogin(msg) {
+    document.querySelector('.side').style.display = 'none'; document.querySelector('.shell').style.gridTemplateColumns = '1fr';
+    app.innerHTML = `<div class="card" style="max-width:420px;margin:10vh auto;padding:30px;text-align:center"><h1 style="font-size:26px">School Admin sign-in</h1>
+      <p class="muted" style="margin:6px 0 20px">Use the email address your school's plan was set up with.</p>
+      <button class="btn" id="google" style="width:100%;justify-content:center;padding:11px;margin-bottom:14px">Continue with Google</button>
+      <div class="muted small" style="margin:0 0 14px">or</div>
+      <input id="em" type="email" placeholder="you@school.edu" style="width:100%;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;margin-bottom:10px">
+      <button class="btn pri" id="send" style="width:100%;justify-content:center;padding:11px">Email me a sign-in link</button>${msg ? `<p class="small" style="margin-top:14px">${esc(msg)}</p>` : ''}
+      <p class="small muted" style="margin-top:18px"><a href="?demo">See a sample dashboard →</a></p></div>`;
+    const back = location.href.split('#')[0].split('?')[0];
+    $('google').onclick = async () => { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back, queryParams: { prompt: 'select_account' } } }); if (error) screenLogin(error.message); };
+    $('send').onclick = async () => { const em = $('em').value.trim(); if (!em) return; const { error } = await sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: back } }); screenLogin(error ? error.message : `Check ${em} for the sign-in link.`); };
+  }
+  async function boot() {
+    if (DEMO) { demoData(); document.querySelector('.top .btn').href = '../teacher/?demo'; return nav(); }
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session || session.user.is_anonymous) return screenLogin();
+    me = (session.user.email || '').toLowerCase();
+    document.querySelector('.top .sub').textContent = me;
+    const t = document.querySelector('.top .btn'); t.textContent = 'Sign out'; t.href = '#'; t.onclick = async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = location.pathname; };
+    document.querySelector('.side').style.display = ''; document.querySelector('.shell').style.gridTemplateColumns = '';
+    if (!(await load())) {
+      document.querySelector('.side').style.display = 'none'; document.querySelector('.shell').style.gridTemplateColumns = '1fr';
+      app.innerHTML = `<div class="card" style="max-width:520px;margin:10vh auto;padding:30px;text-align:center"><h1 style="font-size:24px">No school plan for ${esc(me)}</h1>
+        <p class="muted">This email isn't an admin of a school on Think First. If your school has a plan, sign in with the address we set you up with, or email <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a>.</p>
+        <p style="margin-top:16px"><a class="btn" href="/schools.html#pricing">About the school plan</a> <a class="btn" href="?demo">See a sample</a></p></div>`;
+      return;
+    }
+    nav();
+  }
+  if (sb) sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && !school) boot(); });
+  boot().catch((e) => { app.innerHTML = `<div class="card"><h2>Something went wrong</h2><p class="muted">${esc(e.message)}</p></div>`; });
 })();
 </script>
 </body>

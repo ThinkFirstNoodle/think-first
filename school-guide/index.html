@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>School Guide · Think First for Schools</title>
+<meta name="description" content="The complete guide to Think First for Schools: how it works, setting up as an admin, teaching with it, student setup, privacy and data protection, and answers for parents.">
+<link rel="canonical" href="https://trythinkfirst.com/school-guide/">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--ink:#1D1D1F;--ink2:#4F4F55;--ink3:#8A8A90;--line:#E2DACA;--line2:#D6CCB8;--bg:#F7F3EA;--card:#FBF8F1;--lime:#CFDD3C;
+  --sans:-apple-system,"SF Pro Text",system-ui,sans-serif;--disp:-apple-system,"SF Pro Display",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-underline-offset:3px}
+.top{display:flex;align-items:center;gap:10px;padding:16px 28px;border-bottom:1px solid var(--line)}
+.top a.home{display:flex;align-items:center;gap:8px;font-weight:700;text-decoration:none}
+.top .sp{flex:1}.top .pr{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:6px 12px;font:550 14px var(--sans);cursor:pointer}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px;max-width:1160px;margin:0 auto;padding:36px 28px 80px}
+@media (max-width:900px){.shell{grid-template-columns:1fr;gap:0}.toc{position:static!important;margin-bottom:28px}}
+.toc{position:sticky;top:20px;align-self:start;font-size:14px}
+.toc b{display:block;font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:0 0 8px}
+.toc a{display:block;padding:4px 0;color:var(--ink2);text-decoration:none}.toc a:hover{color:var(--ink)}
+.toc .sub{padding-left:12px;font-size:13px}
+main{max-width:720px}
+h1{font:700 40px/1.1 var(--disp);letter-spacing:-.025em;margin:0 0 12px}
+.lede{font-size:19px;color:var(--ink2);margin:0 0 10px}
+section{padding-top:30px;margin-top:30px;border-top:1px solid var(--line)}
+h2{font:700 28px/1.2 var(--disp);letter-spacing:-.02em;margin:0 0 6px}
+.for{display:inline-block;font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+h3{font:650 19px/1.3 var(--disp);margin:30px 0 6px}
+h4{font:650 16px var(--sans);margin:20px 0 4px}
+p,li{color:var(--ink2)}p{margin:0 0 14px}
+ul,ol{padding-left:22px;margin:0 0 16px}li{margin:4px 0}
+b,strong{color:var(--ink)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0}
+.box.lime{border-color:#C9D35A;background:#F6F8E2}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.box .t{font:650 15px var(--sans);color:var(--ink);margin-bottom:4px;display:block}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:12px 0 20px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{text-align:left;font:600 13px var(--sans);color:var(--ink);padding:10px 14px;border-bottom:1px solid var(--line);background:#F1EBDE}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+code,.k{font:13.5px var(--mono);background:#EFE9DC;border-radius:5px;padding:1px 6px;color:var(--ink)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding:0 0 10px 44px;margin:0 0 6px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font:650 13px var(--sans);color:var(--ink)}
+.steps>li>b{display:block}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details[open] summary{margin-bottom:8px}
+.foot{font-size:13px;color:var(--ink3);margin-top:48px;border-top:1px solid var(--line);padding-top:18px}
+@media print{.toc,.top .pr{display:none}.shell{display:block;padding:0}body{background:#fff;font-size:12pt}section{break-inside:auto}details{border:0;padding:0}details>*{display:block}.box,table{background:#fff}}
+</style>
+</head>
+<body>
+<div class="top"><a class="home" href="/"><span id="dog" style="width:34px;display:block"></span>Think First</a><span style="color:var(--ink3)">·</span><span>School Guide</span><span class="sp"></span><button class="pr" onclick="print()">Print or save as PDF</button></div>
+<div class="shell">
+<nav class="toc">
+  <b>On this page</b>
+  <a href="#overview">1. How Think First works</a>
+  <a class="sub" href="#loop">The try-first loop</a>
+  <a class="sub" href="#numbers">The numbers, explained</a>
+  <a class="sub" href="#requirements">Requirements</a>
+  <a href="#admins">2. For school admins</a>
+  <a class="sub" href="#activate">Getting started</a>
+  <a class="sub" href="#link">The private download link</a>
+  <a class="sub" href="#rollout">A rollout plan</a>
+  <a class="sub" href="#staff">Teachers</a>
+  <a href="#teachers">3. For teachers</a>
+  <a class="sub" href="#t-setup">Sign in and make a class</a>
+  <a class="sub" href="#t-live">Running a lesson</a>
+  <a class="sub" href="#t-read">Reading the dashboard</a>
+  <a class="sub" href="#t-ideas">Classroom ideas</a>
+  <a href="#students">4. For students</a>
+  <a class="sub" href="#s-install">Install</a>
+  <a class="sub" href="#s-perms">Permissions</a>
+  <a class="sub" href="#s-use">Using Noodle</a>
+  <a href="#privacy">5. Privacy &amp; data</a>
+  <a href="#parents">6. For parents</a>
+  <a href="#help">7. Troubleshooting</a>
+</nav>
+<main>
+  <h1>Think First for Schools: the School Guide</h1>
+  <p class="lede">Everything admins, teachers, students and parents need: how it works, how to set it up, how to read the numbers, and exactly what is and isn't shared.</p>
+  <p class="small" style="color:var(--ink3);font-size:14px">Print this page, or save it as a PDF, with the button at the top. Questions: <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a></p>
+
+  <!-- ================= 1 ================= -->
+  <section id="overview">
+    <span class="for">For everyone</span>
+    <h2>1. How Think First works</h2>
+    <p>Students use AI every day. The problem isn't the AI; it's that asking it is faster than thinking, so many students stop trying. Think First doesn't block AI. It puts one small step in front of it: <b>have a go first</b>. Over weeks, that step becomes a habit.</p>
+    <p>Think First for Schools has three parts:</p>
+    <table>
+      <tr><th style="width:30%">Part</th><th>Who uses it</th><th>What it does</th></tr>
+      <tr><td><b>Think First for Schools</b><br>(Mac app)</td><td>Students</td><td>Noodle, a small dog, lives on the student's Mac. When they ask an AI something, he asks them to try first, then compares their attempt with the AI's answer.</td></tr>
+      <tr><td><b>Teacher Dashboard</b><br>(website)</td><td>Teachers</td><td>Make classes, share a class code, start and end lessons, and see each student's AI habits, as numbers only.</td></tr>
+      <tr><td><b>School Admin</b><br>(website)</td><td>School admins</td><td>The private download link, who has downloaded and set up the app, teachers, guides and the school's plan.</td></tr>
+    </table>
+
+    <h3 id="loop">The try-first loop, step by step</h3>
+    <ol class="steps">
+      <li><b>The student asks an AI a question</b>in the ChatGPT, Claude, Gemini or Perplexity app, or on an AI chat website (ChatGPT, Claude, Gemini, Perplexity, Copilot, DeepSeek, Grok and others) in Safari, Chrome, Arc, Edge, Firefox, Brave and most other browsers.</li>
+      <li><b>Noodle steps in before the answer shows:</b> "Throw me your answer first." A small card asks: <i>What do you already think? Rough notes are fine.</i></li>
+      <li><b>The student types a rough attempt</b>, one idea per line. It doesn't have to be right. A few words count.</li>
+      <li><b>They throw it to Noodle</b> (the lime "Throw it to Noodle" button). Noodle runs off and fetches the AI's answer.</li>
+      <li><b>The AI's answer appears as normal</b>, and Noodle shows a short comparison card, "How yours compares":
+        <ul><li><b>You got on your own</b>: key points the student already had</li><li><b>You missed</b>: key points the AI added</li><li><b>Only you said</b>: ideas the student had that the AI didn't mention</li></ul></li>
+      <li><b>Or they skip.</b> A student can always press <b>Skip</b> and get the answer straight away. Skipping is counted as "asked AI straight away". Think First never locks anyone out.</li>
+    </ol>
+    <div class="box lime"><span class="t">Why it works</span><p>Trying first, even badly, makes students remember more of the answer when it arrives (this is called the "pre-testing" or "generation" effect). The comparison card turns every AI answer into a tiny lesson: what did I know, and what did I miss?</p></div>
+
+    <h3 id="numbers">The numbers, explained</h3>
+    <p>Teachers and admins see numbers, never words. Here is what each one means:</p>
+    <table>
+      <tr><th style="width:32%">Number</th><th>What it means</th></tr>
+      <tr><td><b>Tried first</b></td><td>Of all the questions a student asked an AI, the share where they wrote an attempt before the answer. Higher is better. 70% or more is a strong habit.</td></tr>
+      <tr><td><b>Dependency on AI</b><br>(0 to 100)</td><td>How much a student leans on AI, from the last 14 days, with recent days counting more. <b>Lower is better.</b> It needs at least 3 questions. It combines four things:
+        <ul style="margin:6px 0 0"><li>asking without trying (40%)</li><li>missing most of the key points when they did try (30%)</li><li>very short attempts, under 3 words (15%)</li><li>firing questions less than 90 seconds apart (15%)</li></ul></td></tr>
+      <tr><td><b>Dependency bands</b></td><td>0–24 <b>Independent</b> · 25–49 <b>Balanced</b> · 50–74 <b>Leaning on AI</b> · 75–100 <b>Dependent</b></td></tr>
+      <tr><td><b>AI questions</b></td><td>How many questions the class asked an AI during live lessons.</td></tr>
+      <tr><td><b>Words before asking</b></td><td>The average length of a student's attempt. Only the number of words is sent, never the words.</td></tr>
+      <tr><td><b>Points they knew</b></td><td>Of the AI's key points, the share the student already had in their attempt.</td></tr>
+      <tr><td><b>Active</b></td><td>Students whose Think First app has been running in the last 48 hours. A student who quits the app isn't counted.</td></tr>
+    </table>
+
+    <h3 id="requirements">Requirements</h3>
+    <ul>
+      <li><b>Students:</b> a Mac with Apple Silicon (M1 or newer) and macOS 13 or later. Intel Macs, Windows, Chromebooks and iPads aren't supported yet.</li>
+      <li><b>Teachers and admins:</b> any modern browser (Safari, Chrome, Edge, Firefox) on any computer. Nothing to install.</li>
+      <li><b>Network:</b> the student app needs internet only to share class numbers during live lessons. Allow <code>trythinkfirst.com</code>, <code>*.supabase.co</code> and <code>github.com</code> (for downloading) if your school filters traffic.</li>
+      <li><b>Sign-in:</b> teachers and admins sign in with their school email (a sign-in link) or a Google account with the same address. Students don't need an account.</li>
+    </ul>
+  </section>
+
+  <!-- ================= 2 ================= -->
+  <section id="admins">
+    <span class="for">For school admins</span>
+    <h2>2. For school admins</h2>
+    <p>The admin is usually an IT coordinator, a head of department or a deputy head. You set the school up, get the app to students, and keep an eye on how it's going.</p>
+
+    <h3 id="activate">Getting started</h3>
+    <ol class="steps">
+      <li><b>We activate your plan.</b>After your bank transfer arrives, we set up your school and email you a welcome message with your private download link.</li>
+      <li><b>Sign in to School Admin</b>at <a href="/school-admin/">trythinkfirst.com/school-admin</a> with the email address we set you up with (by sign-in link, or Google with the same address).</li>
+      <li><b>Invite your teachers</b>under <b>Teachers &amp; classes</b>. Each teacher gets an email with a sign-in link and this guide.</li>
+      <li><b>Send the parent letter</b>from <b>Guides &amp; documents</b>. It's pre-filled with your school's name and download link; edit it as you like.</li>
+      <li><b>Share the download link with students</b>(see below), and watch the list fill up.</li>
+    </ol>
+
+    <h3 id="link">The private download link</h3>
+    <p>Your school has its own link, like <code>trythinkfirst.com/get/?k=k7m2x9qa41tz</code>. It's the only way to download Think First for Schools.</p>
+    <h4>What students see</h4>
+    <p>A page with your school's name. They type their <b>full name</b>, <b>student ID number</b> and <b>school email</b>, then the download starts. If we set your plan up with your school's email domain (for example <code>@yourschool.edu</code>), only addresses ending in it are accepted.</p>
+    <h4>Who downloaded it</h4>
+    <p>In <b>Student download</b> you see everyone who used the link: name, student ID, email and when. Once a student opens the app and joins a class, they're marked <b>In a class</b>, so you can see who downloaded but hasn't set up yet. Search the list, filter it, or export it as a CSV for your records.</p>
+    <div class="box"><span class="t">How "In a class" is worked out</span><p>We match the name a student typed on the download page with the name they used to join a class. If a student used a nickname in one place, they may show as "Not yet" even though they're set up. Their teacher's class list is always the final word.</p></div>
+    <h4>Closing the link</h4>
+    <p>When everyone has the app, switch the link to <b>Closed</b>. Nobody can download with it until you open it again. Students who already have the app keep it and keep working normally. Reopen it any time, for example for new students.</p>
+    <h4>If the link leaks</h4>
+    <p>If the link is shared outside your school, press <b>Make a new link</b>. The old one stops working immediately. Send the new one to anyone who still needs it.</p>
+
+    <h3 id="rollout">A rollout plan that works</h3>
+    <table>
+      <tr><th style="width:24%">When</th><th>What to do</th></tr>
+      <tr><td><b>Week 0</b></td><td>Invite teachers. Send the parent letter. Ask teachers to read section 3 of this guide (10 minutes).</td></tr>
+      <tr><td><b>Week 1, lesson 1</b></td><td>Students download from the link in class (5 minutes), set up permissions and join their class with the code on the projector. Teachers press <b>Start class</b>.</td></tr>
+      <tr><td><b>Week 1</b></td><td>Check <b>Student download</b> for anyone marked "Not yet" and follow up through their teacher.</td></tr>
+      <tr><td><b>Week 2</b></td><td>Close the link. Look at the Overview: which classes try first most? Share what's working with staff.</td></tr>
+      <tr><td><b>Every month</b></td><td>Review tried-first and dependency per class. Celebrate improvements; teachers can show the class its own numbers.</td></tr>
+    </table>
+
+    <h3 id="staff">Teachers</h3>
+    <ul>
+      <li><b>Invite</b> a teacher by typing their school email under Teachers &amp; classes. Their classes then appear in your Overview.</li>
+      <li><b>Remove</b> a teacher to take them off your school's list. Their classes stay with them; they just no longer count toward your school.</li>
+      <li>Admins see <b>each class's totals</b> (students, questions, tried first). Only a class's own teacher sees individual students.</li>
+    </ul>
+    <h3>Your plan</h3>
+    <p>$225 per school per year, for every teacher and every student up to the number on your plan, paid by bank transfer. We email you before it renews. If you need more students or have a question, email <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a>.</p>
+  </section>
+
+  <!-- ================= 3 ================= -->
+  <section id="teachers">
+    <span class="for">For teachers</span>
+    <h2>3. For teachers</h2>
+    <p>About 10 minutes to read and 5 minutes to set up. You only need a browser.</p>
+
+    <h3 id="t-setup">Sign in and make a class</h3>
+    <ol class="steps">
+      <li><b>Open the Teacher Dashboard</b>at <a href="/teacher/">trythinkfirst.com/teacher</a>. Choose <b>Continue with Google</b>, or type your school email and press <b>Email me a link</b>, then click the link in your inbox. You stay signed in on that browser.</li>
+      <li><b>Tell us your name</b>, the first time. It's what students see when they join, so use what they call you (for example "Ms. Kim").</li>
+      <li><b>Make a class.</b>Type a name in the sidebar, like <b>Biology 10B</b>, and press <b>Add</b>. You get a 6-letter class code, like <span class="k">BIO10B</span>.</li>
+      <li><b>Students join.</b>Press <b>Show code</b> to put the code full-screen on the projector. Students open Think First for Schools, click <b>Class</b>, type the code and their name, read what's shared and tick to agree. They appear in your Students list straight away.</li>
+    </ol>
+    <p>You can rename a class, give it an icon and colour, or delete it with <b>Edit</b> next to its name. Deleting a class removes its code and every student's shared numbers, and can't be undone.</p>
+
+    <h3 id="t-live">Running a lesson</h3>
+    <p>Think First only shares numbers while your class is <b>live</b>. Outside live lessons, nothing reaches you, including anything students ask at home, at weekends or in other subjects.</p>
+    <ol class="steps">
+      <li><b>Start class</b>at the beginning of the lesson. Pick how long it runs (30 min, 50 min, 90 min, 2 hours, 3 hours, or a custom length).</li>
+      <li><b>Adjust if needed.</b>While live, use −10 / +10 / +30 min, or type the exact end time and press Set.</li>
+      <li><b>End class</b>when you're done, or let it end by itself when the time is up. Sharing stops at once.</li>
+    </ol>
+    <div class="box"><span class="t">Tip</span><p>Live numbers appear within seconds and refresh every 20 seconds while the dashboard is open, so you can glance at it during the lesson.</p></div>
+
+    <h3 id="t-read">Reading the dashboard</h3>
+    <h4>The summary</h4>
+    <p>At the top, one sentence sums up the period ("Your class tried first 73% of the time this week") with the change since the period before. Switch between <b>7, 14 and 30 days</b> at the top right.</p>
+    <h4>The four numbers</h4>
+    <p><b>Tried first</b>, <b>Dependency on AI</b>, <b>AI questions</b> and <b>Active in the last 48 h</b>. See <a href="#numbers">The numbers, explained</a> for exactly how each is worked out.</p>
+    <h4>Needs a nudge</h4>
+    <p>Up to five students who rarely try first (under 40% with at least 3 questions) or who haven't been active for 3 days. These are the students to check in with, not to call out.</p>
+    <h4>Improving</h4>
+    <p>Students whose Dependency on AI dropped most compared with a week ago. Great for a quiet word of praise.</p>
+    <h4>Recent activity</h4>
+    <p>The latest questions, as numbers: who, whether they tried first, the subject, which AI, and how many key points they knew. Never the question itself.</p>
+    <h4>Students</h4>
+    <p>Every student with their questions, tried-first rate, dependency, average words before asking, top subjects and when Think First last ran. Click a column to sort it. Click a student to see their own page, with the same numbers over time. <b>Export CSV</b> downloads the table.</p>
+    <h4>Patterns</h4>
+    <ul>
+      <li><b>Questions per day:</b> dark bars are tried first; light bars are asked straight away.</li>
+      <li><b>Which AI they use:</b> ChatGPT, Claude, Gemini and others, in the app or on the web.</li>
+      <li><b>When they use AI:</b> darker squares mean more questions in that time slot.</li>
+      <li><b>Tried first, by subject:</b> where the habit is strong, and where it's weak.</li>
+    </ul>
+    <h4>Removing a student</h4>
+    <p>On a student's page, press <b>Remove</b>. Their shared numbers are deleted from your class. Students can also leave a class themselves.</p>
+
+    <h3 id="t-ideas">Classroom ideas</h3>
+    <ul>
+      <li><b>One sentence first.</b> Before any AI use, everyone writes one sentence of their own. Noodle makes this automatic.</li>
+      <li><b>Show the class its number.</b> Put the class's tried-first rate on the board each week and set a target together (for example 80%).</li>
+      <li><b>Use "You missed".</b> After research tasks, ask students what Noodle said they missed. It's a ready-made reflection prompt.</li>
+      <li><b>Praise the attempt, not the answer.</b> A wrong attempt that was tried first is a win.</li>
+      <li><b>Look at "When they use AI".</b> If most questions come in the first five minutes of a task, students may be jumping to AI before reading the task.</li>
+    </ul>
+    <div class="box"><span class="t">What you can't see, and why that matters</span><p>You never see students' questions, their attempts or the AI's answers. Tell your students this. Knowing they aren't being read is what makes them comfortable using Think First honestly.</p></div>
+  </section>
+
+  <!-- ================= 4 ================= -->
+  <section id="students">
+    <span class="for">For students</span>
+    <h2>4. For students</h2>
+    <p>Think First helps you get better at thinking with AI, not just copying from it. Here's how to set it up and use it.</p>
+
+    <h3 id="s-install">Install (about 3 minutes)</h3>
+    <ol class="steps">
+      <li><b>Open your school's download link</b>on your Mac. Your teacher or school will give it to you.</li>
+      <li><b>Type your full name, student ID number and school email,</b>then press <b>Download for Mac</b>.</li>
+      <li><b>Open the downloaded file</b>(<code>Think-First-for-Schools</code> in your Downloads folder).</li>
+      <li><b>Drag Think First for Schools into Applications,</b>then open it from Applications (or press ⌘ Space and type "Think First"). If your Mac asks "Are you sure you want to open it?", click <b>Open</b>.</li>
+      <li><b>Follow Noodle's welcome guide.</b>It shows you the two permissions below.</li>
+    </ol>
+
+    <h3 id="s-perms">Permissions</h3>
+    <p>Noodle needs two permissions. Both are read only on your Mac; nothing you type or see is uploaded.</p>
+    <table>
+      <tr><th style="width:28%">Permission</th><th>Why</th><th style="width:34%">Where to turn it on</th></tr>
+      <tr><td><b>Accessibility</b></td><td>To notice when you send a question to an AI, and read it from the chat box so he can compare later.</td><td>System Settings → Privacy &amp; Security → Accessibility → turn on <b>Think First for Schools</b></td></tr>
+      <tr><td><b>Screen Recording</b></td><td>To see when the AI has finished answering, so he can compare its answer with your attempt. He only looks while an AI chat is in front.</td><td>System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording → turn on <b>Think First for Schools</b></td></tr>
+    </table>
+    <p>After turning on Screen Recording, macOS may ask you to quit and reopen the app. Do that, and you're set.</p>
+
+    <h3>Join your class</h3>
+    <ol class="steps">
+      <li><b>Click Class</b>in the app's sidebar.</li>
+      <li><b>Type the 6-letter code</b>from your teacher, and your name as your teacher knows you.</li>
+      <li><b>Read what's shared</b>and tick to agree. That's it.</li>
+    </ol>
+
+    <h3 id="s-use">Using Noodle</h3>
+    <ol class="steps">
+      <li><b>Ask an AI anything,</b>as usual.</li>
+      <li><b>Noodle asks for your answer first.</b>Type what you think, even a few words. One idea per line works well.</li>
+      <li><b>Press Throw it to Noodle.</b>He fetches the AI's answer.</li>
+      <li><b>Read "How yours compares":</b>what you got on your own, what you missed, and what only you said.</li>
+    </ol>
+    <p>In a hurry? Press <b>Skip</b> and you get the answer straight away. It counts as "asked straight away", and that's fine sometimes. The goal is the habit, not perfection. The more you try first, the more tricks Noodle learns.</p>
+    <h3>What your teacher sees</h3>
+    <div class="box"><p><b>Your teacher sees</b>, only during live lessons: when you asked an AI, whether you tried first, the subject, which AI, how many words you wrote, and how many key points you got or missed.</p>
+    <p><b>Your teacher never sees</b> your questions, what you wrote, or the AI's answers. Those stay on your Mac. Nothing is shared at home or outside class.</p></div>
+    <h3>Leaving a class</h3>
+    <p>Click <b>Class</b> in the app, then <b>Leave</b>, or <b>Leave and delete</b> to also delete everything you shared with that class.</p>
+  </section>
+
+  <!-- ================= 5 ================= -->
+  <section id="privacy">
+    <span class="for">For admins, data protection officers and parents</span>
+    <h2>5. Privacy &amp; data protection</h2>
+    <p>Think First for Schools is built so that the most sensitive things, what students ask and write, <b>never leave the student's Mac</b>. Everything below is enforced by the database's own access rules, not just by the apps.</p>
+
+    <h3>What is shared, and when</h3>
+    <table>
+      <tr><th style="width:34%">Data</th><th>Example</th><th>Why</th></tr>
+      <tr><td>Time of the question</td><td>10:42</td><td>Questions per day, "When they use AI"</td></tr>
+      <tr><td>Tried first or not</td><td>Yes</td><td>Tried-first rate</td></tr>
+      <tr><td>Subject (a label)</td><td>Biology</td><td>Tried first by subject</td></tr>
+      <tr><td>Which AI, app or web</td><td>ChatGPT · web</td><td>Which AI they use</td></tr>
+      <tr><td>Number of words in the attempt</td><td>12</td><td>Words before asking, dependency</td></tr>
+      <tr><td>Key points got / missed / only theirs (counts)</td><td>3 / 2 / 1</td><td>Points they knew, dependency</td></tr>
+      <tr><td>Name the student typed when joining</td><td>Minjun C.</td><td>So the teacher knows who is who</td></tr>
+      <tr><td>When the app last ran</td><td>2 h ago</td><td>"Active"</td></tr>
+    </table>
+    <p>Question numbers are only accepted <b>while a class is live</b>. The database itself refuses anything sent outside a live lesson.</p>
+    <h3>What is never collected</h3>
+    <ul><li>The questions students ask</li><li>Their attempts (only the word count)</li><li>The AI's answers</li><li>Window titles, screenshots, browsing history, keystrokes outside the attempt box</li><li>Anything from outside a live lesson</li></ul>
+
+    <h3>Download list</h3>
+    <p>When a student uses the school's private download link, we store the <b>name, student ID number and school email</b> they type, and the time. Only the school's admins can see this list. Admins can delete entries.</p>
+
+    <h3>Who can see what</h3>
+    <table>
+      <tr><th style="width:28%">Person</th><th>Can see</th></tr>
+      <tr><td>Student</td><td>Their own data, on their own Mac. They see exactly what is shared before joining.</td></tr>
+      <tr><td>Teacher</td><td>Numbers for students in their own classes only. Never another teacher's classes.</td></tr>
+      <tr><td>School admin</td><td>Each class's totals at the school, the download list, and the teacher list. Not individual students' class numbers.</td></tr>
+      <tr><td>Think First</td><td>We don't look at school data, except to fix a problem you ask us about.</td></tr>
+    </table>
+
+    <h3>Where it's stored and who processes it</h3>
+    <ul>
+      <li><b>Supabase</b> (database and sign-in), in the Seoul region (South Korea). Encrypted in transit (HTTPS) and at rest.</li>
+      <li><b>Resend</b> sends emails (sign-in links, invitations, welcome emails). It receives only the email address and the message.</li>
+      <li><b>GitHub</b> hosts the app file. Downloads use a link that expires within minutes.</li>
+    </ul>
+
+    <h3>Keeping and deleting data</h3>
+    <ul>
+      <li>Students can <b>leave a class and delete</b> everything they shared, at any time, from the app.</li>
+      <li>Teachers can <b>remove a student</b> (deleting their numbers from the class) or <b>delete a class</b> (deleting everything in it).</li>
+      <li>Admins can delete entries from the download list.</li>
+      <li>When your school's plan ends, or whenever you ask, we delete your school's data. Email <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a>.</li>
+    </ul>
+
+    <h3>Consent</h3>
+    <p>Every student sees exactly what is shared and must tick to agree before joining a class, and can leave at any time. Many schools also inform parents (use the parent letter in School Admin). Follow your school's own rules on consent. In South Korea, for example, collecting personal information from children under 14 generally needs a parent or guardian's consent under the Personal Information Protection Act (PIPA); check with your school's data protection lead.</p>
+    <p>The full privacy policy is at <a href="/privacy.html">trythinkfirst.com/privacy.html</a>.</p>
+  </section>
+
+  <!-- ================= 6 ================= -->
+  <section id="parents">
+    <span class="for">For parents</span>
+    <h2>6. For parents</h2>
+    <details open><summary>What is Think First?</summary><p>A Mac app that helps students think before they ask AI. When your child asks an AI like ChatGPT a question, a small dog called Noodle asks them to write a quick attempt first. Then the AI answers, and Noodle shows what your child already knew and what they missed.</p></details>
+    <details><summary>Does it stop my child using AI?</summary><p>No. Your child can always skip and get the answer. Think First makes trying first a habit; it doesn't block anything.</p></details>
+    <details><summary>Can the teacher read my child's questions?</summary><p>No. Questions, attempts and AI answers never leave your child's Mac. Teachers see only numbers, such as how often your child tried first, and only during live lessons.</p></details>
+    <details><summary>Does it watch what my child does at home?</summary><p>No. Nothing is shared outside live lessons that the teacher starts and ends. The database refuses anything sent at other times.</p></details>
+    <details><summary>What does the school know about the download?</summary><p>The name, student ID number and school email your child typed on the download page, and when. This lets the school check every student has the app.</p></details>
+    <details><summary>Can my child stop using it?</summary><p>Your child can leave a class, and delete what they shared, at any time from the app. If you have concerns, please talk to the school first; you can also email us at hello@trythinkfirst.com.</p></details>
+    <details><summary>Is there a version for home?</summary><p>Yes. Think First: Noodle is free on the Mac App Store for personal use. A version for families is in progress.</p></details>
+  </section>
+
+  <!-- ================= 7 ================= -->
+  <section id="help">
+    <span class="for">For everyone</span>
+    <h2>7. Troubleshooting</h2>
+    <details><summary>Noodle doesn't appear when I ask an AI</summary><ul><li>Check Think First for Schools is running (Noodle's icon in the menu bar at the top of the screen).</li><li>Check both permissions are on (see <a href="#s-perms">Permissions</a>). If they look on but nothing happens, turn them off and on again, then quit and reopen the app.</li><li>Make sure the AI chat window is in front.</li></ul></details>
+    <details><summary>A student doesn't show up on the teacher's dashboard</summary><ul><li>Is the class <b>live</b>? Numbers are only shared during live lessons.</li><li>Did the student join the right class code?</li><li>Is the app running on their Mac? "Last active" shows when it last ran.</li><li>Is the Mac online, and does your school's network allow <code>*.supabase.co</code>?</li></ul></details>
+    <details><summary>The download link says it's closed or doesn't work</summary><p>Your school may have closed the link, or made a new one. Ask your teacher or school admin for the current link.</p></details>
+    <details><summary>"Please use your school email"</summary><p>Your school only allows its own email addresses. Use the email address your school gave you.</p></details>
+    <details><summary>The Mac says the app can't be opened</summary><p>Open it from Applications, not from the downloaded file. If macOS asks whether to open an app downloaded from the internet, click Open. If it still won't open, check the Mac has Apple Silicon (Apple menu → About This Mac → Chip should say Apple M1 or later).</p></details>
+    <details><summary>A student is marked "Not yet" but is in a class</summary><p>They probably used a different name on the download page and in the app. Their teacher's class list is what counts.</p></details>
+    <details><summary>A teacher can't sign in</summary><p>Check they're using the same email address you invited. Sign-in links expire after a while; ask for a new one. With Google, choose the account with the same address.</p></details>
+    <details><summary>How do I uninstall it?</summary><p>Quit Think First for Schools from Noodle's menu in the menu bar, then drag it from Applications to the Trash.</p></details>
+    <p style="margin-top:18px">Still stuck? Email <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a> with what you see (a screenshot helps), and we'll get back to you, usually within a day.</p>
+  </section>
+
+  <p class="foot">Think First for Schools · <a href="/schools.html">trythinkfirst.com/schools</a> · <a href="/privacy.html">Privacy</a> · <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a></p>
+</main>
+</div>
+<script src="/teacher/noodle.js"></script>
+<script>try { document.getElementById('dog').innerHTML = TF.dogSVG('proud', 'Noodle', {}); } catch (e) {}</script>
+</body>
+</html>
