@@ -751,11 +751,12 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
 .hs{position:relative;height:600vh;background:var(--paper)}
 .hs-pin{position:sticky;top:0;height:100vh;overflow:hidden;perspective:700px;background:var(--paper);background-image:radial-gradient(rgba(31,27,22,.12) 1.2px,transparent 1.3px);background-size:26px 26px}
 .hs-world{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.hs-pin:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,var(--paper) 0,var(--paper) 6%,transparent 22%)}
 .hs-card{position:absolute;left:0;top:0;border:2.5px solid var(--ink);border-radius:16px;background:#FBF8F1 center/cover no-repeat;box-shadow:8px 10px 0 rgba(31,27,22,.14)}
 .hs-streak{position:absolute;left:0;top:0;width:3px;border-radius:3px;background:linear-gradient(var(--ink),transparent);opacity:.5}.hs-streak:nth-child(3n){background:linear-gradient(#CFDD3C,transparent)}
 .hs-hint{position:absolute;left:0;right:0;bottom:28px;text-align:center;font:600 13px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);animation:hsb 1.6s ease-in-out infinite}
 @keyframes hsb{50%{transform:translateY(6px);opacity:.6}}
-.hs-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none}
+.hs-end{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none}
 .hs-end .dog{width:min(300px,55vw)}.hs-end .dog svg{width:100%;display:block}
 .hs-end h2{margin:18px 0 0;font:700 clamp(48px,9vw,96px)/1 var(--serif);letter-spacing:-.045em;color:var(--ink)}
 .hs-end h2 em{font-style:normal;background:linear-gradient(transparent 65%,#CFDD3C 65%,#CFDD3C 92%,transparent 92%)}
@@ -768,30 +769,23 @@ addEventListener('DOMContentLoaded', function () {
   var world = sec.querySelector('.hs-world'), end = sec.querySelector('.hs-end'), hint = sec.querySelector('.hs-hint');
   document.getElementById('hsDog').innerHTML = TF.dogSVG('proud', 'Noodle');
   var IMGS = ['families/app-activity.jpg', 'tunnel/t1.jpg', 'families/app-pair.jpg', 'tunnel/t2.jpg', 'families/app-signin.jpg', 'tunnel/t3.jpg', 'families/app-settings.jpg', 'tunnel/t4.jpg', 'tunnel/t5.jpg', 'families/iphone-app.png'];
-  var items = [], N = 40, DEPTH = 16000, R = Math.max(innerWidth, innerHeight) * 0.5;
-  for (var i = 0; i < N; i++) {
-    var c = document.createElement('div'); c.className = 'hs-card'; var w = 230 + (i % 3) * 40;
-    c.style.width = w + 'px'; c.style.height = (w * (i % 2 ? 1.6 : 0.72)) + 'px'; c.style.marginLeft = (-w / 2) + 'px';
-    c.style.backgroundImage = 'url(' + IMGS[i % IMGS.length] + ')'; world.appendChild(c);
-    items.push({ el: c, a: i * 2.4, r: R * (0.85 + (i % 4) * 0.15), z0: -600 - (i / N) * DEPTH, card: true });
-  }
-  for (var j = 0; j < 90; j++) {
-    var st = document.createElement('div'); st.className = 'hs-streak'; st.style.height = (60 + Math.random() * 160) + 'px'; world.appendChild(st);
-    items.push({ el: st, a: Math.random() * 6.283, r: R * (0.3 + Math.random() * 1.2), z0: -Math.random() * DEPTH * 1.1, card: false });
+  // a real tube: rings of image tiles lining the walls; scrolling moves the camera down the tube
+  var M = 14, RINGS = 34, R = Math.max(innerWidth, innerHeight) * 0.62, TW = 2 * Math.PI * R / M, L = TW * 0.78, DEPTH = RINGS * L, k = 0;
+  world.style.transformStyle = 'preserve-3d';
+  for (var ring = 0; ring < RINGS; ring++) for (var m = 0; m < M; m++) {
+    var c = document.createElement('div'); c.className = 'hs-card';
+    c.style.cssText = 'width:' + (TW + 2) + 'px;height:' + (L + 2) + 'px;margin:' + (-L / 2) + 'px 0 0 ' + (-TW / 2) + 'px;border-radius:0;border-width:1.5px;box-shadow:none;backface-visibility:visible;background-image:url(' + IMGS[(k++ * 7 + ring) % IMGS.length] + ')';
+    c.style.transform = 'translateZ(' + (-ring * L - L / 2) + 'px) rotateZ(' + (m * 360 / M + (ring % 2) * 360 / M / 2) + 'deg) translateY(' + R + 'px) rotateX(90deg)';
+    world.appendChild(c);
   }
   var raf = 0;
   function frame() {
     raf = 0; var r = sec.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
-    var travel = Math.min(1, p / 0.86) * (DEPTH + 900);
-    items.forEach(function (it) {
-      var z = it.z0 + travel * (it.card ? 1 : 1.15), x = Math.cos(it.a) * it.r, y = Math.sin(it.a) * it.r;
-      var o = z > 500 ? 0 : Math.max(0, Math.min(1, (z + 4000) / 1500)) * (z > 200 ? 1 - (z - 200) / 300 : 1);
-      it.el.style.opacity = o.toFixed(3); it.el.style.display = o > 0 ? '' : 'none';
-      if (o > 0) it.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px)' + (it.card ? ' rotateZ(' + ((it.a * 57.3) % 20 - 10).toFixed(1) + 'deg)' : ' rotateX(90deg)');
-    });
+    var travel = Math.min(1, p / 0.85) * (DEPTH - L * 3);
+    world.style.transform = 'translateZ(' + travel.toFixed(1) + 'px) rotateZ(' + (p * 120).toFixed(2) + 'deg)';
     if (r.bottom > innerHeight * 0.6) document.documentElement.classList.remove('snap');
-    var e = Math.max(0, Math.min(1, (p - 0.78) / 0.14)); end.style.opacity = e.toFixed(3);
-    end.firstElementChild.style.transform = 'scale(' + (0.4 + 0.6 * e).toFixed(3) + ')'; hint.style.display = p > 0.03 ? 'none' : '';
+    var e = Math.max(0, Math.min(1, (p - 0.72) / 0.18)); end.style.opacity = e.toFixed(3);
+    end.firstElementChild.style.transform = 'scale(' + (0.2 + 0.8 * e).toFixed(3) + ')'; hint.style.display = p > 0.03 ? 'none' : '';
   }
   function req() { if (!raf) raf = requestAnimationFrame(frame); }
   addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); frame();
