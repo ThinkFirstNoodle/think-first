@@ -705,6 +705,13 @@ nav .links a.home-link{background:transparent;border-color:var(--rule,#E5E5EA)}n
 @media (max-width:640px){.qf{grid-template-columns:1fr}}
 .wip{display:inline-block;line-height:1.45;max-width:100%;margin-top:22px;padding:12px 20px;border-radius:999px;background:rgba(127,127,127,.10);font:500 17px var(--sans);color:var(--ink2,#6E6E73)}
 .wip b{color:var(--ink,#1D1D1F);font-weight:700}
+.csoon{display:inline-block;padding:14px 24px;border-radius:16px;background:rgba(127,127,127,.12);font:700 22px/1.2 var(--sans);color:var(--ink,#1D1D1F);letter-spacing:-.01em}
+.qf[hidden],.qdone[hidden]{display:none}
+.qdone{width:100%;margin-top:18px;padding:36px 24px;border-radius:22px;background:var(--card);border:1.5px solid var(--rule);text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.qdone .tick{width:64px;height:64px;border-radius:50%;background:var(--ball);color:#1D1D1F;display:flex;align-items:center;justify-content:center;font:800 34px var(--sans)}
+.qdone h3{margin:6px 0 0;font:700 26px var(--serif);color:var(--ink)}
+.qdone p{margin:0;color:var(--ink2)}
+.qdone button{margin-top:8px;background:none;border:0;color:var(--ink2);text-decoration:underline;font:500 14px var(--sans);cursor:pointer}
 </style>
 <script>
 /* Theme: follows the Mac unless the visitor picks light or dark. Flips the page's own dark-mode rules. */
@@ -791,7 +798,7 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
         <h3>Think First for Schools</h3>
         <p>The Mac app, with a 🎓. Join your class with the 6-letter code from your teacher.</p>
         <ul><li>Same Noodle, for AI apps and AI websites</li><li>You see exactly what's shared, and can leave any time</li><li>Separate from your own Think First</li></ul>
-        <div class="go"><small>🚧 Coming soon</small></div>
+        <div class="go"><span class="csoon">🚧 Coming soon</span></div>
       </div>
       <div class="sc rv">
         <div class="art"><div class="dog proud sit" id="teachDog"></div></div>
@@ -822,6 +829,12 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
         <div class="send"><button class="btn" type="submit">Send</button><div class="msg" id="qfMsg" role="status"></div>
           <small>Or email <a href="mailto:hello@trythinkfirst.com?subject=Think%20First%20for%20Schools">hello@trythinkfirst.com</a></small></div>
       </form>
+      <div class="qdone" id="qdone" hidden role="status" aria-live="polite">
+        <div class="tick">✓</div>
+        <h3 id="qdH">Sent! Thank you.</h3>
+        <p id="qdP"></p>
+        <button type="button" id="qdAgain">Send another</button>
+      </div>
     </div>
     
   </section>
@@ -1102,6 +1115,7 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
 (function(){
   var URL='https://hyujrbcifcpveqbzuryw.supabase.co', KEY='sb_publishable_UOC6tf-0ZGvXzwKPXIGhtw_4Woa8hfc';
   var f=document.getElementById('qf'), m=document.getElementById('qfMsg'); if(!f) return;
+  document.getElementById('qdAgain').onclick=function(){ document.getElementById('qdone').hidden=true; document.getElementById('qdH').textContent='Sent! Thank you.'; f.hidden=false; };
   f.addEventListener('submit', function(e){
     e.preventDefault();
     var d={}; new FormData(f).forEach(function(v,k){ d[k]=String(v).trim(); });
@@ -1111,10 +1125,16 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
     function mail(){
       var body='School: '+d.school+'\nName: '+d.name+'\nRole: '+d.role+'\nEmail: '+d.email+'\nCountry / city: '+(d.place||'')+'\nStudents: '+(d.students||'')+'\n\n'+(d.message||'');
       location.href='mailto:hello@trythinkfirst.com?subject='+encodeURIComponent('Think First for Schools: '+d.school)+'&body='+encodeURIComponent(body);
-      m.textContent='Your email app should open with everything filled in. Just press send.'; b.disabled=false;
+      m.textContent=''; b.disabled=false;
+      document.getElementById('qdH').textContent='Almost done!';
+      document.getElementById('qdP').textContent='Your email app just opened with everything filled in. Press Send there to finish.';
+      f.hidden=true; document.getElementById('qdone').hidden=false;
     }
     fetch(URL+'/rest/v1/school_inquiries',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(d)})
-      .then(function(r){ if(!r.ok) throw 0; f.reset(); m.className='msg ok'; m.textContent='Thanks! We got it and will email you within a day or two.'; b.disabled=false; })
+      .then(function(r){ if(!r.ok) throw 0; f.reset(); b.disabled=false; m.textContent='';
+        var done=document.getElementById('qdone');
+        document.getElementById('qdP').textContent='We got your message about '+d.school+' and will reply to '+d.email+' within a day or two.';
+        f.hidden=true; done.hidden=false; done.scrollIntoView({block:'center',behavior:'smooth'}); })
       .catch(mail);
   });
 })();
