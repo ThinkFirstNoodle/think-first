@@ -176,6 +176,7 @@ svg text{font-family:var(--sans)}
 <div class="modal" id="edit"><div class="box">
   <h2 style="font-size:22px;margin-bottom:16px">Edit class</h2>
   <div class="field"><label for="enm">Name</label><input id="enm" maxlength="60"></div>
+  <div class="field" id="eschW" hidden><label for="esch">School</label><select id="esch" style="border:1px solid var(--line2);border-radius:8px;padding:9px 10px;background:#fff"></select></div>
   <label class="small" style="font-weight:600;color:var(--ink2)">Icon</label><div class="emo" id="eemo"></div>
   <label class="small" style="font-weight:600;color:var(--ink2)">Colour</label><div class="cols" id="ecol"></div>
   <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" id="ecancel">Cancel</button><button class="btn pri" id="esave">Save</button></div>
@@ -225,6 +226,7 @@ svg text{font-family:var(--sans)}
 
   /* ---------- state ---------- */
   let expected = []; // students the school put in this class (school plans only)
+  let mySchools = []; // schools whose teacher list has my email: { school_id, school_name }
   let me = null, classes = [], cur = null, members = [], events = [], view = { sort: 'dep', dir: -1, student: null, range: 7 };
 
   function demoData() {
@@ -325,6 +327,8 @@ svg text{font-family:var(--sans)}
     return `<div class="mood">${noodle(m, 'sit', 'Noodle, ' + m)}<div class="bub">${line}<small>${sub}</small></div><div class="tip"><b>${tip[0]}</b>${tip[1]}</div></div>`;
   }
 
+  const schoolOf = (c) => { const x = mySchools.find((m) => m.school_id === c.school_id); return x ? x.school_name : null; };
+
   /* ---------- expected students (put in this class by the school admin) ---------- */
   const nrm = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9가-힣\s]/g, '').replace(/\s+/g, ' ').trim();
   const shrt = (n) => { const w = nrm(n).split(' '); return w.length > 1 ? w[0] + ' ' + w[1][0] : w[0]; };
@@ -408,12 +412,15 @@ svg text{font-family:var(--sans)}
           <button class="btn stop" id="endc">End class</button>`
         : `<select id="dur" aria-label="Class length">${[[30, '30 min'], [50, '50 min'], [90, '90 min'], [120, '2 hours'], [180, '3 hours'], ['c', 'Custom…']].map(([v, n]) => `<option value="${v}" ${v === 50 ? 'selected' : ''}>${n}</option>`).join('')}</select>
           <input type="number" id="durc" min="5" max="240" placeholder="min" style="width:80px;display:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><button class="btn go" id="startc">Start class</button>`}</div>`;
-    return `${DEMO ? demoNote() : ''}<div class="hero">${clsIcon(cur, true)}<div class="t"><h1>${esc(cur.name)} <button class="btn sm ghost" id="editc" title="Rename, change icon or delete">Edit</button></h1>
-      <div class="meta"><span class="chip">${esc(cur.code)}<button id="cp">Copy</button></span><span>${active.length} student${active.length === 1 ? '' : 's'}</span><span>·</span><button class="btn sm" id="proj1">Show code</button></div></div>
+    const pickSchool = !DEMO && mySchools.length > 1 && !cur.school_id
+      ? `<div class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Which school is this class for?</b><span class="small muted">You teach at more than one school.</span><select id="pickSch" style="border:1px solid var(--line2);border-radius:8px;padding:6px 8px;background:#fff">${mySchools.map((x) => `<option value="${esc(x.school_id)}">${esc(x.school_name)}</option>`).join('')}</select><button class="btn sm pri" id="pickSchB">Save</button></div>` : '';
+    return `${DEMO ? demoNote() : ''}${pickSchool}<div class="hero">${clsIcon(cur, true)}<div class="t"><h1>${esc(cur.name)} <button class="btn sm ghost" id="editc" title="Rename, change icon or delete">Edit</button></h1>
+      <div class="meta">${schoolOf(cur) ? `<span class="tag">${esc(schoolOf(cur))}</span>` : ''}<span class="chip">${esc(cur.code)}<button id="cp">Copy</button></span><span>${active.length} student${active.length === 1 ? '' : 's'}</span><span>·</span><button class="btn sm" id="proj1">Show code</button></div></div>
       ${active.length ? `<div class="seg">${[7, 14, 30].map((d) => `<button data-range="${d}" aria-pressed="${days === d}">${d} days</button>`).join('')}</div><button class="btn" id="csv">Export CSV</button>` : ''}</div>${liveBar}`;
   }
   function wireHeader() {
     $('cp').onclick = copyCode; $('proj1').onclick = showCode; $('editc').onclick = openEdit;
+    if ($('pickSchB')) $('pickSchB').onclick = async () => { const v = $('pickSch').value; const { error } = await sb.from('classes').update({ school_id: v }).eq('id', cur.id); if (error) return toast(error.message); cur.school_id = v; toast('Saved'); screenClass(); };
     // Start class, or change how long a live class runs (restarts the session from now with the new length).
     const runFor = async (mins, msg) => {
       mins = Math.round(mins);
@@ -540,6 +547,8 @@ svg text{font-family:var(--sans)}
   function openEdit() {
     pick = { icon: cur.icon || null, color: cur.color || clsColor(cur) };
     $('enm').value = cur.name; $('edel').value = '';
+    $('eschW').hidden = !mySchools.length;
+    $('esch').innerHTML = '<option value="">No school</option>' + mySchools.map((x) => `<option value="${esc(x.school_id)}" ${cur.school_id === x.school_id ? 'selected' : ''}>${esc(x.school_name)}</option>`).join('');
     $('eemo').innerHTML = ['', ...ICONS].map((e) => `<button data-e="${e}" aria-pressed="${(pick.icon || '') === e}" title="${e ? e : 'No icon'}">${e || '▪︎'}</button>`).join('');
     $('ecol').innerHTML = COLORS.map((c) => `<button data-c="${c}" aria-pressed="${pick.color === c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('');
     $('eemo').querySelectorAll('button').forEach((b) => (b.onclick = () => { pick.icon = b.dataset.e || null; $('eemo').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
@@ -551,6 +560,7 @@ svg text{font-family:var(--sans)}
   $('esave').onclick = async () => {
     const name = $('enm').value.trim(); if (!name) return $('enm').focus();
     const patch = { name, icon: pick.icon, color: pick.color };
+    if (mySchools.length) patch.school_id = $('esch').value || null;
     if (!DEMO) { const { error } = await sb.from('classes').update(patch).eq('id', cur.id); if (error) return toast(error.message); }
     Object.assign(cur, patch); $('edit').classList.remove('on'); drawSide(); screenClass(); toast('Saved');
   };
@@ -574,6 +584,7 @@ svg text{font-family:var(--sans)}
     const md = session.user.user_metadata || {}; profileName = md.full_name || md.name || '';
     if (!t.data) { $('side').hidden = true; document.querySelector('.shell').style.gridTemplateColumns = '1fr'; return screenProfile(); }
     me = t.data;
+    const ms = await sb.rpc('my_teacher_schools'); mySchools = ms.error ? [] : ms.data; // needs 012; fine without
     const c = await sb.from('classes').select('*').eq('archived', false).order('created_at');
     classes = c.data || [];
     if (classes.length) await loadClass(classes[classes.length - 1]);
