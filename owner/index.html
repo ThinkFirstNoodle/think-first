@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="robots" content="noindex,nofollow">
+<title>Think First · Owner</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
+<style>
+:root{--ink:#1D1D1F;--ink2:#55555B;--ink3:#8A8A90;--line:#E2DACA;--line2:#D6CCB8;--bg:#F7F3EA;--card:#FBF8F1;--lime:#CFDD3C;--good:#2E7D45;--bad:#C0392B;--warn:#C4621A;
+  --sans:-apple-system,"SF Pro Text",system-ui,sans-serif;--disp:-apple-system,"SF Pro Display",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--ink);text-underline-offset:3px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 32px;border-bottom:1px solid var(--line)}
+.top b{font-weight:700}.top .sp{flex:1}.sub{color:var(--ink3);font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 32px 64px}
+h1{font:700 28px/1.15 var(--disp);letter-spacing:-.02em;margin:6px 0 16px}
+h2{font:650 16px/1.3 var(--sans);margin:0}
+.tabs{display:flex;gap:4px;margin-bottom:18px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:550;color:var(--ink2)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tabs .n{font:500 11px var(--mono);opacity:.6;margin-left:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
+.ch{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.ch .sub{margin-left:auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+@media (max-width:800px){.stats{grid-template-columns:1fr 1fr}}
+.kpi{padding:16px 20px;border-left:1px solid var(--line)}.kpi:first-child{border-left:0}
+.kpi .l{font:550 13px var(--sans);color:var(--ink2)}.kpi .v{font:700 30px/1 var(--disp);letter-spacing:-.03em;margin-top:8px}.kpi .d{font-size:13px;color:var(--ink3);margin-top:6px}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:550;font-size:14px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ink3)}.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.danger{color:var(--bad)}.btn.sm{padding:5px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:550 12px var(--sans);color:var(--ink3);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}tr.row{cursor:pointer}tr.row:hover td{background:#F3EEE2}
+th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--ink3)}.small{font-size:13px}
+.dot{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);white-space:nowrap}
+.dot::before{content:'';width:8px;height:8px;border-radius:50%;background:#C9C3B6}
+.dot.good::before{background:var(--good)}.dot.warn::before{background:#D3A21A}.dot.bad::before{background:var(--bad)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:700px){.form{grid-template-columns:1fr}}
+.form label{display:flex;flex-direction:column;gap:5px;font:550 13px var(--sans);color:var(--ink2)}
+.form label.full{grid-column:1/-1}
+.form input,.form textarea,.form select{border:1px solid var(--line2);border-radius:8px;padding:9px 11px;background:#fff;font-size:14px}
+.form textarea{min-height:70px;resize:vertical}
+.form .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{font-weight:400;color:var(--ink3)}
+.modal{position:fixed;inset:0;z-index:45;background:rgba(20,20,22,.4);display:none;align-items:flex-start;justify-content:center;padding:6vh 20px;overflow:auto}
+.modal.on{display:flex}.modal .box{background:#fff;border-radius:14px;padding:26px 28px;width:min(680px,100%)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:14px;margin:10px 0 18px}.kv dt{color:var(--ink3)}.kv dd{margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:9px 15px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.notice{border:1px dashed var(--line2);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px;color:var(--ink2)}
+.login{max-width:420px;margin:12vh auto;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><b>Think First</b><span class="muted">· Owner</span><span class="sp"></span><span class="sub" id="who"></span><button class="btn sm" id="out" hidden>Sign out</button></div>
+<main class="wrap" id="app"><p class="muted">Loading…</p></main>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+<script src="../teacher/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  const C = window.TF_SCHOOL || {}, DEMO = new URLSearchParams(location.search).has('demo');
+  const sb = !DEMO ? window.supabase.createClient(C.url, C.anonKey) : null;
+  const $ = (id) => document.getElementById(id), app = $('app');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toast = (t) => { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.opacity = 0), 2600); };
+  const fmt = (d) => (d ? new Date(d).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' }) : '–');
+  const today = () => new Date(new Date().toDateString());
+  const daysLeft = (d) => Math.round((new Date(d + 'T00:00:00') - today()) / 864e5);
+  const PRICE = 225;
+  let schools = [], enquiries = [], tab = 'schools';
+
+  function status(s) {
+    if (s.suspended) return ['Access ended', 'bad'];
+    const d = daysLeft(s.paid_until);
+    if (d < 0) return ['Expired', 'bad'];
+    if (d <= 30) return [`Renews in ${d} days`, 'warn'];
+    return ['Active', 'good'];
+  }
+  const active = () => schools.filter((s) => status(s)[1] !== 'bad');
+
+  async function load() {
+    if (DEMO) {
+      schools = [
+        { id: 'a', name: 'Sample High School', students: 300, paid_until: '2027-11-29', email_domain: 'sample.edu', created_at: '2026-11-29', suspended: false, notes: 'Paid by bank transfer 29 Nov', admins: 'park@sample.edu', teachers: 4, classes: 6, members: 141, downloads: 212, link_token: 'k7m2x9qa41tz', link_open: true, last_download: '2026-11-28' },
+        { id: 'b', name: 'Pilot School', students: 40, paid_until: '2026-12-20', email_domain: null, created_at: '2026-11-20', suspended: false, notes: 'Free pilot', admins: 'me@gmail.com', teachers: 1, classes: 1, members: 22, downloads: 25, link_token: 'p1l0tsch00l1', link_open: false, last_download: '2026-11-25' },
+      ];
+      enquiries = [{ id: 1, created_at: '2026-11-29T10:00:00Z', school: 'Seoul Global Academy', name: 'Ms. Lee', role: 'Head of department', email: 'lee@sga.kr', place: 'Seoul', students: '180', message: 'We use MacBooks in grades 10-12.' }];
+      return;
+    }
+    const [s, e] = await Promise.all([sb.rpc('owner_schools'), sb.from('school_inquiries').select('*').order('created_at', { ascending: false }).limit(500)]);
+    if (s.error) throw s.error; schools = s.data;
+    enquiries = e.error ? [] : e.data;
+  }
+
+  function draw() {
+    const a = active();
+    app.innerHTML = `${DEMO ? '<div class="notice">Sample data.</div>' : ''}
+      <div class="stats">
+        <div class="kpi"><div class="l">Schools with access</div><div class="v">${a.length}</div><div class="d">${schools.length} in total</div></div>
+        <div class="kpi"><div class="l">Yearly revenue</div><div class="v">$${(a.length * PRICE).toLocaleString()}</div><div class="d">active schools × $${PRICE}</div></div>
+        <div class="kpi"><div class="l">Students in classes</div><div class="v">${a.reduce((x, s) => x + +s.members, 0)}</div><div class="d">${a.reduce((x, s) => x + +s.downloads, 0)} downloads</div></div>
+        <div class="kpi"><div class="l">New enquiries</div><div class="v">${enquiries.length}</div><div class="d">from the Schools page</div></div></div>
+      <div class="tabs"><button data-t="schools" aria-pressed="${tab === 'schools'}">Schools<span class="n">${schools.length}</span></button><button data-t="enq" aria-pressed="${tab === 'enq'}">Enquiries<span class="n">${enquiries.length}</span></button><button data-t="new" aria-pressed="${tab === 'new'}">Activate a school</button></div>
+      <div id="pane"></div>`;
+    app.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; draw(); }));
+    ({ schools: paneSchools, enq: paneEnq, new: () => paneNew() })[tab]();
+  }
+
+  function paneSchools() {
+    $('pane').innerHTML = `<div class="card" style="padding:6px 6px 0">${schools.length ? `<table><thead><tr><th>School</th><th>Status</th><th>Plan until</th><th class="num">Students</th><th class="num">In classes</th><th class="num">Downloads</th><th class="num">Teachers</th><th>Link</th></tr></thead><tbody>
+      ${schools.map((s, i) => { const st = status(s); return `<tr class="row" data-i="${i}"><td><b>${esc(s.name)}</b><div class="small muted">${esc(s.admins || 'no admin')}</div></td><td><span class="dot ${st[1]}">${st[0]}</span></td><td class="small">${fmt(s.paid_until)}</td><td class="num mono">${s.students}</td><td class="num mono">${s.members}</td><td class="num mono">${s.downloads}</td><td class="num mono">${s.teachers}</td><td>${s.link_open ? '<span class="dot good">Open</span>' : '<span class="dot">Closed</span>'}</td></tr>`; }).join('')}
+      </tbody></table>` : '<p class="muted" style="padding:14px">No schools yet. Activate one from the "Activate a school" tab.</p>'}</div>`;
+    $('pane').querySelectorAll('[data-i]').forEach((r) => (r.onclick = () => openSchool(schools[+r.dataset.i])));
+  }
+
+  function openSchool(s) {
+    const st = status(s);
+    $('mbox').innerHTML = `<h2 style="font:700 22px var(--disp)">${esc(s.name)}</h2><span class="dot ${st[1]}" style="margin-top:6px">${st[0]}</span>
+      <dl class="kv"><dt>Admins</dt><dd>${esc(s.admins || '–')}</dd><dt>Started</dt><dd>${fmt(s.created_at)}</dd><dt>Email domain</dt><dd>${esc(s.email_domain || 'any email')}</dd>
+        <dt>Private link</dt><dd class="mono small">${s.link_token ? `trythinkfirst.com/get/?k=${esc(s.link_token)} (${s.link_open ? 'open' : 'closed'})` : '–'}</dd>
+        <dt>Usage</dt><dd>${s.downloads} downloads · ${s.members} students in ${s.classes} classes · ${s.teachers} teachers</dd><dt>Last download</dt><dd>${fmt(s.last_download)}</dd></dl>
+      <div class="form">
+        <label>Plan paid until<input type="date" id="pu" value="${esc(s.paid_until)}"></label>
+        <label>Students allowed<input type="number" id="ps" min="1" value="${s.students}"></label>
+        <div class="acts" style="margin-top:-4px"><button class="btn sm" data-ext="12">+12 months (renewal)</button><button class="btn sm" data-ext="1">+1 month</button></div>
+        <label class="full">Notes (only you see these)<textarea id="pn" placeholder="e.g. Paid ₩300,000 by bank transfer on 29 Nov, invoice #3">${esc(s.notes || '')}</textarea></label>
+        <label class="full">Add another admin<span style="display:flex;gap:8px"><input id="pa" type="email" placeholder="admin2@school.edu" style="flex:1"><button class="btn sm" id="paB" type="button">Add</button></span></label>
+        <div class="acts" style="border-top:1px solid var(--line);padding-top:14px;margin-top:4px">
+          <button class="btn pri" id="save">Save</button><button class="btn" id="cx">Cancel</button><span style="flex:1"></span>
+          ${s.suspended ? '<button class="btn" id="sus">Restore access</button>' : '<button class="btn danger" id="sus">End access</button>'}
+          <button class="btn danger" id="del">Delete school</button></div></div>
+      <p class="small muted" style="margin:14px 0 0"><b>End access</b> stops their download link and marks the plan ended; you can restore it. <b>Delete</b> removes the school, its link and its download list for good (teachers keep their own classes).</p>`;
+    $('modal').classList.add('on');
+    const close = () => $('modal').classList.remove('on');
+    $('cx').onclick = close;
+    $('mbox').querySelectorAll('[data-ext]').forEach((b) => (b.onclick = () => { const d = new Date(($('pu').value || s.paid_until) + 'T00:00:00'); d.setMonth(d.getMonth() + +b.dataset.ext); $('pu').value = d.toISOString().slice(0, 10); }));
+    const upd = async (patch, msg) => {
+      const v = { s: s.id, p_paid_until: $('pu').value, p_students: +$('ps').value, p_suspended: s.suspended, p_notes: $('pn').value, ...patch };
+      if (!DEMO) { const { error } = await sb.rpc('owner_update_school', v); if (error) return toast(error.message); }
+      Object.assign(s, { paid_until: v.p_paid_until, students: v.p_students, suspended: v.p_suspended, notes: v.p_notes }); close(); toast(msg); draw();
+    };
+    $('save').onclick = () => upd({}, 'Saved');
+    $('sus').onclick = () => { if (!s.suspended && !confirm(`End ${s.name}'s access? Their download link stops working and their plan shows as ended. You can restore it.`)) return; upd({ p_suspended: !s.suspended }, s.suspended ? 'Access restored' : 'Access ended'); };
+    $('del').onclick = async () => { if (prompt(`Type the school name to delete it for good:\n${s.name}`) !== s.name) return toast('Not deleted');
+      if (!DEMO) { const { error } = await sb.rpc('owner_delete_school', { s: s.id }); if (error) return toast(error.message); }
+      schools = schools.filter((x) => x !== s); close(); toast('School deleted'); draw(); };
+    $('paB').onclick = async () => { const e = $('pa').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return toast('Type a valid email');
+      if (!DEMO) { const { error } = await sb.rpc('owner_add_admin', { s: s.id, p_email: e }); if (error) return toast(error.message); }
+      s.admins = (s.admins ? s.admins + ', ' : '') + e; $('pa').value = ''; toast(`${e} is now an admin. Tell them to sign in at trythinkfirst.com/school-admin`); };
+  }
+  $('modal').onclick = (e) => { if (e.target === $('modal')) $('modal').classList.remove('on'); };
+
+  function paneEnq() {
+    $('pane').innerHTML = enquiries.length ? enquiries.map((q, i) => `<div class="card"><div class="ch"><h2>${esc(q.school)}</h2><span class="sub">${fmt(q.created_at)}</span></div>
+      <dl class="kv" style="margin:0 0 12px"><dt>Name</dt><dd>${esc(q.name)} · ${esc(q.role)}</dd><dt>Email</dt><dd><a href="mailto:${esc(q.email)}">${esc(q.email)}</a></dd><dt>Where</dt><dd>${esc(q.place || '–')}</dd><dt>Students</dt><dd>${esc(q.students || '–')}</dd>${q.message ? `<dt>Message</dt><dd>${esc(q.message)}</dd>` : ''}</dl>
+      <div style="display:flex;gap:8px"><a class="btn sm" href="mailto:${esc(q.email)}?subject=${encodeURIComponent('Think First for ' + q.school)}">Reply</a><button class="btn sm pri" data-act="${i}">They paid: activate</button><span style="flex:1"></span><button class="btn sm danger" data-del="${i}">Delete</button></div></div>`).join('')
+      : '<div class="card"><p class="muted" style="margin:0">No enquiries yet. They arrive from the form on trythinkfirst.com/schools.</p></div>';
+    $('pane').querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => { const q = enquiries[+b.dataset.act]; tab = 'new'; draw(); paneNew(q); }));
+    $('pane').querySelectorAll('[data-del]').forEach((b) => (b.onclick = async () => { const q = enquiries[+b.dataset.del]; if (!confirm(`Delete the enquiry from ${q.school}?`)) return;
+      if (!DEMO) { const { error } = await sb.from('school_inquiries').delete().eq('id', q.id); if (error) return toast(error.message); }
+      enquiries = enquiries.filter((x) => x !== q); toast('Deleted'); draw(); }));
+  }
+
+  function paneNew(q) {
+    const dom = q && q.email && q.email.includes('@') && !/gmail|naver|daum|hanmail|outlook|hotmail|yahoo|icloud/.test(q.email) ? q.email.split('@')[1] : '';
+    const n = q && parseInt(String(q.students || '').replace(/\D/g, ''), 10);
+    $('pane').innerHTML = `<div class="card"><h2 style="margin-bottom:4px">Activate a school</h2><p class="small muted" style="margin:0 0 16px">Do this after their bank transfer has arrived. It creates the school, makes the admin, makes their private download link, and emails the admin a welcome message with everything.</p>
+      <form class="form" id="af">
+        <label>School name<input name="name" required value="${esc(q ? q.school : '')}"></label>
+        <label>Admin's email<input name="email" type="email" required value="${esc(q ? q.email : '')}"></label>
+        <label>Students allowed<input name="students" type="number" min="1" value="${n || 300}"></label>
+        <label>Months paid<select name="months"><option value="12" selected>12 months (a year)</option><option value="6">6 months</option><option value="3">3 months</option><option value="1">1 month (trial)</option><option value="2">2 months (pilot)</option></select></label>
+        <label class="full">School email domain <span class="hint">Only students with this email can download, e.g. school.edu. Leave empty to allow any email.</span><input name="domain" value="${esc(dom)}" placeholder="school.edu"></label>
+        <div class="acts"><button class="btn pri">Activate and send welcome email</button><span class="small muted" id="am"></span></div>
+      </form></div>`;
+    $('af').onsubmit = async (e) => {
+      e.preventDefault(); const f = Object.fromEntries(new FormData($('af')));
+      if (!f.name.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) return toast('Fill in the school name and a valid admin email');
+      if (!confirm(`Activate ${f.name} for ${f.months} months, ${f.students} students, admin ${f.email}? The welcome email is sent straight away.`)) return;
+      if (DEMO) { toast('Activated (sample)'); return; }
+      const { data, error } = await sb.rpc('owner_activate', { p_name: f.name.trim(), p_admin_email: f.email.trim(), p_students: +f.students, p_months: +f.months, p_domain: f.domain.trim().replace(/^@/, '') });
+      if (error) return toast(error.message);
+      toast('Activated. Welcome email sent.'); await load(); tab = 'schools'; draw();
+      $('am').textContent = data || '';
+    };
+  }
+
+  function login(msg) {
+    app.innerHTML = `<div class="card login"><h1 style="font-size:24px">Owner sign-in</h1><p class="muted" style="margin:0 0 18px">Only for the people in the app_owners list.</p>
+      <button class="btn" id="g" style="width:100%;justify-content:center;padding:10px;margin-bottom:12px">Continue with Google</button>
+      <input id="em" type="email" placeholder="you@example.com" style="width:100%;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;margin-bottom:10px">
+      <button class="btn pri" id="sl" style="width:100%;justify-content:center;padding:10px">Email me a sign-in link</button>${msg ? `<p class="small" style="margin-top:12px">${esc(msg)}</p>` : ''}</div>`;
+    const back = location.href.split('#')[0].split('?')[0];
+    $('g').onclick = async () => { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back, queryParams: { prompt: 'select_account' } } }); if (error) login(error.message); };
+    $('sl').onclick = async () => { const em = $('em').value.trim(); if (!em) return; const { error } = await sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: back } }); login(error ? error.message : `Check ${em} for the sign-in link.`); };
+  }
+  async function boot() {
+    if (DEMO) { $('who').textContent = 'Sample data'; await load(); return draw(); }
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session || session.user.is_anonymous) return login();
+    $('who').textContent = session.user.email; $('out').hidden = false;
+    $('out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+    const o = await sb.rpc('is_owner');
+    if (o.error || !o.data) { app.innerHTML = `<div class="card login"><h1 style="font-size:22px">Not an owner</h1><p class="muted">${esc(session.user.email)} isn't in the app_owners list. Add it in the Supabase SQL Editor:<br><code>insert into app_owners (email) values ('${esc(session.user.email.toLowerCase())}');</code></p></div>`; return; }
+    await load(); draw();
+  }
+  if (sb) sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN') boot(); });
+  boot().catch((e) => { app.innerHTML = `<div class="card"><h2>Something went wrong</h2><p class="muted">${esc(e.message)}</p></div>`; });
+})();
+</script>
+</body>
+</html>

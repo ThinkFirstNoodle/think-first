@@ -196,7 +196,9 @@ th.num,td.num{text-align:right}
     $('nav').querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + h ? 'page' : 'false'));
     $('navDl').textContent = downloads.length; $('navT').textContent = staff.filter((t) => t.role === 'teacher').length;
     $('schoolName').textContent = school.name;
-    $('planLine').textContent = new Date(school.paid_until) >= new Date(new Date().toDateString()) ? 'School plan · active' : 'School plan · ended';
+    const ended = school.suspended || new Date(school.paid_until + 'T23:59:59') < new Date();
+    $('planLine').textContent = ended ? 'School plan · ended' : 'School plan · active';
+    if (ended && !document.getElementById('endedNote')) app.insertAdjacentHTML('beforebegin', '<div class="notice" id="endedNote" style="max-width:1100px;margin:8px auto 0">Your school\'s plan has ended, so the student download link no longer works. To renew, email <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a>.</div>');
     ({ overview, download, teachers: screenTeachers, docs, plan }[h] || overview)();
     window.scrollTo(0, 0);
   }
