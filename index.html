@@ -1434,7 +1434,7 @@ Colder weather plays a part.</textarea>
 
   // Snapping only while you're in the top part of the page and "What's inside".
   var exitStop = document.getElementById('compare');
-  function snapZone() { document.documentElement.classList.toggle('snap', exitStop.getBoundingClientRect().top > 2); }
+  function snapZone() { var hs = document.getElementById('hs'); var inTunnel = hs && hs.getBoundingClientRect().bottom > innerHeight * 0.6; document.documentElement.classList.toggle('snap', !inTunnel && exitStop.getBoundingClientRect().top > 2); }
   addEventListener('scroll', snapZone, { passive: true });
   snapZone();
 
