@@ -690,6 +690,19 @@ nav .links a.home-link{background:transparent;border-color:var(--rule,#E5E5EA)}n
 .plan p{color:var(--ink2);max-width:460px;margin:0}
 .plan .btn{margin-top:10px}
 .plan small{color:var(--ink3);font-size:13px}
+.plan{max-width:720px}
+.qf{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;text-align:left}
+.qf label{display:flex;flex-direction:column;gap:6px;font:600 13px var(--sans);color:var(--ink2)}
+.qf label.full{grid-column:1/-1}
+.qf input,.qf select,.qf textarea{font:16px var(--sans);color:var(--ink);background:var(--card);border:1.5px solid var(--rule);border-radius:12px;padding:12px 14px;outline:none;width:100%;box-sizing:border-box}
+.qf textarea{min-height:96px;resize:vertical}
+.qf input:focus,.qf select:focus,.qf textarea:focus{border-color:var(--ink)}
+.qf .send{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
+.qf .send .btn{border:0;cursor:pointer}
+.qf .msg{font:600 14px var(--sans);color:var(--ink2);min-height:1em;text-align:center}
+.qf .msg.ok{color:var(--green)}
+.qf .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+@media (max-width:640px){.qf{grid-template-columns:1fr}}
 </style>
 <script>
 /* Theme: follows the Mac unless the visitor picks light or dark. Flips the page's own dark-mode rules. */
@@ -789,9 +802,23 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
     <div class="plan rv" id="pricing">
       <p class="eyebrow">School plan</p>
       <div class="amt">$225 <span>/ school / year</span></div>
-      <p>Every class and every student in your school: the student app, the Teacher Dashboard, and help getting set up.</p>
-      <a class="btn" href="mailto:hello@trythinkfirst.com?subject=Think%20First%20for%20Schools">Contact us</a>
-      <small>hello@trythinkfirst.com · we'll reply within a day or two</small>
+      <p>Every class and every student in your school: the student app, the Teacher Dashboard, and help getting set up. Tell us about your school and we'll get back to you.</p>
+      <form class="qf" id="qf" novalidate>
+        <label>School name<input name="school" required maxlength="200" autocomplete="organization"></label>
+        <label>Your name<input name="name" required maxlength="120" autocomplete="name"></label>
+        <label>Your role
+          <select name="role" required>
+            <option value="" disabled selected>Choose one</option>
+            <option>Teacher</option><option>Head of department</option><option>Principal / vice principal</option><option>IT / technology staff</option><option>Other</option>
+          </select></label>
+        <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+        <label>Country / city<input name="place" maxlength="120"></label>
+        <label>About how many students?<input name="students" maxlength="40" inputmode="numeric" placeholder="e.g. 120"></label>
+        <label class="full">Anything else? <span style="font-weight:400;color:var(--ink3)">(optional)</span><textarea name="message" maxlength="2000" placeholder="Which classes, what devices your students use, questions..."></textarea></label>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="send"><button class="btn" type="submit">Send</button><div class="msg" id="qfMsg" role="status"></div>
+          <small>Or email <a href="mailto:hello@trythinkfirst.com?subject=Think%20First%20for%20Schools">hello@trythinkfirst.com</a></small></div>
+      </form>
     </div>
     
   </section>
@@ -832,7 +859,7 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
       <details><summary>Does it see AI websites, or only apps?</summary><p>Both: the ChatGPT, Claude, Gemini and Perplexity apps, and AI chat websites in Safari, Chrome, Arc, Edge, Firefox and other browsers.</p></details>
       <details><summary>Does it share what students do at home?</summary><p>No. Sharing only happens while you've started class from the dashboard, and it ends automatically when the time is up. Questions asked at home, at weekends or in other lessons never leave the student's Mac, and the database refuses them even if something went wrong.</p></details>
       <details><summary>What if a student quits the app?</summary><p>Then nothing is counted while it's closed. The dashboard shows when Think First was last active for each student, so you can tell.</p></details>
-      <details><summary>Does it cost anything?</summary><p>The school plan is $225 per school per year, for every class and student. <a href="mailto:hello@trythinkfirst.com?subject=Think%20First%20for%20Schools">Contact us</a> and we'll help you set it up.</p></details>
+      <details><summary>Does it cost anything?</summary><p>The school plan is $225 per school per year, for every class and student. <a href="#pricing">Fill in the form</a> and we'll help you set it up.</p></details>
       <details><summary>Where is the data stored?</summary><p>The numbers are stored on a class server run with Supabase. Only the teacher who owns a class can see that class. Questions and answers never leave the student's Mac. Please check with your school before using it with a class.</p></details>
     </div>
   </section>
@@ -1066,6 +1093,27 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
   drawLog(false);
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
   document.querySelectorAll('.rv').forEach(function (e) { io.observe(e); });
+})();
+</script>
+<script>
+(function(){
+  var URL='https://hyujrbcifcpveqbzuryw.supabase.co', KEY='sb_publishable_UOC6tf-0ZGvXzwKPXIGhtw_4Woa8hfc';
+  var f=document.getElementById('qf'), m=document.getElementById('qfMsg'); if(!f) return;
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    var d={}; new FormData(f).forEach(function(v,k){ d[k]=String(v).trim(); });
+    if(d.website) return; delete d.website;
+    if(!d.school||!d.name||!d.role||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){ m.className='msg'; m.textContent='Please fill in your school, name, role and a valid email.'; return; }
+    var b=f.querySelector('button'); b.disabled=true; m.className='msg'; m.textContent='Sending...';
+    function mail(){
+      var body='School: '+d.school+'\nName: '+d.name+'\nRole: '+d.role+'\nEmail: '+d.email+'\nCountry / city: '+(d.place||'')+'\nStudents: '+(d.students||'')+'\n\n'+(d.message||'');
+      location.href='mailto:hello@trythinkfirst.com?subject='+encodeURIComponent('Think First for Schools: '+d.school)+'&body='+encodeURIComponent(body);
+      m.textContent='Your email app should open with everything filled in. Just press send.'; b.disabled=false;
+    }
+    fetch(URL+'/rest/v1/school_inquiries',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(d)})
+      .then(function(r){ if(!r.ok) throw 0; f.reset(); m.className='msg ok'; m.textContent='Thanks! We got it and will email you within a day or two.'; b.disabled=false; })
+      .catch(mail);
+  });
 })();
 </script>
 <script src="sound.js" defer></script>
