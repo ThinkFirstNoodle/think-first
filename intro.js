@@ -7,6 +7,7 @@
   if (!window.TF || !TF.dogSVG) return un();
   var page = location.pathname.replace(/\/$/, '/index.html').split('/').pop();
   // Each page's opening plays the first time it's opened in this browser, then not again.
+  if (page === 'founders.html') return un();
   var KEY = 'tf-intro-seen-' + (page || 'index.html');
   try { if (localStorage.getItem(KEY)) return un(); localStorage.setItem(KEY, '1'); } catch (e) {}
   var SUB = 'Family';
