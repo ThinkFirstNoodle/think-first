@@ -40,17 +40,27 @@ p{color:var(--ink2);margin:0 0 16px}p b{color:var(--ink)}
 .btn.pri{background:var(--ink);color:#fff}.btn.out{border:1.5px solid var(--ink)}
 .foot{font-size:13px;color:var(--ink3);margin-top:60px;border-top:1px solid var(--line);padding-top:18px}
 @media (max-width:560px){.card{flex-direction:column;text-align:center}.top nav{display:none}}
+.team3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 40px}
+.mate3{display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border:2px solid var(--ink);border-radius:22px;padding:18px 16px 20px}
+.mate3 .nd{width:120px;margin:-4px 0 4px}
+.mate3 b{font:750 19px var(--disp);letter-spacing:-.01em}
+.mate3 span{color:var(--ink2);font-size:15px}
+.mate3 small{color:var(--ink3);font-size:13px;line-height:1.45;margin-top:6px}
+@media (max-width:620px){.team3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="top"><a class="home" href="./"><span id="dogTop" style="width:34px;display:block"></span>Think First</a><span class="sp"></span><nav><a href="./">Home</a><a href="schools.html">For schools</a><a href="families.html">For families</a><a href="founders.html" style="color:var(--ink);font-weight:650">Founders</a></nav></div>
 <main>
   <span class="eyebrow">The founders</span>
-  <h1>Made by a student,<br><span class="hl">for students</span>.</h1>
+  <h1>Made by students,<br><span class="hl">for students</span>.</h1>
   <p class="lede">Think First was started by high-school students in Korea who noticed something about how students were using AI.</p>
 
-  <div class="card"><div class="nd" id="dog"></div><div><b>Yunseong Kim</b><span>Founder · high-school student in South Korea<br>Concept, design and development of Think First and Noodle</span></div></div>
-  <div class="team"><div class="mate"><span class="av">JK</span><div><b>Junhyung Kim</b><span>Co-founder</span></div></div><div class="mate"><span class="av">SP</span><div><b>Seungsin Park</b><span>Co-founder</span></div></div></div>
+  <div class="team3">
+    <div class="mate3"><div class="nd" data-fur="grey"></div><b>Yunseong Kim</b><span>Founder</span><small>Concept, design and development of Think First and Noodle</small></div>
+    <div class="mate3"><div class="nd" data-fur="chocolate"></div><b>Junhyung Kim</b><span>Co-founder</span></div>
+    <div class="mate3"><div class="nd" data-fur="ginger"></div><b>Seungsin Park</b><span>Co-founder</span></div>
+  </div>
 
   <h2>Why Think First?</h2>
   <p>AI is amazing at answering questions. That's also the problem: asking it is faster than thinking, so it's easy to stop trying altogether. You get the answer, but you don't learn much.</p>
@@ -74,6 +84,6 @@ p{color:var(--ink2);margin:0 0 16px}p b{color:var(--ink)}
   <p class="foot"><a href="./">Think First: Noodle</a> · <a href="privacy.html">Privacy</a></p>
 </main>
 <script src="teacher/noodle.js"></script>
-<script>try { document.getElementById('dog').innerHTML = TF.dogSVG('proud', 'Noodle', {}); document.getElementById('dogTop').innerHTML = TF.dogSVG('proud', 'Noodle', {}); } catch (e) {}</script>
+<script>try { TF.FURS = { grey: { fur: '#BDB8B1', ear: '#6E6862', belly: '#E4E0DA' }, chocolate: { fur: '#9A6644', ear: '#55331F', belly: '#D9B48F' }, ginger: { fur: '#E39A55', ear: '#A5571F', belly: '#F6D2A8' } }; document.querySelectorAll('[data-fur]').forEach((d) => (d.innerHTML = TF.dogSVG('proud', 'Noodle', { fur: d.dataset.fur }))); document.getElementById('dogTop').innerHTML = TF.dogSVG('proud', 'Noodle', {}); } catch (e) {}</script>
 </body>
 </html>
