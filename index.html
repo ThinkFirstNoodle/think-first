@@ -716,7 +716,7 @@ nav .links{display:flex;gap:8px;align-items:center}nav .links a.sch-link{white-s
 .schools-cta .sc-t{font:800 clamp(30px,5vw,52px)/1.05 -apple-system,"SF Pro Display",sans-serif;letter-spacing:-.03em}
 .schools-cta .sc-s{font-size:17px;max-width:560px;opacity:.8}
 .schools-cta .sc-go{margin-top:8px;background:#1D1D1F;color:#fff;border-radius:999px;padding:13px 24px;font-weight:650;font-size:16px}
-</style><script>try{var p=location.pathname.replace(/\/$/,"/index.html").split("/").pop()||"index.html";if(!localStorage.getItem("tf-intro-seen-"+p))document.documentElement.classList.add("tfi-pre")}catch(e){}setTimeout(function(){document.documentElement.classList.remove("tfi-pre")},3000)</script>
+</style><script>try{var p=location.pathname.replace(/\/$/,"/index.html").split("/").pop()||"index.html";if(sessionStorage.getItem("tf-site-intro")!=="1"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("tfi-pre")}catch(e){}setTimeout(function(){document.documentElement.classList.remove("tfi-pre")},3000)</script>
 <style>
 /* Top-bar buttons: text only, even spacing */
 nav .links{gap:8px}
@@ -1676,7 +1676,7 @@ Colder weather plays a part.</textarea>
 </script>
 <script src="sound.js" defer></script>
 <script src="intro-pages.js"></script>
-<script src="intro.js"></script>
+<script src="ball-intro.js"></script>
 <script>
 (function () {
   var bar = document.querySelector('nav .links'); if (!bar) return;

@@ -754,7 +754,7 @@ nav .links a.home-link{background:transparent;border-color:var(--rule,#E5E5EA)}n
 .sfaq p{color:var(--ink2);margin:10px 0 0}
 .nav-on{color:var(--ink)!important;font-weight:600}
 </style>
-<style>html.tfi-pre body{visibility:hidden}</style><script>try{var p=location.pathname.replace(/\/$/,"/index.html").split("/").pop()||"index.html";if(!localStorage.getItem("tf-intro-seen-"+p))document.documentElement.classList.add("tfi-pre")}catch(e){}setTimeout(function(){document.documentElement.classList.remove("tfi-pre")},3000)</script>
+<style>html.tfi-pre body{visibility:hidden}</style><script>try{var p=location.pathname.replace(/\/$/,"/index.html").split("/").pop()||"index.html";if(sessionStorage.getItem("tf-site-intro")!=="1"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("tfi-pre")}catch(e){}setTimeout(function(){document.documentElement.classList.remove("tfi-pre")},3000)</script>
 <style>
 /* Top-bar buttons: text only, even spacing */
 nav .links{gap:8px}
@@ -1086,7 +1086,7 @@ html body .fp .mate3 small{color:var(--ink3);font-size:13px;line-height:1.45;mar
 
 <script src="sound.js" defer></script>
 <script src="intro-pages.js"></script>
-<script src="intro.js"></script>
+<script src="ball-intro.js"></script>
 <script>
 (function () {
   var bar = document.querySelector('nav .links'); if (!bar) return;
