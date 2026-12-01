@@ -179,7 +179,7 @@ svg text{font-family:var(--sans)}
     <div class="logo" id="logoDog"><i>TF</i><div>Think First<small>Teacher Dashboard</small></div></div>
     <button class="cls allc" id="allBtn"><span class="ic" style="background:#EAE3D3">▦</span>All classes</button>
     <div class="sideh"><h6>Classes <span id="clsN"></span></h6><button class="btn sm ghost" id="newToggle" title="New class">+ New</button></div>
-    <div class="newcls" id="newBox" hidden><input id="cn" placeholder="Class name, e.g. Biology 10B"><button class="btn sm lime" id="mk">Add</button></div>
+    <div class="newcls" id="newBox" hidden style="flex-wrap:wrap"><input id="cn" placeholder="Class name, e.g. Biology 10B"><button class="btn sm lime" id="mk">Add</button><select id="cnSch" hidden style="flex-basis:100%;border:1px solid var(--line2);border-radius:8px;padding:7px 8px;background:#fff;font-size:13px"></select></div>
     <input id="cq" class="cq" placeholder="Search classes" hidden>
     <div id="clsList" class="clsList"></div>
     <div class="me" id="me"></div>
@@ -372,6 +372,9 @@ svg text{font-family:var(--sans)}
     const q = view.q.trim().toLowerCase(), isLive = (c) => (cur && cur.id === c.id ? liveNow() : !!(homeStats[c.id] && homeStats[c.id].live));
     const list = classes.filter((c) => !q || (c.name + ' ' + c.code).toLowerCase().includes(q)).sort((x, y) => isLive(y) - isLive(x) || x.name.localeCompare(y.name));
     $('clsN').textContent = classes.length ? '· ' + classes.length : '';
+    $('cnSch').hidden = mySchools.length < 2;
+    if (mySchools.length > 1 && !$('cnSch').options.length) { let last = null; try { last = localStorage.getItem('tf-last-school'); } catch (e) {}
+      $('cnSch').innerHTML = mySchools.map((x) => `<option value="${esc(x.school_id)}" ${x.school_id === last ? 'selected' : ''}>For ${esc(x.school_name)}</option>`).join(''); }
     $('cq').hidden = classes.length < 6;
     $('allBtn').setAttribute('aria-current', String(!!view.home));
     $('allBtn').hidden = classes.length < 2;
@@ -405,6 +408,9 @@ svg text{font-family:var(--sans)}
     (ev.data || []).forEach((x) => { const h = homeStats[x.class_id]; if (h) { h.n++; if (x.tried) h.tried++; } });
     (ss.data || []).forEach((x) => { if (homeStats[x.class_id]) homeStats[x.class_id].live = true; });
   }
+  // Cards grouped by school, only when classes belong to more than one school.
+  const groups = (list) => { const names = [...new Set(list.map((c) => schoolOf(c) || ''))]; if (names.length < 2) return list.length ? [[null, list]] : [];
+    return names.sort((a, b) => (a === '') - (b === '') || a.localeCompare(b)).map((n) => [n, list.filter((c) => (schoolOf(c) || '') === n)]); };
   function screenHome() {
     const q = view.q.trim().toLowerCase(), H = (c) => homeStats[c.id] || { students: 0, n: 0, tried: 0, live: false };
     const list = classes.filter((c) => !q || (c.name + ' ' + c.code).toLowerCase().includes(q)).sort((x, y) => H(y).live - H(x).live || x.name.localeCompare(y.name));
@@ -415,17 +421,20 @@ svg text{font-family:var(--sans)}
         <div class="kpi"><div class="l">Tried first</div><div class="v">${pct(tot.t, tot.n) ?? '–'}<small>${tot.n ? '%' : ''}</small></div><div class="d">of ${tot.n} AI questions</div></div>
         <div class="kpi"><div class="l">AI questions</div><div class="v">${tot.n}</div><div class="d">in live lessons</div></div>
         <div class="kpi"><div class="l">Live now</div><div class="v">${tot.l}</div><div class="d">class${tot.l === 1 ? '' : 'es'} sharing right now</div></div></div>
-      <div class="cgrid">${list.map((c) => { const h = H(c), p = pct(h.tried, h.n); return `<button class="ccard" data-open="${c.id}">
+      ${groups(list).map(([g, items]) => `${g != null ? `<h2 style="margin:18px 0 10px">${esc(g || 'No school')}</h2>` : ''}<div class="cgrid">${items.map((c) => { const h = H(c), p = pct(h.tried, h.n); return `<button class="ccard" data-open="${c.id}">
         <div class="top1">${clsIcon(c)}<b>${esc(c.name)}</b></div>
         <div class="meta1">${h.live ? '<span class="livebadge">Live</span>' : ''}<span class="mono">${esc(c.code)}</span>${schoolOf(c) ? `<span>· ${esc(schoolOf(c))}</span>` : ''}</div>
         <div class="nums"><div><b>${h.students}</b>students</div><div><b>${p ?? '–'}${p == null ? '' : '%'}</b>tried first</div><div><b>${h.n}</b>questions</div></div>
-        ${p == null ? '' : `<div class="bar"><i style="width:${p}%;background:${p < 40 ? 'var(--bad)' : p < 70 ? 'var(--warn)' : 'var(--good)'}"></i></div>`}</button>`; }).join('') || '<p class="muted">No class matches your search.</p>'}</div>
+        ${p == null ? '' : `<div class="bar"><i style="width:${p}%;background:${p < 40 ? 'var(--bad)' : p < 70 ? 'var(--warn)' : 'var(--good)'}"></i></div>`}</button>`; }).join('')}</div>`).join('') || '<p class="muted">No class matches your search.</p>'}
       <p class="privacy">Numbers only. Open a class for its students, charts and the live class controls.</p>`;
     app.querySelectorAll('[data-open]').forEach((b) => (b.onclick = async () => { view.home = false; await loadClass(classes.find((c) => c.id === b.dataset.open)); drawSide(); screenClass(); window.scrollTo(0, 0); }));
     $('homeNew').onclick = () => { $('newBox').hidden = false; $('cn').focus(); };
   }
   $('mk').onclick = async () => { const n = $('cn').value.trim(); if (!n) return $('cn').focus(); if (DEMO) return toast('Sample mode: classes can’t be created.');
-    const { data, error } = await sb.rpc('create_class', { class_name: n }); if (error) return toast(error.message); $('cn').value = ''; classes.push(data); await loadClass(data); drawSide(); screenClass(); };
+    const { data, error } = await sb.rpc('create_class', { class_name: n }); if (error) return toast(error.message);
+    const pickSch = mySchools.length > 1 ? $('cnSch').value : null;
+    if (pickSch && data.school_id !== pickSch) { const u = await sb.from('classes').update({ school_id: pickSch }).eq('id', data.id); if (!u.error) data.school_id = pickSch; try { localStorage.setItem('tf-last-school', pickSch); } catch (e) {} }
+    $('cn').value = ''; $('newBox').hidden = true; classes.push(data); view.home = false; await loadClass(data); drawSide(); screenClass(); toast(`Made ${data.name}${schoolOf(data) ? ' for ' + schoolOf(data) : ''}`); };
   $('cn').onkeydown = (e) => { if (e.key === 'Enter') $('mk').click(); };
 
   /* ---------- screens ---------- */

@@ -112,7 +112,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     <nav class="nav" id="nav">
       <a href="#overview">Overview</a>
       <a href="#download">Student download <span class="n" id="navDl"></span></a>
-      <a href="#teachers">Teachers &amp; classes <span class="n" id="navT"></span></a>
+      <a href="#teachers">Teachers &amp; admins <span class="n" id="navT"></span></a>
       <a href="#docs">Guides &amp; documents</a>
       <a href="#plan">Plan &amp; billing</a>
     </nav>
@@ -214,7 +214,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
   function nav() {
     const h = location.hash.slice(1) || 'overview';
     $('nav').querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + h ? 'page' : 'false'));
-    $('navDl').textContent = downloads.length; $('navT').textContent = staff.filter((t) => t.role === 'teacher' || t.classes.length).length;
+    $('navDl').textContent = downloads.length; $('navT').textContent = staff.filter((t) => t.role === 'teacher').length;
     $('schoolName').textContent = school.name;
     const ended = school.suspended || new Date(school.paid_until + 'T23:59:59') < new Date();
     $('planLine').textContent = ended ? 'School plan · ended' : 'School plan · active';
@@ -365,18 +365,25 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
   }
 
   function screenTeachers() {
+    const admins = staff.filter((t) => t.role === 'admin'), teachersOnly = staff.filter((t) => t.role === 'teacher').sort((x, y) => (x.name || x.email).localeCompare(y.name || y.email));
     const list = staff.slice().sort((a, b) => (a.role === 'admin' ? -1 : 1) - (b.role === 'admin' ? -1 : 1));
-    app.innerHTML = `${note()}<h1>Teachers &amp; classes</h1><p class="lede">Teachers sign in to the Teacher Dashboard with their school email, make classes and share the class code with students. Invite them here so their classes count toward ${esc(school.name)}.</p>
+    app.innerHTML = `${note()}<h1>Teachers &amp; admins</h1><p class="lede">Teachers sign in to the Teacher Dashboard with their school email, make classes and share the class code with students. Invite them here so their classes count toward ${esc(school.name)}.</p>
       <div class="card"><div class="ch"><h2>Invite a teacher</h2></div><div class="inv"><input id="ie" type="email" placeholder="teacher@${esc(school.email_domain || 'your-school.edu')}"><button class="btn pri" id="ib">Send invite</button></div>
         <p class="small muted" style="margin:8px 0 0">They get an email with a sign-in link and the teacher guide. They must sign in with this same address.</p></div>
-      <div class="card" style="padding:6px 6px 0"><table><thead><tr><th>Teacher</th><th>Classes</th><th class="num">Students</th><th>Status</th><th></th></tr></thead><tbody>
-        ${list.map((t) => `<tr><td><span class="av">${esc(initials(t.name || t.email))}</span><b>${esc(t.name || t.email.split('@')[0])}</b><div class="small muted" style="margin-left:40px">${esc(t.email)}</div></td>
+      <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Teachers</h2><span class="sub">${teachersOnly.length}</span></div>
+        ${teachersOnly.length ? `<table><thead><tr><th>Teacher</th><th>Classes</th><th class="num">Students</th><th>Status</th><th></th></tr></thead><tbody>
+        ${teachersOnly.map((t) => `<tr><td><span class="av">${esc(initials(t.name || t.email))}</span><b>${esc(t.name || t.email.split('@')[0])}</b><div class="small muted" style="margin-left:40px">${esc(t.email)}</div></td>
           <td>${t.classes.map((c) => `<div class="small"><a href="#class/${encodeURIComponent(c.id || c.name)}">${esc(c.name)}</a></div>`).join('') || '<span class="small muted">None yet</span>'}</td>
           <td class="num mono">${t.classes.reduce((a, c) => a + c.students, 0)}</td>
-          <td class="small">${t.role === 'admin' ? (t.classes.length ? '<span class="dot good">Admin · also teaching</span>' : '<span class="dot good">Admin</span>') : t.classes.length ? '<span class="dot good">Teaching</span>' : '<span class="dot warn">Invited · no classes yet</span>'}</td>
-          <td class="num">${t.role === 'teacher' ? `<button class="btn sm danger" data-rm="${esc(t.email)}">Remove</button>` : ''}</td></tr>`).join('')}
-        </tbody></table></div>
-      <p class="small muted">A class counts toward ${esc(school.name)} when its teacher signs in to the Teacher Dashboard with an email on this list. That's why an admin who also teaches (with the same email) sees their own classes here.</p>`;
+          <td class="small">${t.classes.length ? '<span class="dot good">Teaching</span>' : '<span class="dot warn">Invited · no classes yet</span>'}</td>
+          <td class="num"><button class="btn sm danger" data-rm="${esc(t.email)}">Remove</button></td></tr>`).join('')}
+        </tbody></table>` : '<p class="muted small" style="padding:0 14px 16px">No teachers yet. Invite them above.</p>'}</div>
+      <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>School admins</h2><span class="sub">manage the plan, link, teachers and students</span></div>
+        <table><tbody>${admins.map((t) => `<tr><td><span class="av">${esc(initials(t.name || t.email))}</span><b>${esc(t.name || t.email.split('@')[0])}</b>${t.email === me ? ' <span class="small muted">(you)</span>' : ''}<div class="small muted" style="margin-left:40px">${esc(t.email)}</div></td>
+          <td>${t.classes.length ? t.classes.map((c) => `<div class="small"><a href="#class/${encodeURIComponent(c.id || c.name)}">${esc(c.name)}</a></div>`).join('') : ''}</td>
+          <td class="small">${t.classes.length ? '<span class="dot good">Admin · also teaching</span>' : '<span class="dot good">Admin</span>'}</td></tr>`).join('')}</tbody></table>
+        <p class="small muted" style="padding:0 14px 14px;margin:0">To add or remove an admin, email <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a>.</p></div>
+      <p class="small muted">A class counts toward ${esc(school.name)} when its teacher is on this list and makes the class for ${esc(school.name)} in the Teacher Dashboard. Teachers who work at more than one school pick the school when they make a class.</p>`;
     $('ib').onclick = async () => {
       const e = $('ie').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return toast('Type a valid email');
       if (staff.some((x) => x.email === e)) return toast('Already on the list');
