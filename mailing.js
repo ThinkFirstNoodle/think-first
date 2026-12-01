@@ -1,13 +1,15 @@
 // "Join the mailing list": a signup block above the footer, plus a one-time pop-up for first visits.
 // Saves to Supabase (join_mailing_list, migration 020). Uses the page's own colours, light and dark.
-// The pop-up: shows once, after ~12 s or halfway down the page (not during the intro), never again after
-// joining, and not again for 30 days after "No thanks".
+// The pop-up: shows every time someone opens the site (once per visit, not on every page), after ~8 s or
+// halfway down the page (never during the intro). Never again after joining; "Don't show today" hides it until tomorrow.
 (function () {
   var URL = 'https://hyujrbcifcpveqbzuryw.supabase.co', KEY = 'sb_publishable_UOC6tf-0ZGvXzwKPXIGhtw_4Woa8hfc';
   var page = (location.pathname.split('/').pop() || 'index.html').replace('.html', '') || 'index';
   var LS = 'tf-mailing';
   function get() { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } }
   function set(v) { try { localStorage.setItem(LS, JSON.stringify(v)); } catch (e) {} }
+  var today = function () { return new Date().toDateString(); };
+  var hidden = function () { var st = get(); if (st.joined) return true; if (st.noDay === today()) return true; try { return sessionStorage.getItem('tf-mlp') === '1'; } catch (e) { return false; } };
 
   var css = '.ml{max-width:980px;margin:56px auto 8px;padding:0 20px}' +
     '.ml-card{position:relative;overflow:hidden;display:flex;gap:28px;align-items:center;flex-wrap:wrap;background:var(--card,#fff);border:1px solid var(--rule,#e5e5e5);border-radius:28px;padding:30px 34px}' +
@@ -68,24 +70,24 @@
 
   function popup() {
     if (document.querySelector('.mlp')) return;
-    var st = get();
-    if (st.joined || (st.no && Date.now() - st.no < 30 * 864e5)) return;
+    if (hidden()) return;
+    try { sessionStorage.setItem('tf-mlp', '1'); } catch (e) {} // once per visit
     var last = document.activeElement;
     var w = document.createElement('div'); w.className = 'mlp'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'mlpT');
     w.innerHTML = '<div class="mlp-box"><button class="mlp-x" aria-label="Close">×</button><div class="mlp-dog"><img src="/email/noodle-happy.png" alt=""></div>' +
       '<h3 id="mlpT">Want Noodle news?</h3><p class="l">New tricks, Family Plus and Schools updates. A few emails a year, never spam.</p>' + FORM +
-      '<button class="mlp-no" type="button">No thanks</button><p class="mlp-fine">Unsubscribe any time by replying to any email.</p></div>';
+      '<button class="mlp-no" type="button">Don’t show today</button><p class="mlp-fine">Unsubscribe any time by replying to any email.</p></div>';
     document.body.appendChild(w);
     var close = function (no) {
-      if (no) { var s = get(); s.no = Date.now(); set(s); }
+      if (no) { var s = get(); s.noDay = today(); set(s); }
       document.removeEventListener('keydown', onKey);
       w.style.transition = 'opacity .2s'; w.style.opacity = '0'; setTimeout(function () { w.remove(); if (last && last.focus) last.focus(); }, 200);
     };
-    var onKey = function (e) { if (e.key === 'Escape') close(true); };
+    var onKey = function (e) { if (e.key === 'Escape') close(false); };
     document.addEventListener('keydown', onKey);
-    w.querySelector('.mlp-x').onclick = function () { close(true); };
+    w.querySelector('.mlp-x').onclick = function () { close(false); };
     w.querySelector('.mlp-no').onclick = function () { close(true); };
-    w.addEventListener('click', function (e) { if (e.target === w) close(true); });
+    w.addEventListener('click', function (e) { if (e.target === w) close(false); });
     wire(w.querySelector('form'), function () {
       var no = w.querySelector('.mlp-no'), fine = w.querySelector('.mlp-fine'); if (no) no.remove(); if (fine) fine.remove();
       setTimeout(function () { close(false); }, 2400);
@@ -96,7 +98,7 @@
 
   // Show the pop-up once the visitor has settled in: after 12 s, or once they're halfway down the page.
   function schedule() {
-    var st = get(); if (st.joined || (st.no && Date.now() - st.no < 30 * 864e5)) return;
+    if (hidden()) return;
     var shown = false, t0 = Date.now();
     var go = function () {
       if (shown) return;
@@ -109,7 +111,7 @@
       if (Date.now() - t0 > 4000 && h > 0 && scrollY / h > 0.5) go();
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    setTimeout(go, 12000);
+    setTimeout(go, 8000);
   }
 
   function build() {

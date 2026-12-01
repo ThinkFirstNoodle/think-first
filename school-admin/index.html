@@ -213,19 +213,29 @@ input,select,textarea{border-radius:10px!important}
 .stats .kpi:hover{border-color:var(--line2)!important}.stats .kpi:first-child:hover{border-color:var(--ink)!important}
 </style>
 <link rel="stylesheet" href="/dash/theme.css">
+<style>
+.sdf{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+@media (max-width:760px){.sdf{grid-template-columns:1fr}}
+.sdf label{display:flex;flex-direction:column;gap:6px;font:600 13px var(--sans);color:var(--ink2)}
+.sdf label.full{grid-column:1/-1}
+.sdf input{border:1px solid var(--line2);border-radius:12px;padding:11px 13px;font:inherit;font-weight:400;font-size:15px;color:var(--ink);background:#fff}
+.sdf .hint{font-weight:400;font-size:12.5px;color:var(--ink3)}
+.sdf .acts{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+</style>
 </head>
 <body>
 <script src="/dash/theme.js"></script>
 <div class="shell">
   <aside class="side">
     <div class="logo" id="logo"><div style="width:40px"></div><div>Think First<small>School Admin</small></div></div>
-    <div class="school"><span class="sav" id="schoolAv">S</span><div><b id="schoolName">Sample High School</b><span id="planLine">School plan · active</span></div></div>
+    <div class="school" role="link" tabindex="0" title="School details" onclick="location.hash='details'" style="cursor:pointer"><span class="sav" id="schoolAv">S</span><div><b id="schoolName">Sample High School</b><span id="planLine">School plan · active</span></div></div>
     <div class="navlab">Manage</div>
     <nav class="nav" id="nav">
       <a href="#overview"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview <span class="n" id="navP" style="background:#E9C46A;color:#3d2c00"></span></a>
       <a href="#download"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>Student download <span class="n" id="navDl"></span></a>
       <a href="#teachers"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.6c2.3.2 4 1.8 4.5 4.4"/></svg>Teachers &amp; admins <span class="n" id="navT"></span></a>
       <a href="#docs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg>Guides &amp; documents</a>
+      <a href="#details"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 4l9 6"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>School details</a>
       <a href="#plan"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>Plan &amp; billing</a>
     </nav>
     <div class="foot">Numbers only. Students' questions and AI answers never leave their Mac. <a href="../privacy.html">Privacy</a></div>
@@ -330,14 +340,14 @@ input,select,textarea{border-radius:10px!important}
     $('nav').querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + h ? 'page' : 'false'));
     $('navDl').textContent = downloads.length || ''; $('navT').textContent = staff.filter((t) => t.role === 'teacher').length || '';
     $('schoolName').textContent = school.name; $('schoolAv').textContent = (school.name.match(/[A-Za-z가-힣0-9]/) || ['S'])[0].toUpperCase();
-    $('crumb').innerHTML = `<span>${esc(school.name)}</span><span class="sl">/</span><b>${({ overview: 'Overview', download: 'Student download', teachers: 'Teachers & admins', docs: 'Guides & documents', plan: 'Plan & billing' }[h] || (h.startsWith('class/') ? 'Class' : 'Overview')).replace(/&/g, '&amp;')}</b>`;
+    $('crumb').innerHTML = `<span>${esc(school.name)}</span><span class="sl">/</span><b>${({ overview: 'Overview', download: 'Student download', teachers: 'Teachers & admins', docs: 'Guides & documents', plan: 'Plan & billing', details: 'School details' }[h] || (h.startsWith('class/') ? 'Class' : 'Overview')).replace(/&/g, '&amp;')}</b>`;
     $('navP').textContent = pending.length || ''; $('navP').hidden = !pending.length;
     const ended = school.suspended || new Date(school.paid_until + 'T23:59:59') < new Date();
     $('planLine').textContent = ended ? 'School plan · ended' : 'School plan · active';
     if (ended && !document.getElementById('endedNote')) app.insertAdjacentHTML('beforebegin', '<div class="notice" id="endedNote" style="max-width:1100px;margin:8px auto 0">Your school\'s plan has ended, so the student download link no longer works. To renew, email <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a>.</div>');
-    document.title = ({ overview: 'Overview', download: 'Student download', teachers: 'Teachers & admins', docs: 'Guides', plan: 'Plan & billing' }[h] || (h.startsWith('class/') ? 'Class' : 'Overview')) + ' · ' + school.name + ' · Think First';
+    document.title = ({ overview: 'Overview', download: 'Student download', teachers: 'Teachers & admins', docs: 'Guides', plan: 'Plan & billing', details: 'School details' }[h] || (h.startsWith('class/') ? 'Class' : 'Overview')) + ' · ' + school.name + ' · Think First';
     if (h.startsWith('class/')) { $('nav').querySelector('[href="#overview"]').setAttribute('aria-current', 'page'); classPage(decodeURIComponent(h.slice(6))); }
-    else ({ overview, download, teachers: screenTeachers, docs, plan }[h] || overview)();
+    else ({ overview, download, teachers: screenTeachers, docs, plan, details }[h] || overview)();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', () => school && nav());
@@ -612,6 +622,43 @@ ${school.name}`;
   }
   $('modal').onclick = (e) => { if (e.target === $('modal')) $('modal').classList.remove('on'); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('modal').classList.remove('on'); });
+
+  function details() {
+    const F = [
+      ['name', 'School name', school.name, 'text', 'Shown to teachers, students and on the download page.'],
+      ['email_domain', 'School email domain', school.email_domain || '', 'text', 'Only student emails ending in this can download, e.g. school.edu. Leave empty to allow any email.'],
+      ['address', 'Address', school.address || '', 'text', ''],
+      ['phone', 'Phone', school.phone || '', 'tel', ''],
+      ['website', 'Website', school.website || '', 'url', ''],
+      ['billing_email', 'Billing email', school.billing_email || '', 'email', 'Where renewal details go, if not to the admins.'],
+    ];
+    app.innerHTML = `${note()}<h1>School details</h1><p class="lede">Your school's name and contact details. Only admins can change these.</p>
+      <div class="card"><form id="sdf" class="sdf" novalidate>
+        ${F.map(([k, l, v, t, h]) => `<label class="${k === 'name' || k === 'address' ? 'full' : ''}">${l}<input name="${k}" type="${t}" value="${esc(v)}" ${k === 'name' ? 'required maxlength="120"' : 'maxlength="200"'} placeholder="${k === 'email_domain' ? 'school.edu' : k === 'website' ? 'https://' : ''}">${h ? `<span class="hint">${h}</span>` : ''}</label>`).join('')}
+        <div class="acts"><button class="btn pri" id="sdSave">Save changes</button><button class="btn" type="button" id="sdReset">Undo changes</button><span class="small muted" id="sdMsg"></span></div>
+      </form></div>
+      <div class="card"><h2 style="margin-bottom:6px">Plan details</h2><p class="small muted" style="margin:0">Students allowed (${school.students}), the paid-until date and access are set by Think First. To change them, email <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a>.</p></div>`;
+    const f = $('sdf'), start = new FormData(f);
+    const dirty = () => [...new FormData(f)].some(([k, v]) => v !== start.get(k));
+    f.oninput = () => { $('sdMsg').textContent = dirty() ? 'Unsaved changes' : ''; };
+    $('sdReset').onclick = () => details();
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const v = Object.fromEntries(new FormData(f));
+      if (!v.name.trim()) return toast('Type the school name');
+      const dom = v.email_domain.trim().toLowerCase().replace(/^@/, '');
+      if (dom && dom !== (school.email_domain || '') && !confirm(`Only student emails ending in @${dom} will be able to download the app. Students who already downloaded keep it. Continue?`)) return;
+      $('sdSave').disabled = true;
+      let row = { ...school, name: v.name.trim(), email_domain: dom || null, address: v.address.trim() || null, phone: v.phone.trim() || null, website: v.website.trim() || null, billing_email: v.billing_email.trim().toLowerCase() || null };
+      if (!DEMO) {
+        const { data, error } = await sb.rpc('admin_update_school', { s: school.id, p_name: row.name, p_domain: dom, p_address: v.address, p_phone: v.phone, p_website: v.website, p_billing_email: v.billing_email });
+        $('sdSave').disabled = false;
+        if (error) return toast(/function .* does not exist|schema cache/i.test(error.message) ? 'Ask Think First to finish setting this up (database update 021).' : error.message);
+        row = Array.isArray(data) ? data[0] : data;
+      }
+      school = { ...school, ...row }; toast('School details saved'); nav();
+    };
+  }
 
   function plan() {
     app.innerHTML = `${note()}<h1>Plan &amp; billing</h1><p class="lede">One price for the whole school: every teacher, class and student.</p>
