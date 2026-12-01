@@ -55,10 +55,45 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
 .login{max-width:420px;margin:12vh auto;text-align:center}
 [hidden]{display:none!important}
 .hb{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.hbi{width:44px;height:44px;border-radius:12px;background:var(--lime);display:grid;place-items:center;font-size:22px;flex:none}
+
+/* ---- ledger look ---- */
+:root{--card:#FCFAF5;--line:#E4DCCB;--serif:ui-serif,"New York",Georgia,serif}
+body{font-feature-settings:"tnum" 1}
+.top{padding:12px 32px;background:var(--bg);position:sticky;top:0;z-index:20}
+.top img{width:26px;height:26px;image-rendering:pixelated}
+.wrap{padding-top:28px}
+h1{font:600 36px/1.1 var(--serif);letter-spacing:-.015em;margin:0}
+.hello .date{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:6px}
+.hello p{margin:6px 0 0;color:var(--ink2)}
+.card{border-radius:6px}.btn{border-radius:6px}.notice{border-radius:6px}
+.stats{background:none;border:0;border-radius:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line2);margin:22px 0 26px}
+.kpi{padding:14px 18px 16px}.kpi:first-child{padding-left:2px}
+.kpi .l{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)}
+.kpi .v{font:500 40px/1 var(--serif);letter-spacing:-.02em;margin-top:10px}.kpi .v small{font:500 16px var(--sans);color:var(--ink3);margin-left:3px}
+.kpi .d{font-size:12px}
+.sect{display:flex;align-items:baseline;gap:10px;margin:28px 0 10px}.sect h2{font:600 20px var(--serif)}.sect .sub{margin-left:auto}
+.inbox{border-top:1px solid var(--ink)}
+.it{display:flex;gap:14px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line)}
+.it .mk{width:8px;height:8px;border-radius:50%;background:var(--ink);flex:none}.it.warn .mk{background:#D3A21A}.it.bad .mk{background:var(--bad)}.it.info .mk{background:#B8B0A0}
+.it .tx{flex:1;min-width:0}.it .tx b{font-weight:600}.it .tx div{font-size:13px;color:var(--ink3)}
+.it .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.clear{padding:14px 2px;border-bottom:1px solid var(--line);color:var(--ink2)}
+.tabs{border-bottom:1px solid var(--line2);gap:18px;margin:30px 0 16px}
+.tabs button{border-radius:0;padding:8px 0;margin-bottom:-1px;border-bottom:2px solid transparent!important;font-size:15px}
+.tabs button[aria-pressed=true]{background:none;color:var(--ink);border-bottom-color:var(--ink)!important}
+.tbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.tbar input{border:1px solid var(--line2);border-radius:6px;padding:7px 10px;background:#fff;min-width:240px;font-size:14px}
+th{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.06em}
+th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--ink)}th .ar{opacity:.5;margin-left:3px}
+.setup{display:flex;align-items:center;gap:8px;min-width:130px}.setup .tr{flex:1;height:5px;background:#ECE5D5;border-radius:3px;overflow:hidden}.setup .tr i{display:block;height:100%;background:var(--ink)}
+.hbs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--ink2);padding:12px 0;border-top:1px solid var(--line);margin-top:34px}
+.hbs b{color:var(--ink)}
+.modal .box{border-radius:8px}.modal h2.mt{font:600 26px var(--serif)!important}
+.when{font-size:12px;color:var(--ink3)}
 </style>
 </head>
 <body>
-<div class="top"><b>Think First</b><span class="muted">· Owner</span><span class="sp"></span><span class="sub" id="who"></span><button class="btn sm" id="out" hidden>Sign out</button></div>
+<div class="top"><img src="/favicon.png" alt=""><b>Think First</b><span class="muted">· Owner</span><span class="sp"></span><span class="sub" id="who"></span><button class="btn sm" id="out" hidden>Sign out</button></div>
 <main class="wrap" id="app"><p class="muted">Loading…</p></main>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
 <div class="toast" id="toast"></div>
@@ -75,7 +110,7 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
   const today = () => new Date(new Date().toDateString());
   const daysLeft = (d) => Math.round((new Date(d + 'T00:00:00') - today()) / 864e5);
   const PRICE = 225, HB = 'Think-First-Owner-Handbook.pdf', HBH = 'Think-First-Owner-Handbook.html';
-  let schools = [], enquiries = [], tab = 'schools', enqView = 'new';
+  let schools = [], enquiries = [], tab = ({ '#enquiries': 'enq', '#activate': 'new' })[location.hash] || 'schools', enqView = 'new', q = '', sortBy = 'renew', sortDir = 1;
   const isNew = (q) => !q.done_at;
 
   function status(s) {
@@ -92,6 +127,7 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
       schools = [
         { id: 'a', name: 'Sample High School', students: 300, paid_until: '2027-11-29', email_domain: 'sample.edu', created_at: '2026-11-29', suspended: false, notes: 'Paid by bank transfer 29 Nov', admins: 'park@sample.edu', teachers: 4, classes: 6, members: 141, downloads: 212, link_token: 'k7m2x9qa41tz', link_open: true, last_download: '2026-11-28' },
         { id: 'b', name: 'Pilot School', students: 40, paid_until: '2026-12-20', email_domain: null, created_at: '2026-11-20', suspended: false, notes: 'Free pilot', admins: 'me@gmail.com', teachers: 1, classes: 1, members: 22, downloads: 25, link_token: 'p1l0tsch00l1', link_open: false, last_download: '2026-11-25' },
+        { id: 'c', name: 'Hanbit Middle School', students: 120, paid_until: '2027-11-10', email_domain: 'hanbit.kr', created_at: '2026-11-10', suspended: false, notes: '', admins: 'choi@hanbit.kr', teachers: 0, classes: 0, members: 0, downloads: 0, link_token: 'h4nb1tm1ddl3', link_open: true, last_download: null },
       ];
       enquiries = [{ id: 1, created_at: '2026-11-29T10:00:00Z', school: 'Seoul Global Academy', name: 'Ms. Lee', role: 'Head of department', email: 'lee@sga.kr', place: 'Seoul', students: '180', message: 'We use MacBooks in grades 10-12.' }];
       return;
@@ -101,19 +137,46 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
     enquiries = e.error ? [] : e.data;
   }
 
+  const mailAdmins = (s, subj) => (s.admins ? `<a class="btn sm" href="mailto:${esc(s.admins)}?subject=${encodeURIComponent(subj)}">Email admin</a>` : '');
+  const openBtn = (s, label = 'Open') => `<button class="btn sm" data-go="school:${esc(s.id)}">${label}</button>`;
+  const renewSoon = () => schools.filter((s) => !s.suspended && daysLeft(s.paid_until) >= 0 && daysLeft(s.paid_until) <= 60);
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  function inbox() {
+    const out = [];
+    enquiries.filter(isNew).forEach((e) => out.push({ t: `${esc(e.school)} wants a plan`, d: `${esc(e.name)}${e.role ? ' · ' + esc(e.role) : ''} · ${esc(e.students || '?')} students · ${fmt(e.created_at)}`,
+      a: `<a class="btn sm" href="mailto:${esc(e.email)}?subject=${encodeURIComponent('Think First for ' + e.school)}">Reply</a><button class="btn sm pri" data-go="enq">Open</button>` }));
+    schools.forEach((s) => {
+      if (s.suspended) return;
+      const d = daysLeft(s.paid_until), age = Math.floor((today() - new Date(s.created_at)) / 864e5);
+      if (d < 0) out.push({ tone: 'bad', t: `${esc(s.name)}'s plan ended ${plural(-d, 'day')} ago`, d: 'Their link has stopped. Add 12 months once they pay, or end access.', a: mailAdmins(s, 'Renewing Think First') + openBtn(s, 'Renew') });
+      else if (d <= 30) out.push({ tone: 'warn', t: `${esc(s.name)} renews in ${plural(d, 'day')}`, d: `${fmt(s.paid_until)} · $${PRICE}. They get reminder emails 30, 7 and 1 days before.`, a: mailAdmins(s, 'Renewing Think First') + openBtn(s) });
+      if (age >= 7 && !+s.downloads) out.push({ t: `${esc(s.name)} hasn't started`, d: `No student downloads in ${age} days. Check the admin got the welcome email.`, a: mailAdmins(s, 'Getting started with Think First') + openBtn(s) });
+      else if (age >= 7 && +s.downloads && !+s.teachers) out.push({ tone: 'info', t: `${esc(s.name)} has no teachers yet`, d: `${plural(+s.downloads, 'student')} downloaded, but nobody is teaching a class.`, a: mailAdmins(s, 'Inviting teachers to Think First') + openBtn(s) });
+      if (d >= 0 && !s.link_open) out.push({ tone: 'info', t: `${esc(s.name)}'s download link is closed`, d: 'Their admin closed it. Fine if that was on purpose.', a: openBtn(s) });
+    });
+    return out;
+  }
+
   function draw() {
     const a = active();
+    const seats = a.reduce((x, s) => x + +s.students, 0), dl = a.reduce((x, s) => x + +s.downloads, 0), items = inbox();
+    const h = new Date().getHours(), hi = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
     app.innerHTML = `${DEMO ? '<div class="notice">Sample data.</div>' : ''}
+      <div class="hello"><div class="date">${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div>
+        <h1>${hi}.</h1><p>${items.length ? `${items.length} thing${items.length === 1 ? '' : 's'} need${items.length === 1 ? 's' : ''} you today.` : 'Nothing needs you today.'} ${a.length} school${a.length === 1 ? '' : 's'} active, $${(a.length * PRICE).toLocaleString()} a year.</p></div>
       <div class="stats">
-        <div class="kpi"><div class="l">Schools with access</div><div class="v">${a.length}</div><div class="d">${schools.length} in total</div></div>
-        <div class="kpi"><div class="l">Yearly revenue</div><div class="v">$${(a.length * PRICE).toLocaleString()}</div><div class="d">active schools × $${PRICE}</div></div>
-        <div class="kpi"><div class="l">Students in classes</div><div class="v">${a.reduce((x, s) => x + +s.members, 0)}</div><div class="d">${a.reduce((x, s) => x + +s.downloads, 0)} downloads</div></div>
-        <div class="kpi"><div class="l">New enquiries</div><div class="v">${enquiries.filter(isNew).length}</div><div class="d">from the Schools page</div></div></div>
-      <div class="card hb"><div class="hbi">📘</div><div style="flex:1"><h2>The Owner's Handbook</h2><p class="small muted" style="margin:2px 0 0">Your private guide: the map, what to do when a school pays, testing, catching bugs, what expires. Only you can open it.</p></div>
-        <button class="btn pri" id="hbView">Read handbook</button><button class="btn" id="hbDl">Download PDF</button><label class="btn" style="cursor:pointer">Upload new version<input type="file" id="hbUp" accept="application/pdf,text/html,.html" hidden></label></div>
+        <div class="kpi"><div class="l">Active schools</div><div class="v">${a.length}<small>/ ${schools.length}</small></div><div class="d">${schools.length - a.length ? `${schools.length - a.length} ended or expired` : 'all active'}</div></div>
+        <div class="kpi"><div class="l">Yearly revenue</div><div class="v">$${(a.length * PRICE).toLocaleString()}</div><div class="d">${a.length} × $${PRICE}${renewSoon().length ? ` · $${(renewSoon().length * PRICE).toLocaleString()} up for renewal in 60 days` : ''}</div></div>
+        <div class="kpi"><div class="l">Seats used</div><div class="v">${seats ? Math.round(dl / seats * 100) : 0}<small>%</small></div><div class="d">${dl.toLocaleString()} of ${seats.toLocaleString()} students downloaded</div></div>
+        <div class="kpi"><div class="l">Students in classes</div><div class="v">${a.reduce((x, s) => x + +s.members, 0).toLocaleString()}</div><div class="d">${a.reduce((x, s) => x + +s.teachers, 0)} teachers · ${a.reduce((x, s) => x + +s.classes, 0)} classes</div></div></div>
+      <div class="sect"><h2>Needs you</h2><span class="sub">worked out from your schools and enquiries</span></div>
+      <div class="inbox">${items.length ? items.map((x, i) => `<div class="it ${x.tone || ''}"><span class="mk"></span><div class="tx"><b>${x.t}</b><div>${x.d}</div></div><div class="ac">${x.a}</div></div>`).join('') : '<div class="clear">All clear. New enquiries, renewals and schools that are stuck show up here.</div>'}</div>
       <div class="tabs"><button data-t="schools" aria-pressed="${tab === 'schools'}">Schools<span class="n">${schools.length}</span></button><button data-t="enq" aria-pressed="${tab === 'enq'}">Enquiries<span class="n">${enquiries.filter(isNew).length}</span></button><button data-t="new" aria-pressed="${tab === 'new'}">Activate a school</button></div>
-      <div id="pane"></div>`;
-    app.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; draw(); }));
+      <div id="pane"></div>
+      <div class="hbs">📘 <b>Owner's Handbook</b><span class="small muted">only you can open it</span><span style="flex:1"></span>
+        <button class="btn sm pri" id="hbView">Read</button><button class="btn sm" id="hbDl">Download PDF</button><label class="btn sm" style="cursor:pointer">Upload new version<input type="file" id="hbUp" accept="application/pdf,text/html,.html" hidden></label></div>`;
+    app.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.go.split(':'); if (k === 'enq') { tab = 'enq'; enqView = 'new'; draw(); $('pane').scrollIntoView({ behavior: 'smooth' }); } else openSchool(schools.find((x) => x.id === v)); }));
+    app.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; history.replaceState(null, '', { schools: '#', enq: '#enquiries', new: '#activate' }[tab]); draw(); $('pane').scrollIntoView({ block: 'nearest' }); }));
     $('hbView').onclick = async () => {
       if (DEMO) return toast('Sample mode: sign in to read your handbook');
       const h = await sb.storage.from('owner').download(HBH);
@@ -143,17 +206,34 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
   }
 
   function paneSchools() {
-    $('pane').innerHTML = `<div class="card" style="padding:6px 6px 0">${schools.length ? `<table><thead><tr><th>School</th><th>Status</th><th>Plan until</th><th class="num">Students</th><th class="num">In classes</th><th class="num">Downloads</th><th class="num">Teachers</th><th>Link</th></tr></thead><tbody>
-      ${schools.map((s, i) => { const st = status(s); return `<tr class="row" data-i="${i}"><td><b>${esc(s.name)}</b><div class="small muted">${esc(s.admins || 'no admin')}</div></td><td><span class="dot ${st[1]}">${st[0]}</span></td><td class="small">${fmt(s.paid_until)}</td><td class="num mono">${s.students}</td><td class="num mono">${s.members}</td><td class="num mono">${s.downloads}</td><td class="num mono">${s.teachers}</td><td>${s.link_open ? '<span class="dot good">Open</span>' : '<span class="dot">Closed</span>'}</td></tr>`; }).join('')}
-      </tbody></table>` : '<p class="muted" style="padding:14px">No schools yet. Activate one from the "Activate a school" tab.</p>'}</div>`;
-    $('pane').querySelectorAll('[data-i]').forEach((r) => (r.onclick = () => openSchool(schools[+r.dataset.i])));
+    const cols = [['name', 'School'], ['status', 'Status'], ['renew', 'Renews'], ['setup', 'Setup'], ['members', 'In classes', 1], ['teachers', 'Teachers / classes', 1], ['link', 'Link']];
+    const key = { name: (s) => s.name.toLowerCase(), status: (s) => ['good', 'warn', 'bad'].indexOf(status(s)[1]), renew: (s) => s.paid_until, setup: (s) => +s.downloads / Math.max(1, +s.students), members: (s) => +s.members, teachers: (s) => +s.teachers, link: (s) => !s.link_open };
+    const qq = q.trim().toLowerCase();
+    const list = schools.filter((s) => !qq || (s.name + ' ' + (s.admins || '') + ' ' + (s.email_domain || '')).toLowerCase().includes(qq))
+      .sort((x, y) => { const a = key[sortBy](x), b = key[sortBy](y); return (a < b ? -1 : a > b ? 1 : 0) * sortDir; });
+    $('pane').innerHTML = `<div class="tbar"><input id="sq" placeholder="Search schools or admins   /" value="${esc(q)}"><span style="flex:1"></span><button class="btn sm" id="csvS">Export CSV</button><button class="btn sm" id="cpA">Copy admin emails</button></div>
+      <div class="card" style="padding:4px 6px 0">${list.length ? `<table><thead><tr>${cols.map(([k, l, n]) => `<th data-sort="${k}" class="${n ? 'num' : ''}">${l}${sortBy === k ? `<span class="ar">${sortDir > 0 ? '↑' : '↓'}</span>` : ''}</th>`).join('')}</tr></thead><tbody>
+      ${list.map((s) => { const st = status(s), d = daysLeft(s.paid_until), p = Math.min(100, Math.round(+s.downloads / Math.max(1, +s.students) * 100)); return `<tr class="row" data-id="${esc(s.id)}">
+        <td><b>${esc(s.name)}</b><div class="small muted">${esc(s.admins || 'no admin')}</div></td>
+        <td><span class="dot ${st[1]}">${st[1] === 'warn' ? 'Renewing' : st[0]}</span></td>
+        <td class="small">${fmt(s.paid_until)}<div class="when">${s.suspended ? 'access ended' : d < 0 ? `${-d} days ago` : `in ${d} days`}</div></td>
+        <td><div class="setup"><span class="tr"><i style="width:${p}%"></i></span><span class="mono small">${s.downloads}/${s.students}</span></div></td>
+        <td class="num mono">${s.members}</td><td class="num mono">${s.teachers}<span class="muted"> / ${s.classes}</span></td>
+        <td><span class="dot ${s.link_open ? 'good' : ''}">${s.link_open ? 'Open' : 'Closed'}</span></td></tr>`; }).join('')}
+      </tbody></table>` : `<p class="muted" style="padding:14px">${schools.length ? 'No school matches.' : 'No schools yet. Activate one from the "Activate a school" tab.'}</p>`}</div>`;
+    $('pane').querySelectorAll('[data-id]').forEach((r) => (r.onclick = () => openSchool(schools.find((x) => x.id === r.dataset.id))));
+    $('pane').querySelectorAll('[data-sort]').forEach((t) => (t.onclick = () => { if (sortBy === t.dataset.sort) sortDir *= -1; else { sortBy = t.dataset.sort; sortDir = ['members', 'teachers', 'setup'].includes(sortBy) ? -1 : 1; } paneSchools(); }));
+    $('sq').oninput = (e) => { q = e.target.value; const pos = e.target.selectionStart; paneSchools(); $('sq').focus(); $('sq').setSelectionRange(pos, pos); };
+    $('csvS').onclick = () => { const rows = [['School', 'Admins', 'Status', 'Paid until', 'Students allowed', 'Downloads', 'In classes', 'Teachers', 'Classes', 'Link', 'Notes'], ...schools.map((s) => [s.name, s.admins, status(s)[0], s.paid_until, s.students, s.downloads, s.members, s.teachers, s.classes, s.link_open ? 'open' : 'closed', s.notes])];
+      const csv = rows.map((r) => r.map((v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = `think-first-schools-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); };
+    $('cpA').onclick = () => { const em = [...new Set(schools.filter((s) => !s.suspended).flatMap((s) => (s.admins || '').split(/,\s*/)).filter(Boolean))]; navigator.clipboard && navigator.clipboard.writeText(em.join(', ')); toast(`Copied ${em.length} admin emails`); };
   }
 
   function openSchool(s) {
     const st = status(s);
-    $('mbox').innerHTML = `<h2 style="font:700 22px var(--disp)">${esc(s.name)}</h2><span class="dot ${st[1]}" style="margin-top:6px">${st[0]}</span>
-      <dl class="kv"><dt>Admins</dt><dd>${esc(s.admins || '–')}</dd><dt>Started</dt><dd>${fmt(s.created_at)}</dd><dt>Email domain</dt><dd>${esc(s.email_domain || 'any email')}</dd>
-        <dt>Private link</dt><dd class="mono small">${s.link_token ? `trythinkfirst.com/get/?k=${esc(s.link_token)} (${s.link_open ? 'open' : 'closed'})` : '–'}</dd>
+    $('mbox').innerHTML = `<h2 class="mt">${esc(s.name)}</h2><span class="dot ${st[1]}" style="margin-top:6px">${st[0]}</span>
+      <dl class="kv"><dt>Admins</dt><dd>${esc(s.admins || '–')} ${s.admins ? `<a class="small" href="mailto:${esc(s.admins)}?subject=${encodeURIComponent('Think First for ' + s.name)}">Email</a>` : ''}</dd><dt>Started</dt><dd>${fmt(s.created_at)}</dd><dt>Email domain</dt><dd>${esc(s.email_domain || 'any email')}</dd>
+        <dt>Private link</dt><dd class="mono small">${s.link_token ? `trythinkfirst.com/get/?k=${esc(s.link_token)} (${s.link_open ? 'open' : 'closed'}) <button class="btn sm" id="cpL" type="button" style="font-family:var(--sans);margin-left:6px">Copy</button>` : '–'}</dd>
         <dt>Usage</dt><dd>${s.downloads} downloads · ${s.members} students in ${s.classes} classes · ${s.teachers} teachers</dd><dt>Last download</dt><dd>${fmt(s.last_download)}</dd></dl>
       <div class="form">
         <label>Plan paid until<input type="date" id="pu" value="${esc(s.paid_until)}"></label>
@@ -169,6 +249,7 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
     $('modal').classList.add('on');
     const close = () => $('modal').classList.remove('on');
     $('cx').onclick = close;
+    if ($('cpL')) $('cpL').onclick = () => { navigator.clipboard && navigator.clipboard.writeText('https://trythinkfirst.com/get/?k=' + s.link_token); toast('Link copied'); };
     $('mbox').querySelectorAll('[data-ext]').forEach((b) => (b.onclick = () => { const d = new Date(($('pu').value || s.paid_until) + 'T00:00:00'); d.setMonth(d.getMonth() + +b.dataset.ext); $('pu').value = d.toISOString().slice(0, 10); }));
     const upd = async (patch, msg) => {
       const v = { s: s.id, p_paid_until: $('pu').value, p_students: +$('ps').value, p_suspended: s.suspended, p_notes: $('pn').value, ...patch };
@@ -185,6 +266,13 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
       s.admins = (s.admins ? s.admins + ', ' : '') + e; $('pa').value = ''; toast(`${e} is now an admin. They've been emailed how to sign in.`); };
   }
   $('modal').onclick = (e) => { if (e.target === $('modal')) $('modal').classList.remove('on'); };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('modal').classList.contains('on')) $('modal').classList.remove('on');
+    if (e.key === '/' && $('sq') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('sq').focus(); }
+  });
+  // fresh numbers when you come back to the tab (not while a form or school is open)
+  let lastLoad = Date.now();
+  window.addEventListener('focus', async () => { if (DEMO || !schools.length || Date.now() - lastLoad < 60000 || $('modal').classList.contains('on') || tab === 'new' || !document.querySelector('.stats')) return; lastLoad = Date.now(); try { await load(); draw(); } catch (e) {} });
 
   function paneEnq() {
     const nNew = enquiries.filter(isNew).length, list = enquiries.filter((q) => (enqView === 'new') === isNew(q));
