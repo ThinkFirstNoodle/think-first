@@ -285,3 +285,15 @@ html body .side .nav a .n{margin-left:auto;background:rgba(255,255,255,.12)!impo
 html body .side .nav a[aria-current=page] .n{background:rgba(13,58,50,.12)!important}
 html body .side .nav a .n:empty{display:none!important}
 html body .side #navP{background:var(--orange)!important;color:#2B1407!important}
+
+/* quick-action buttons: no box around the button on hover; the circle itself pops */
+html body .qa>button,html body .qa>a,html body .qa>button:hover,html body .qa>a:hover{box-shadow:none!important;transform:none!important;background:none!important;border:0!important;overflow:visible!important}
+html body .qa .ic{transition:transform .28s cubic-bezier(.2,.9,.3,1.5),box-shadow .28s ease,background .2s,filter .2s!important}
+html body .qa>*:hover .ic{transform:translateY(-6px) scale(1.12)!important;box-shadow:0 0 0 7px rgba(29,94,81,.14),0 14px 24px -10px rgba(13,58,50,.55)!important;background:var(--g7)!important;color:#fff!important}
+html body .qa>*:hover .ic.or{background:#F7B386!important;color:#2B1407!important;box-shadow:0 0 0 7px rgba(245,162,111,.22),0 14px 24px -10px rgba(196,98,26,.5)!important}
+html body .qa>*:hover .ic.mi{background:#BDEBD9!important;color:#0D3A32!important;box-shadow:0 0 0 7px rgba(169,227,204,.35),0 14px 24px -10px rgba(13,58,50,.35)!important}
+html body .qa>* .ic svg{transition:transform .3s cubic-bezier(.2,.9,.3,1.5)}
+html body .qa>*:hover .ic svg{transform:scale(1.1) rotate(-6deg)}
+html body .qa>*:active .ic{transform:translateY(-2px) scale(.94)!important}
+html body .qa>*{transition:color .2s}html body .qa>*:hover{color:var(--g7)!important}
+html body .qa .tf-rip{display:none}
