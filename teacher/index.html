@@ -29,6 +29,7 @@ a{color:var(--ink);text-underline-offset:3px}
 .cls:hover{background:#EFE9DC}.cls[aria-current=true]{background:var(--ink);color:#fff}
 .cls .sw{width:10px;height:10px;border-radius:3px;flex:none}
 .cls .c{margin-left:auto;font:500 11px var(--mono);opacity:.5}
+.apv{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:2px 7px;font:600 11px var(--sans,inherit);background:#FFF1C9;color:#7A5A00}.apv.no{background:#FBE1DE;color:#9A2B1E}.cls .apv{margin-left:auto}
 .newcls{display:flex;gap:6px;margin:10px 4px 0}.newcls input{flex:1;min-width:0;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 10px;font-size:14px}
 .side .foot{margin-top:auto;font-size:12px;color:var(--ink3);padding:12px 8px 0;border-top:1px solid var(--line);line-height:1.5}
 .side .me{display:flex;align-items:center;gap:10px;padding:12px 8px;font-size:13px}
@@ -179,7 +180,7 @@ svg text{font-family:var(--sans)}
     <div class="logo" id="logoDog"><i>TF</i><div>Think First<small>Teacher Dashboard</small></div></div>
     <button class="cls allc" id="allBtn"><span class="ic" style="background:#EAE3D3">▦</span>All classes</button>
     <div class="sideh"><h6>Classes <span id="clsN"></span></h6><button class="btn sm ghost" id="newToggle" title="New class">+ New</button></div>
-    <div class="newcls" id="newBox" hidden style="flex-wrap:wrap"><input id="cn" placeholder="Class name, e.g. Biology 10B"><button class="btn sm lime" id="mk">Add</button><select id="cnSch" hidden style="flex-basis:100%;border:1px solid var(--line2);border-radius:8px;padding:7px 8px;background:#fff;font-size:13px"></select></div>
+    <div class="newcls" id="newBox" hidden style="flex-wrap:wrap"><input id="cn" placeholder="Class name, e.g. Biology 10B"><button class="btn sm lime" id="mk">Add</button><select id="cnSch" hidden style="flex-basis:100%;border:1px solid var(--line2);border-radius:8px;padding:7px 8px;background:#fff;font-size:13px"></select><span id="cnHint" hidden class="small muted" style="flex-basis:100%;font-size:12px">Your school admin approves new classes before students can join.</span></div>
     <input id="cq" class="cq" placeholder="Search classes   /" hidden>
     <div id="clsList" class="clsList"></div>
     <div class="me" id="me"></div>
@@ -363,6 +364,7 @@ svg text{font-family:var(--sans)}
       <div class="list">${rows.slice(0, view.allExp ? 999 : 8).map((r) => `<div class="li"><div class="av">${esc(initials(r.name))}</div><div><b class="small">${esc(r.name)}</b><div class="small muted">${esc(r.email)}</div></div><span class="x">${r.joined ? '<span class="pill b-good">Joined</span>' : r.emailed ? '<span class="pill b-none">Not joined yet · code emailed</span>' : '<span class="pill b-none">Not joined yet · email waiting</span>'}</span></div>`).join('')}</div>
       ${rows.length > 8 ? `<button class="btn sm ghost" id="expAll" style="margin-top:6px">${view.allExp ? 'Show fewer' : `Show all ${rows.length}`}</button>` : ''}</div>`;
   }
+  const apv = (c) => (c.approval === 'pending' ? '<span class="apv" title="Your school admin needs to approve this class">Pending</span>' : c.approval === 'declined' ? '<span class="apv no">Declined</span>' : '');
   const wireExpected = () => { if ($('expAll')) $('expAll').onclick = () => { view.allExp = !view.allExp; screenClass(); }; };
 
   /* ---------- side bar ---------- */
@@ -372,13 +374,14 @@ svg text{font-family:var(--sans)}
     const q = view.q.trim().toLowerCase(), isLive = (c) => (cur && cur.id === c.id ? liveNow() : !!(homeStats[c.id] && homeStats[c.id].live));
     const list = classes.filter((c) => !q || (c.name + ' ' + c.code).toLowerCase().includes(q)).sort((x, y) => isLive(y) - isLive(x) || x.name.localeCompare(y.name));
     $('clsN').textContent = classes.length ? '· ' + classes.length : '';
-    $('cnSch').hidden = mySchools.length < 2;
-    if (mySchools.length > 1 && !$('cnSch').options.length) { let last = null; try { last = localStorage.getItem('tf-last-school'); } catch (e) {}
-      $('cnSch').innerHTML = mySchools.map((x) => `<option value="${esc(x.school_id)}" ${x.school_id === last ? 'selected' : ''}>For ${esc(x.school_name)}</option>`).join(''); }
+    $('cnSch').hidden = !mySchools.length; $('cnHint').hidden = !mySchools.length;
+    if (mySchools.length && !$('cnSch').options.length) { let last = null; try { last = localStorage.getItem('tf-last-school'); } catch (e) {}
+      if (mySchools.length === 1) last = mySchools[0].school_id; else if (!mySchools.some((x) => x.school_id === last)) last = null;
+      $('cnSch').innerHTML = (last ? '' : '<option value="" selected disabled>Choose the school…</option>') + mySchools.map((x) => `<option value="${esc(x.school_id)}" ${x.school_id === last ? 'selected' : ''}>For ${esc(x.school_name)}</option>`).join(''); }
     $('cq').hidden = classes.length < 6;
     $('allBtn').setAttribute('aria-current', String(!!view.home));
     $('allBtn').hidden = classes.length < 2;
-    $('clsList').innerHTML = list.map((c) => `<button class="cls" data-class="${c.id}" aria-current="${!view.home && !!cur && cur.id === c.id}">${clsIcon(c)}<span class="nm">${esc(c.name)}</span>${isLive(c) ? '<span class="lv" title="Class is live"></span>' : ''}<span class="c">${esc(c.code)}</span></button>`).join('')
+    $('clsList').innerHTML = list.map((c) => `<button class="cls" data-class="${c.id}" aria-current="${!view.home && !!cur && cur.id === c.id}">${clsIcon(c)}<span class="nm">${esc(c.name)}</span>${isLive(c) ? '<span class="lv" title="Class is live"></span>' : ''}${apv(c) || `<span class="c">${esc(c.code)}</span>`}</button>`).join('')
       || `<p class="small muted" style="margin:4px 10px">${classes.length ? 'No class matches.' : 'No classes yet.'}</p>`;
     $('clsList').querySelectorAll('[data-class]').forEach((b) => (b.onclick = async () => { view.home = false; await loadClass(classes.find((c) => c.id === b.dataset.class)); drawSide(); screenClass(); window.scrollTo(0, 0); }));
     $('me').innerHTML = me ? `<div class="av">${esc(initials(me.name))}</div><div><b>${esc(me.name)}</b><span class="muted">${esc(me.school || '')}</span></div>` : '';
@@ -428,7 +431,7 @@ svg text{font-family:var(--sans)}
         <div class="kpi"><div class="l">Live now</div><div class="v">${tot.l}</div><div class="d">class${tot.l === 1 ? '' : 'es'} sharing right now</div></div></div>
       ${groups(list).map(([g, items]) => `${g != null ? `<h2 style="margin:18px 0 10px">${esc(g || 'No school')}</h2>` : ''}<div class="cgrid">${items.map((c) => { const h = H(c), p = pct(h.tried, h.n); return `<button class="ccard" data-open="${c.id}">
         <div class="top1">${clsIcon(c)}<b>${esc(c.name)}</b></div>
-        <div class="meta1">${h.live ? '<span class="livebadge">Live</span>' : ''}<span class="mono">${esc(c.code)}</span>${schoolOf(c) ? `<span>· ${esc(schoolOf(c))}</span>` : ''}</div>
+        <div class="meta1">${apv(c)}${h.live ? '<span class="livebadge">Live</span>' : ''}<span class="mono">${esc(c.code)}</span>${schoolOf(c) ? `<span>· ${esc(schoolOf(c))}</span>` : ''}</div>
         <div class="nums"><div><b>${h.students}</b>students</div><div><b>${p ?? '–'}${p == null ? '' : '%'}</b>tried first</div><div><b>${h.n}</b>questions</div></div>
         ${p == null ? '' : `<div class="bar"><i style="width:${p}%;background:${p < 40 ? 'var(--bad)' : p < 70 ? 'var(--warn)' : 'var(--good)'}"></i></div>`}</button>`; }).join('')}</div>`).join('') || '<p class="muted">No class matches your search.</p>'}
       <p class="privacy">Numbers only. Open a class for its students, charts and the live class controls.</p>`;
@@ -436,10 +439,14 @@ svg text{font-family:var(--sans)}
     $('homeNew').onclick = () => { $('newBox').hidden = false; $('cn').focus(); };
   }
   $('mk').onclick = async () => { const n = $('cn').value.trim(); if (!n) return $('cn').focus(); if (DEMO) return toast('Sample mode: classes can’t be created.');
-    const { data, error } = await sb.rpc('create_class', { class_name: n }); if (error) return toast(error.message);
-    const pickSch = mySchools.length > 1 ? $('cnSch').value : null;
-    if (pickSch && data.school_id !== pickSch) { const u = await sb.from('classes').update({ school_id: pickSch }).eq('id', data.id); if (!u.error) data.school_id = pickSch; try { localStorage.setItem('tf-last-school', pickSch); } catch (e) {} }
-    $('cn').value = ''; $('newBox').hidden = true; classes.push(data); view.home = false; await loadClass(data); drawSide(); screenClass(); toast(`Made ${data.name}${schoolOf(data) ? ' for ' + schoolOf(data) : ''}`); };
+    const pickSch = mySchools.length ? $('cnSch').value : null;
+    if (mySchools.length && !pickSch) { toast('Choose the school first'); return $('cnSch').focus(); }
+    let { data, error } = pickSch ? await sb.rpc('create_school_class', { class_name: n, s: pickSch }) : await sb.rpc('create_class', { class_name: n });
+    if (error && /create_school_class/.test(error.message)) ({ data, error } = await sb.rpc('create_class', { class_name: n })); // before migration 018
+    if (error) return toast(error.message);
+    if (pickSch) try { localStorage.setItem('tf-last-school', pickSch); } catch (e) {}
+    $('cn').value = ''; $('newBox').hidden = true; classes.push(data); view.home = false; await loadClass(data); drawSide(); screenClass();
+    toast(data.approval === 'pending' ? `Sent to your school admin to approve ${data.name}` : `Made ${data.name}${schoolOf(data) ? ' for ' + schoolOf(data) : ''}`); };
   $('cn').onkeydown = (e) => { if (e.key === 'Enter') $('mk').click(); };
 
   /* ---------- screens ---------- */
@@ -500,12 +507,15 @@ svg text{font-family:var(--sans)}
           <input type="number" id="durc" min="5" max="240" placeholder="min" style="width:80px;display:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><button class="btn go" id="startc">Start class</button>`}</div>`;
     const pickSchool = !DEMO && mySchools.length > 1 && !cur.school_id
       ? `<div class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Which school is this class for?</b><span class="small muted">You teach at more than one school.</span><select id="pickSch" style="border:1px solid var(--line2);border-radius:8px;padding:6px 8px;background:#fff">${mySchools.map((x) => `<option value="${esc(x.school_id)}">${esc(x.school_name)}</option>`).join('')}</select><button class="btn sm pri" id="pickSchB">Save</button></div>` : '';
-    return `${DEMO ? demoNote() : ''}${pickSchool}<div class="hero">${clsIcon(cur, true)}<div class="t"><h1>${esc(cur.name)} <button class="btn sm ghost" id="editc" title="Rename, change icon or delete">Edit</button></h1>
+    const apvNote = cur.approval === 'pending' ? `<div class="notice" style="border-style:solid;border-color:#E9C46A;background:#FFF8E1;color:#5C4400"><b>Waiting for approval.</b> Your school admin got an email to approve <b>${esc(cur.name)}</b>. Students can join once it's approved. <a href="#" id="reApv">Check again</a></div>`
+      : cur.approval === 'declined' ? `<div class="notice" style="border-style:solid;border-color:#E8A39A;background:#FDF0EE;color:#7A2418"><b>Your school admin didn't approve this class.</b> Students can't join it. Ask your admin, or delete it in Edit.</div>` : '';
+    return `${DEMO ? demoNote() : ''}${pickSchool}${apvNote}<div class="hero">${clsIcon(cur, true)}<div class="t"><h1>${esc(cur.name)} <button class="btn sm ghost" id="editc" title="Rename, change icon or delete">Edit</button></h1>
       <div class="meta">${schoolOf(cur) ? `<span style="display:inline-flex;align-items:center;gap:6px;background:var(--lime);color:var(--ink);border-radius:8px;padding:5px 10px;font-weight:650;font-size:14px">🏫 ${esc(schoolOf(cur))}</span>` : (mySchools.length ? '<span class="small muted">No school · set it in Edit</span>' : '')}<span class="chip">${esc(cur.code)}<button id="cp">Copy</button></span><span>${active.length} student${active.length === 1 ? '' : 's'}</span><span>·</span><button class="btn sm" id="proj1">Show code</button></div></div>
       ${active.length ? `<div class="seg">${[7, 14, 30].map((d) => `<button data-range="${d}" aria-pressed="${days === d}">${d} days</button>`).join('')}</div><button class="btn" id="csv">Export CSV</button>` : ''}</div>${liveBar}`;
   }
   function wireHeader() {
     $('cp').onclick = copyCode; $('proj1').onclick = showCode; $('editc').onclick = openEdit;
+    if ($('reApv')) $('reApv').onclick = async (e) => { e.preventDefault(); const { data } = await sb.from('classes').select('approval').eq('id', cur.id).single(); if (data) { cur.approval = data.approval; const c = classes.find((x) => x.id === cur.id); if (c) c.approval = data.approval; } toast(cur.approval === 'approved' ? 'Approved! Students can join now.' : cur.approval === 'declined' ? 'Not approved' : 'Still waiting'); drawSide(); screenClass(); };
     if ($('pickSchB')) $('pickSchB').onclick = async () => { const v = $('pickSch').value; const { error } = await sb.from('classes').update({ school_id: v }).eq('id', cur.id); if (error) return toast(error.message); cur.school_id = v; toast('Saved'); screenClass(); };
     // Start class, or change how long a live class runs (restarts the session from now with the new length).
     const runFor = async (mins, msg) => {
@@ -665,7 +675,7 @@ svg text{font-family:var(--sans)}
   /* ---------- start ---------- */
   async function boot() {
     document.querySelector('.shell').style.gridTemplateColumns = '';
-    if (DEMO) { const d = demoData(); me = d.me; classes = d.classes; $('who').textContent = 'Preview · sample data'; await loadHome(); view.home = true; await loadClass(classes[0]); drawSide(); return screenClass(); }
+    if (DEMO) { const d = demoData(); me = d.me; classes = d.classes; classes[classes.length - 1].approval = 'pending'; $('who').textContent = 'Preview · sample data'; await loadHome(); view.home = true; await loadClass(classes[0]); drawSide(); return screenClass(); }
     const { data: { session } } = await sb.auth.getSession();
     if (!session || session.user.is_anonymous) return screenLogin();
     $('who').textContent = session.user.email; $('signOut').hidden = false;

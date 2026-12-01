@@ -110,7 +110,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     <div class="logo" id="logo"><div style="width:40px"></div><div>Think First<small>School Admin</small></div></div>
     <div class="school"><b id="schoolName">Sample High School</b><span id="planLine">School plan · active</span></div>
     <nav class="nav" id="nav">
-      <a href="#overview">Overview</a>
+      <a href="#overview">Overview <span class="n" id="navP" style="background:#E9C46A;color:#3d2c00"></span></a>
       <a href="#download">Student download <span class="n" id="navDl"></span></a>
       <a href="#teachers">Teachers &amp; admins <span class="n" id="navT"></span></a>
       <a href="#docs">Guides &amp; documents</a>
@@ -149,7 +149,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
   const note = () => (DEMO ? '<div class="notice">Sample data: a made-up school, so you can see how the admin dashboard works.</div>' : '');
 
   /* ---------- state: school, staff (with classes), downloads, link ---------- */
-  let school = null, staff = [], downloads = [], link = null, me = '', classOpts = [], waiting = 0;
+  let school = null, staff = [], downloads = [], link = null, me = '', classOpts = [], waiting = 0, pending = [];
   const sel = new Set(); // selected download ids
 
   function demoData() {
@@ -157,6 +157,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     const FIRST = ['Ava', 'Ben', 'Chloe', 'Daniel', 'Emma', 'Felix', 'Grace', 'Hyun', 'Isla', 'Jun', 'Kai', 'Lena', 'Minjun', 'Noah', 'Olivia', 'Priya', 'Quinn', 'Ryan', 'Sora', 'Theo', 'Uma', 'Victor', 'Willow', 'Yuna', 'Jisoo', 'Daeho', 'Mia', 'Leo', 'Hana', 'Sam'];
     const LAST = ['Kim', 'Lee', 'Park', 'Choi', 'Jung', 'Kang', 'Cho', 'Yoon', 'Jang', 'Lim', 'Han', 'Oh', 'Seo', 'Shin', 'Kwon'];
     me = 'admin@sample-school.edu';
+    pending = [{ class_id: 'p1', class_name: 'Chemistry 11A', teacher_name: 'Ms Seo', teacher_email: 'seo@sample-school.edu', created_at: new Date(now - 3 * 3600000).toISOString() }];
     school = { id: 'demo', name: 'Sample High School', students: 240, paid_until: new Date(now + 300 * DAY).toISOString().slice(0, 10), created_at: new Date(now - 65 * DAY).toISOString(), email_domain: 'sample-school.edu' };
     const cls = (name, n, q, t) => ({ name, students: n, questions: q, tried: t });
     staff = [
@@ -195,6 +196,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     const [opt, asg] = await Promise.all([sb.rpc('school_class_options', { s: sid }), sb.rpc('school_assignment_list', { s: sid })]);
     // class assignments need migration 007; without it, the rest still works
     classOpts = opt.error ? [] : opt.data;
+    const pd = await sb.rpc('school_pending_classes', { s: sid }); pending = pd.error ? [] : pd.data; // needs migration 018
     const inClass = {}; mem.data.forEach((m) => { (inClass[m.class_name] = inClass[m.class_name] || new Set()).add(norm(m.display_name)); inClass[m.class_name].add(short(m.display_name)); });
     const asgBy = {}; (asg.error ? [] : asg.data).forEach((a) => (asgBy[a.download_id] = asgBy[a.download_id] || []).push(a));
     waiting = (asg.error ? [] : asg.data).filter((a) => !a.emailed).length;
@@ -216,6 +218,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     $('nav').querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + h ? 'page' : 'false'));
     $('navDl').textContent = downloads.length; $('navT').textContent = staff.filter((t) => t.role === 'teacher').length;
     $('schoolName').textContent = school.name;
+    $('navP').textContent = pending.length || ''; $('navP').hidden = !pending.length;
     const ended = school.suspended || new Date(school.paid_until + 'T23:59:59') < new Date();
     $('planLine').textContent = ended ? 'School plan · ended' : 'School plan · active';
     if (ended && !document.getElementById('endedNote')) app.insertAdjacentHTML('beforebegin', '<div class="notice" id="endedNote" style="max-width:1100px;margin:8px auto 0">Your school\'s plan has ended, so the student download link no longer works. To renew, email <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a>.</div>');
@@ -237,6 +240,8 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
         <div class="kpi"><div class="l">Tried first</div><div class="v">${pct(t, q) ?? '–'}<small>${q ? '%' : ''}</small></div><div class="d">across all classes, last 7 days</div></div>
         <div class="kpi"><div class="l">AI questions</div><div class="v">${q}</div><div class="d">in live lessons, last 7 days</div></div>
         <div class="kpi"><div class="l">Teachers</div><div class="v">${teachersN}</div><div class="d">${cl.length} class${cl.length === 1 ? '' : 'es'}</div></div></div>
+      ${pending.length ? `<div class="card" id="pendCard" style="border-color:#E9C46A;background:#FFFBEF"><div class="ch"><h2>Classes waiting for your approval · ${pending.length}</h2><span class="sub">Students can join once you approve</span></div>
+        ${pending.map((c) => `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:180px"><b>${esc(c.class_name)}</b><div class="small muted">${esc(c.teacher_name || '')} · ${esc(c.teacher_email)} · ${new Date(c.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</div></div><button class="btn sm pri" data-apv="${esc(c.class_id)}" data-ok="1">Approve</button><button class="btn sm danger" data-apv="${esc(c.class_id)}" data-ok="0">Decline</button></div>`).join('')}</div>` : ''}
       <div class="grid k2">
         <div class="card"><div class="ch"><h2>Getting everyone set up</h2><a class="sub" href="#download">Student download →</a></div>${setupBar(joined)}
           <p class="small muted" style="margin:12px 0 0">Students download the app from your private link, then join their class with the code from their teacher.</p></div>
@@ -248,6 +253,13 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
         </tbody></table>` : `<p class="muted" style="padding:0 14px 16px">No classes yet. <a href="#teachers">Invite your teachers</a>; their classes show up here.</p>`}</div>
       <p class="small muted">Click a class to see its numbers. You see each class's totals. Teachers see their own students. Nobody sees questions or AI answers: those never leave the student's Mac.</p>`;
   }
+  document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-apv]'); if (!b) return;
+    const c = pending.find((x) => x.class_id === b.dataset.apv), ok = b.dataset.ok === '1';
+    if (!ok && !confirm(`Decline ${c.class_name}? ${c.teacher_name || c.teacher_email} gets an email and students can't join it.`)) return;
+    b.disabled = true;
+    if (!DEMO) { const { error } = await sb.rpc('admin_decide_class', { cls: c.class_id, ok }); if (error) { b.disabled = false; return toast(error.message); } }
+    pending = pending.filter((x) => x !== c); toast(ok ? `Approved ${c.class_name}. ${c.teacher_name || 'The teacher'} got an email.` : `Declined ${c.class_name}`);
+    if (ok && !DEMO) { try { await load(); } catch (err) {} } nav(); });
   document.addEventListener('click', (e) => { const r = e.target.closest && e.target.closest('tr.crow'); if (r) location.hash = 'class/' + encodeURIComponent(r.dataset.cls); });
   let classRange = 30;
   async function classPage(id) {
