@@ -240,7 +240,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
         <div class="kpi"><div class="l">Tried first</div><div class="v">${pct(t, q) ?? '–'}<small>${q ? '%' : ''}</small></div><div class="d">across all classes, last 7 days</div></div>
         <div class="kpi"><div class="l">AI questions</div><div class="v">${q}</div><div class="d">in live lessons, last 7 days</div></div>
         <div class="kpi"><div class="l">Teachers</div><div class="v">${teachersN}</div><div class="d">${cl.length} class${cl.length === 1 ? '' : 'es'}</div></div></div>
-      ${pending.length ? `<div class="card" id="pendCard" style="border-color:#E9C46A;background:#FFFBEF"><div class="ch"><h2>Classes waiting for your approval · ${pending.length}</h2><span class="sub">Students can join once you approve</span></div>
+      ${pending.length ? `<div class="card" id="pendCard" style="border-color:#E9C46A;background:#FFFBEF"><div class="ch"><h2>Classes waiting for your approval · ${pending.length}</h2>${pending.length > 1 ? '<button class="btn sm pri" id="apvAll">Approve all</button>' : '<span class="sub">Students can join once you approve</span>'}</div>
         ${pending.map((c) => `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:180px"><b>${esc(c.class_name)}</b><div class="small muted">${esc(c.teacher_name || '')} · ${esc(c.teacher_email)} · ${new Date(c.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</div></div><button class="btn sm pri" data-apv="${esc(c.class_id)}" data-ok="1">Approve</button><button class="btn sm danger" data-apv="${esc(c.class_id)}" data-ok="0">Decline</button></div>`).join('')}</div>` : ''}
       <div class="grid k2">
         <div class="card"><div class="ch"><h2>Getting everyone set up</h2><a class="sub" href="#download">Student download →</a></div>${setupBar(joined)}
@@ -253,6 +253,12 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
         </tbody></table>` : `<p class="muted" style="padding:0 14px 16px">No classes yet. <a href="#teachers">Invite your teachers</a>; their classes show up here.</p>`}</div>
       <p class="small muted">Click a class to see its numbers. You see each class's totals. Teachers see their own students. Nobody sees questions or AI answers: those never leave the student's Mac.</p>`;
   }
+  document.addEventListener('click', async (e) => { if (!(e.target.closest && e.target.closest('#apvAll'))) return;
+    if (!confirm(`Approve all ${pending.length} classes? Each teacher gets an email.`)) return;
+    let n = 0; for (const c of [...pending]) { if (!DEMO) { const { error } = await sb.rpc('admin_decide_class', { cls: c.class_id, ok: true }); if (error) { toast(`${c.class_name}: ${error.message}`); continue; } } pending = pending.filter((x) => x !== c); n++; }
+    toast(`Approved ${n} class${n === 1 ? '' : 'es'}`); if (!DEMO) { try { await load(); } catch (err) {} } nav(); });
+  // new class requests show up when you come back to the tab
+  window.addEventListener('focus', async () => { if (DEMO || !school) return; const pd = await sb.rpc('school_pending_classes', { s: school.id }); if (pd.error || pd.data.length === pending.length) return; pending = pd.data; if ((location.hash.slice(1) || 'overview') === 'overview') nav(); else { $('navP').textContent = pending.length || ''; $('navP').hidden = !pending.length; } });
   document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-apv]'); if (!b) return;
     const c = pending.find((x) => x.class_id === b.dataset.apv), ok = b.dataset.ok === '1';
     if (!ok && !confirm(`Decline ${c.class_name}? ${c.teacher_name || c.teacher_email} gets an email and students can't join it.`)) return;

@@ -196,7 +196,7 @@ svg text{font-family:var(--sans)}
 <div class="modal" id="edit"><div class="box">
   <h2 style="font-size:22px;margin-bottom:16px">Edit class</h2>
   <div class="field"><label for="enm">Name</label><input id="enm" maxlength="60"></div>
-  <div class="field" id="eschW" hidden><label for="esch">School</label><select id="esch" style="border:1px solid var(--line2);border-radius:8px;padding:9px 10px;background:#fff"></select></div>
+  <div class="field" id="eschW" hidden><label for="esch">School</label><select id="esch" style="border:1px solid var(--line2);border-radius:8px;padding:9px 10px;background:#fff"></select><span id="eschNote" class="small muted" hidden style="display:block;margin-top:6px">Changing the school sends this class to that school's admin for approval. Students can't join until they approve.</span></div>
   <label class="small" style="font-weight:600;color:var(--ink2)">Icon</label><div class="emo" id="eemo"></div>
   <label class="small" style="font-weight:600;color:var(--ink2)">Colour</label><div class="cols" id="ecol"></div>
   <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn ghost" id="ecancel">Cancel</button><button class="btn pri" id="esave">Save</button></div>
@@ -448,6 +448,17 @@ svg text{font-family:var(--sans)}
     $('cn').value = ''; $('newBox').hidden = true; classes.push(data); view.home = false; await loadClass(data); drawSide(); screenClass();
     toast(data.approval === 'pending' ? `Sent to your school admin to approve ${data.name}` : `Made ${data.name}${schoolOf(data) ? ' for ' + schoolOf(data) : ''}`); };
   $('cn').onkeydown = (e) => { if (e.key === 'Enter') $('mk').click(); };
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if ($('edit').classList.contains('on')) $('edit').classList.remove('on'); else if (!$('newBox').hidden && document.activeElement !== $('cq')) $('newBox').hidden = true; });
+  // waiting classes: check every 20s whether the admin decided, and say so
+  setInterval(async () => {
+    const waitingIds = classes.filter((c) => c.approval === 'pending').map((c) => c.id);
+    if (DEMO || !waitingIds.length || document.hidden) return;
+    const { data } = await sb.from('classes').select('id, name, approval').in('id', waitingIds); if (!data) return;
+    let changed = false;
+    data.forEach((d) => { if (d.approval === 'pending') return; changed = true; classes.filter((c) => c.id === d.id).forEach((c) => (c.approval = d.approval)); if (cur && cur.id === d.id) cur.approval = d.approval;
+      toast(d.approval === 'approved' ? `${d.name} was approved. Students can join now.` : `${d.name} wasn't approved`); });
+    if (changed) { drawSide(); if (!$('edit').classList.contains('on')) screenClass(); }
+  }, 20000);
 
   /* ---------- screens ---------- */
   const app = $('app');
@@ -507,14 +518,15 @@ svg text{font-family:var(--sans)}
           <input type="number" id="durc" min="5" max="240" placeholder="min" style="width:80px;display:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><button class="btn go" id="startc">Start class</button>`}</div>`;
     const pickSchool = !DEMO && mySchools.length > 1 && !cur.school_id
       ? `<div class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Which school is this class for?</b><span class="small muted">You teach at more than one school.</span><select id="pickSch" style="border:1px solid var(--line2);border-radius:8px;padding:6px 8px;background:#fff">${mySchools.map((x) => `<option value="${esc(x.school_id)}">${esc(x.school_name)}</option>`).join('')}</select><button class="btn sm pri" id="pickSchB">Save</button></div>` : '';
-    const apvNote = cur.approval === 'pending' ? `<div class="notice" style="border-style:solid;border-color:#E9C46A;background:#FFF8E1;color:#5C4400"><b>Waiting for approval.</b> Your school admin got an email to approve <b>${esc(cur.name)}</b>. Students can join once it's approved. <a href="#" id="reApv">Check again</a></div>`
-      : cur.approval === 'declined' ? `<div class="notice" style="border-style:solid;border-color:#E8A39A;background:#FDF0EE;color:#7A2418"><b>Your school admin didn't approve this class.</b> Students can't join it. Ask your admin, or delete it in Edit.</div>` : '';
+    const apvNote = cur.approval === 'pending' ? `<div class="notice" style="border-style:solid;border-color:#E9C46A;background:#FFF8E1;color:#5C4400"><b>Waiting for approval.</b> Your school admin got an email to approve <b>${esc(cur.name)}</b>. Students can join once it's approved. This page updates by itself. <a href="#" id="reApv">Check now</a></div>`
+      : cur.approval === 'declined' ? `<div class="notice" style="border-style:solid;border-color:#E8A39A;background:#FDF0EE;color:#7A2418"><b>Your school admin didn't approve this class.</b> Students can't join it. Ask your admin, move it to another school, or <a href="#" id="delDecl">delete it</a>.</div>` : '';
     return `${DEMO ? demoNote() : ''}${pickSchool}${apvNote}<div class="hero">${clsIcon(cur, true)}<div class="t"><h1>${esc(cur.name)} <button class="btn sm ghost" id="editc" title="Rename, change icon or delete">Edit</button></h1>
       <div class="meta">${schoolOf(cur) ? `<span style="display:inline-flex;align-items:center;gap:6px;background:var(--lime);color:var(--ink);border-radius:8px;padding:5px 10px;font-weight:650;font-size:14px">🏫 ${esc(schoolOf(cur))}</span>` : (mySchools.length ? '<span class="small muted">No school · set it in Edit</span>' : '')}<span class="chip">${esc(cur.code)}<button id="cp">Copy</button></span><span>${active.length} student${active.length === 1 ? '' : 's'}</span><span>·</span><button class="btn sm" id="proj1">Show code</button></div></div>
       ${active.length ? `<div class="seg">${[7, 14, 30].map((d) => `<button data-range="${d}" aria-pressed="${days === d}">${d} days</button>`).join('')}</div><button class="btn" id="csv">Export CSV</button>` : ''}</div>${liveBar}`;
   }
   function wireHeader() {
     $('cp').onclick = copyCode; $('proj1').onclick = showCode; $('editc').onclick = openEdit;
+    if ($('delDecl')) $('delDecl').onclick = (e) => { e.preventDefault(); openEdit(); $('edel').focus(); };
     if ($('reApv')) $('reApv').onclick = async (e) => { e.preventDefault(); const { data } = await sb.from('classes').select('approval').eq('id', cur.id).single(); if (data) { cur.approval = data.approval; const c = classes.find((x) => x.id === cur.id); if (c) c.approval = data.approval; } toast(cur.approval === 'approved' ? 'Approved! Students can join now.' : cur.approval === 'declined' ? 'Not approved' : 'Still waiting'); drawSide(); screenClass(); };
     if ($('pickSchB')) $('pickSchB').onclick = async () => { const v = $('pickSch').value; const { error } = await sb.from('classes').update({ school_id: v }).eq('id', cur.id); if (error) return toast(error.message); cur.school_id = v; toast('Saved'); screenClass(); };
     // Start class, or change how long a live class runs (restarts the session from now with the new length).
@@ -647,7 +659,8 @@ svg text{font-family:var(--sans)}
     pick = { icon: cur.icon || null, color: cur.color || clsColor(cur) };
     $('enm').value = cur.name; $('edel').value = '';
     $('eschW').hidden = !mySchools.length;
-    $('esch').innerHTML = '<option value="">No school</option>' + mySchools.map((x) => `<option value="${esc(x.school_id)}" ${cur.school_id === x.school_id ? 'selected' : ''}>${esc(x.school_name)}</option>`).join('');
+    $('eschNote').hidden = true; $('esch').onchange = () => { $('eschNote').hidden = $('esch').value === (cur.school_id || ''); };
+    $('esch').innerHTML = (cur.school_id ? '' : '<option value="" selected disabled>Choose the school…</option>') + mySchools.map((x) => `<option value="${esc(x.school_id)}" ${cur.school_id === x.school_id ? 'selected' : ''}>${esc(x.school_name)}</option>`).join('');
     $('eemo').innerHTML = ['', ...ICONS].map((e) => `<button data-e="${e}" aria-pressed="${(pick.icon || '') === e}" title="${e ? e : 'No icon'}">${e || '▪︎'}</button>`).join('');
     $('ecol').innerHTML = COLORS.map((c) => `<button data-c="${c}" aria-pressed="${pick.color === c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('');
     $('eemo').querySelectorAll('button').forEach((b) => (b.onclick = () => { pick.icon = b.dataset.e || null; $('eemo').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
@@ -659,9 +672,11 @@ svg text{font-family:var(--sans)}
   $('esave').onclick = async () => {
     const name = $('enm').value.trim(); if (!name) return $('enm').focus();
     const patch = { name, icon: pick.icon, color: pick.color };
-    if (mySchools.length) patch.school_id = $('esch').value || null;
-    if (!DEMO) { const { error } = await sb.from('classes').update(patch).eq('id', cur.id); if (error) return toast(error.message); }
-    Object.assign(cur, patch); $('edit').classList.remove('on'); drawSide(); screenClass(); toast('Saved');
+    if (mySchools.length && $('esch').value) patch.school_id = $('esch').value;
+    const moved = 'school_id' in patch && patch.school_id !== cur.school_id;
+    if (!DEMO) { const { data, error } = await sb.from('classes').update(patch).eq('id', cur.id).select().single(); if (error) return toast(error.message); if (data) patch.approval = data.approval; }
+    Object.assign(cur, patch); const c = classes.find((x) => x.id === cur.id); if (c && c !== cur) Object.assign(c, patch);
+    $('edit').classList.remove('on'); drawSide(); screenClass(); toast(moved && cur.approval === 'pending' ? 'Saved · sent to the new school for approval' : 'Saved');
   };
   $('edelb').onclick = async () => {
     if ($('edel').value.trim() !== cur.name) return toast('Type the class name exactly to delete it.');
