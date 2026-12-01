@@ -66,7 +66,7 @@
     const app = document.getElementById('app'); if (!app || calm) return;
     touches();
     let lastKey = null;
-    const key = () => { const h = app.querySelector('h1'); return location.hash + '|' + (h ? h.textContent.trim().slice(0, 60) : app.children.length); };
+    const key = () => { const h = app.querySelector('h1'); return h ? h.textContent.trim().slice(0, 60) : String(app.children.length); };
     new MutationObserver(() => { const k = key(); if (k === lastKey) return; lastKey = k; enter(app); }).observe(app, { childList: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
