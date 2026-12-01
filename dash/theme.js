@@ -16,8 +16,33 @@
     setTimeout(() => { s.style.opacity = '0'; setTimeout(() => s.remove(), 500); }, 2600);
   }
 
+
+  // Shared line icons for quick actions and list tiles: TFI.name
+  const I = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  window.TFI = {
+    plus: I('<path d="M12 5v14M5 12h14"/>'), search: I('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+    book: I('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'), eye: I('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+    play: I('<path d="M7 5v14l12-7z"/>'), stop: I('<rect x="6" y="6" width="12" height="12" rx="2"/>'), copy: I('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>'),
+    screen: I('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'), msg: I('<path d="M4 5h16v11H8l-4 4z"/>'), edit: I('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+    users: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 11.5a3 3 0 1 0-1-5.8M17.5 14.6c2.3.2 3.5 1.8 4 4.4"/>'),
+    link: I('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'), check: I('<path d="m5 12 4.5 4.5L19 7"/>'),
+    doc: I('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'), card: I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'),
+    inbox: I('<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/>'), mail: I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+    clock: I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), alert: I('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>'), moon: I('<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>'),
+    bolt: I('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'), brain: I('<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a3 3 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>'),
+    download: I('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/>'), school: I('<path d="M3 10 12 4l9 6"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/>'),
+  };
+  // Quick-action buttons can press another button (data-proxy), focus a field (data-focus) or scroll to something (data-scroll).
+  document.addEventListener('click', (e) => {
+    const q = e.target.closest && e.target.closest('[data-proxy],[data-focus],[data-scroll]'); if (!q) return;
+    const id = q.dataset.proxy || q.dataset.focus || q.dataset.scroll, el = document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    if (q.dataset.proxy) el.click(); else if (q.dataset.focus) { el.hidden = false; el.focus(); } else el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
   /* ---------- page entrance + scroll reveal ---------- */
-  const SEL = '.hero-g, .stats .kpi, .home-h, h1, .card, .ccard, .rb, .it, tbody tr, .tabs, .tbar, .hbs';
+  const SEL = '.hero-g, .qa, .stats .kpi, .home-h, h1, .card, .ccard, .rb, .it, tbody tr, .tabs, .tbar, .hbs';
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px 0px' }) : null;
   function countUp(el) {
     const node = el.firstChild; if (!node || node.nodeType !== 3) return;
