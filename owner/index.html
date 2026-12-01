@@ -182,7 +182,7 @@ th.num,td.num{text-align:right}.mono{font-family:var(--mono)}.muted{color:var(--
       schools = schools.filter((x) => x !== s); close(); toast('School deleted'); draw(); };
     $('paB').onclick = async () => { const e = $('pa').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return toast('Type a valid email');
       if (!DEMO) { const { error } = await sb.rpc('owner_add_admin', { s: s.id, p_email: e }); if (error) return toast(error.message); }
-      s.admins = (s.admins ? s.admins + ', ' : '') + e; $('pa').value = ''; toast(`${e} is now an admin. Tell them to sign in at trythinkfirst.com/school-admin`); };
+      s.admins = (s.admins ? s.admins + ', ' : '') + e; $('pa').value = ''; toast(`${e} is now an admin. They've been emailed how to sign in.`); };
   }
   $('modal').onclick = (e) => { if (e.target === $('modal')) $('modal').classList.remove('on'); };
 
