@@ -28,7 +28,12 @@
     '@keyframes mlPop{from{transform:scale(.6);opacity:0}}' +
     '.ml-shake{animation:mlShake .4s}@keyframes mlShake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}' +
     // pop-up
-    '.mlp,.mlp *,.ml,.ml *{box-sizing:border-box}' +
+    '.mlp,.mlp *,.ml,.ml *,.ml-in,.ml-in *{box-sizing:border-box}' +
+    '.ml-in{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 auto 22px;max-width:720px;padding:0 16px}' +
+    '.ml-in .lbl{font-weight:650;font-size:15px;color:var(--ink,#1d1d1f);display:flex;align-items:center;gap:8px}.ml-in .lbl img{width:30px}' +
+    '.ml-in .ml-f{flex:0 1 420px;flex-wrap:nowrap}.ml-in .ml-f input{padding:10px 16px;font-size:14.5px}.ml-in .ml-f button{padding:10px 18px;font-size:14.5px}' +
+    '.ml-in .ml-msg{position:absolute;left:0;top:100%;margin-top:4px;font-size:13px}.ml-in .ml-ok{font-size:15px}.ml-in .ml-ok b{width:28px;height:28px;font-size:15px}' +
+    '@media (max-width:600px){.ml-in .ml-f{flex-basis:100%}}' +
     '.mlp{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:20px;background:rgba(15,20,18,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:mlFade .3s ease}' +
     '@keyframes mlFade{from{opacity:0}}' +
     '.mlp-box{position:relative;width:min(460px,100%);background:var(--card,#fff);color:var(--ink,#1d1d1f);border:1px solid var(--rule,#e5e5e5);border-radius:30px;padding:30px 30px 24px;text-align:center;box-shadow:0 30px 70px -20px rgba(0,0,0,.45);overflow:hidden;animation:mlRise .45s cubic-bezier(.2,.9,.3,1.25)}' +
@@ -116,8 +121,15 @@
 
   function build() {
     var stEl = document.createElement('style'); stEl.textContent = css; document.head.appendChild(stEl);
+    var spot = document.querySelector('[data-ml-inline]');
+    if (spot) { // compact one-line signup at a chosen place (used instead of the footer card)
+      spot.className = 'ml-in';
+      spot.innerHTML = '<span class="lbl"><img src="/email/noodle-happy.png" alt="">Get Noodle news</span>' + FORM;
+      if (get().joined) spot.querySelector('.ml-f').outerHTML = '<div class="ml-ok"><b>✓</b>You’re on the list. Thanks!</div>';
+      else wire(spot.querySelector('form'));
+    }
     var foot = document.querySelector('footer');
-    if (foot && !document.querySelector('.ml')) {
+    if (!spot && foot && !document.querySelector('.ml')) {
       var s = document.createElement('section'); s.className = 'ml'; s.id = 'mailing';
       s.innerHTML = '<div class="ml-card"><div class="ml-dog"><img src="/email/noodle-happy.png" alt=""></div>' +
         '<div class="ml-t"><h3>Get Noodle news</h3><p>New tricks, Family Plus and Schools updates. A few emails a year, never spam.</p></div>' + FORM + '</div>';
