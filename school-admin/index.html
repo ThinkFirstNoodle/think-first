@@ -618,7 +618,7 @@ ${school.name}`;
 
   /* ---------- sign-in ---------- */
   function screenLogin(msg) {
-    document.querySelector('.side').style.display = 'none'; document.querySelector('.shell').style.gridTemplateColumns = '1fr';
+    document.querySelector('.side').style.display = 'none'; $('who').textContent = ''; $('crumb').textContent = ''; document.querySelector('.shell').style.gridTemplateColumns = '1fr';
     app.innerHTML = `<div class="card" style="max-width:420px;margin:10vh auto;padding:30px;text-align:center"><h1 style="font-size:26px">School Admin sign-in</h1>
       <p class="muted" style="margin:6px 0 20px">Use the email address your school's plan was set up with.</p>
       <button class="btn" id="google" style="width:100%;justify-content:center;padding:11px;margin-bottom:14px">Continue with Google</button>
