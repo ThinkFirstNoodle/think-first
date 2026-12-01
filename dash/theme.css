@@ -110,16 +110,30 @@ html body .side .apv{background:var(--orange2)!important;color:#5A2A0C!important
 /* top bar */
 html body .top{background:transparent!important;border-bottom:0!important;backdrop-filter:none!important}
 
-/* opening animation: logo pops in the middle, flies to the corner, mint circle grows from there */
-#tfSplash{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 50%,#1A5247 0%,#0B2E28 72%);transition:opacity .45s ease;pointer-events:none}
-#tfSplash .logo{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;filter:drop-shadow(0 0 26px rgba(169,227,204,.45));animation:tfPop .55s cubic-bezier(.2,.9,.3,1.35) both,tfFly .55s .75s cubic-bezier(.7,0,.25,1) forwards}
-#tfSplash .bar{position:absolute;left:50%;top:calc(50% + 52px);width:90px;height:3px;margin-left:-45px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;animation:tfFade .3s .75s forwards}
-#tfSplash .bar i{display:block;height:100%;width:0;background:var(--mint);animation:tfLoad .7s .05s ease-out forwards}
-#tfSplash .wipe{position:absolute;inset:0;background:linear-gradient(160deg,#F3F8F5,#E3F1EA);clip-path:circle(0 at 52px 52px);animation:tfWipe .75s 1.25s cubic-bezier(.65,0,.2,1) forwards}
-@keyframes tfPop{from{transform:scale(.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+/* opening animation: the ball drops and bounces, its seam draws, "Think First" rises letter by letter,
+   then the ball rolls to the corner and a mint circle grows from there */
+#tfSplash{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 50%,#1A5247 0%,#0B2E28 72%);transition:opacity .45s ease;pointer-events:none;overflow:hidden}
+#tfSplash::before,#tfSplash::after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(60px);opacity:.35;animation:tfBlob 6s ease-in-out infinite alternate}
+#tfSplash::before{background:#2E7D63;left:-120px;top:-160px}#tfSplash::after{background:#3C6E5B;right:-140px;bottom:-200px;animation-delay:-3s}
+#tfSplash .ballw{position:absolute;left:50%;top:46%;width:92px;height:92px;margin:-46px 0 0 -46px;animation:tfFly .6s 1.45s cubic-bezier(.7,0,.25,1) forwards;z-index:2}
+#tfSplash .ball{width:100%;height:100%;display:block;animation:tfDrop .8s cubic-bezier(.3,0,.3,1) both,tfRoll .6s 1.45s cubic-bezier(.7,0,.25,1) forwards;filter:drop-shadow(0 0 30px rgba(207,221,60,.45))}
+#tfSplash .seam{stroke-dasharray:1;stroke-dashoffset:1;animation:tfDraw .5s .55s ease-out forwards}
+#tfSplash .shadow{position:absolute;left:50%;top:calc(46% + 54px);width:70px;height:10px;margin-left:-35px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(3px);animation:tfShadow .8s cubic-bezier(.3,0,.3,1) both,tfFade .2s 1.4s forwards}
+#tfSplash .ring{position:absolute;left:50%;top:46%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:2px solid rgba(207,221,60,.7);opacity:0;animation:tfRing2 .9s .62s ease-out forwards}
+#tfSplash .ring.r2{animation-delay:.8s;border-color:rgba(169,227,204,.6)}
+#tfSplash .word{position:absolute;left:0;right:0;top:calc(46% + 72px);text-align:center;font:700 26px/1 var(--sans);letter-spacing:-.02em;color:#fff;animation:tfFade .25s 1.35s forwards}
+#tfSplash .word span{display:inline-block;opacity:0;transform:translateY(14px);animation:tfUp .45s cubic-bezier(.2,.9,.3,1.3) forwards}
+#tfSplash .word em{font:italic 500 1.05em ui-serif,"New York",Georgia,serif;color:var(--mint)}
+#tfSplash .wipe{position:absolute;inset:0;z-index:3;background:linear-gradient(160deg,#F3F8F5,#E3F1EA);clip-path:circle(0 at 52px 52px);animation:tfWipe .75s 1.95s cubic-bezier(.65,0,.2,1) forwards}
+@keyframes tfDrop{0%{transform:translateY(-60vh) scale(.9)}55%{transform:translateY(0) scale(1.08,.9)}70%{transform:translateY(-26px) scale(.97,1.04)}85%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+@keyframes tfShadow{0%{transform:scale(.2);opacity:0}55%{transform:scale(1.1);opacity:1}70%{transform:scale(.75)}100%{transform:none;opacity:1}}
+@keyframes tfDraw{to{stroke-dashoffset:0}}
+@keyframes tfRing2{0%{transform:scale(.9);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@keyframes tfUp{to{opacity:1;transform:none}}
 @keyframes tfFly{to{left:52px;top:52px;width:40px;height:40px;margin:-20px 0 0 -20px}}
-@keyframes tfLoad{to{width:100%}}
+@keyframes tfRoll{to{transform:rotate(-360deg)}}
 @keyframes tfFade{to{opacity:0}}
+@keyframes tfBlob{to{transform:translate(80px,60px) scale(1.15)}}
 @keyframes tfWipe{0%{clip-path:circle(0 at 52px 52px)}30%{clip-path:circle(60px at 52px 52px)}100%{clip-path:circle(160% at 52px 52px)}}
 @media (prefers-reduced-motion:reduce){#tfSplash{display:none}}
 
@@ -137,7 +151,57 @@ html body .kbar i{animation:tfGrow .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes tfGrow{from{width:0}}
 html body .ring circle+circle{animation:tfRing 1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes tfRing{from{stroke-dasharray:0 97.4}}
-@media (prefers-reduced-motion:reduce){html body *{animation:none!important;transition:none!important}}
+
+/* more motion */
+/* banner: drifting light, a one-time shine, and the italic word gets an underline that draws itself */
+html body .hero-g::before{content:"";position:absolute;inset:-40%;background:radial-gradient(260px 180px at 30% 40%,rgba(169,227,204,.16),transparent 70%),radial-gradient(220px 160px at 70% 70%,rgba(245,162,111,.12),transparent 70%);animation:tfDrift 14s ease-in-out infinite alternate;pointer-events:none}
+html body .hero-g>*{position:relative;z-index:1}
+@keyframes tfDrift{to{transform:translate(8%,-6%) rotate(8deg)}}
+html body .hero-g .sheen{position:absolute;inset:0;z-index:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.12) 50%,transparent 60%);transform:translateX(-100%);animation:tfSheen 1.6s .5s ease-out forwards;pointer-events:none}
+@keyframes tfSheen{to{transform:translateX(100%)}}
+.acc{position:relative;display:inline-block}
+.acc::after{content:"";position:absolute;left:2%;right:2%;bottom:-2px;height:3px;border-radius:3px;background:var(--orange);transform:scaleX(0);transform-origin:left;animation:tfLine .7s .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes tfLine{to{transform:scaleX(1)}}
+/* live dots ripple */
+html body .hero-g .pill::before,html body .cls .lv,html body .live::before,html body .livebadge::before{animation:tfPulse 1.8s ease-out infinite}
+@keyframes tfPulse{0%{box-shadow:0 0 0 0 rgba(91,224,166,.6)}100%{box-shadow:0 0 0 9px rgba(91,224,166,0)}}
+/* avatars in the banner pop in */
+html body .hero-g .stack i{animation:tfPopIn .5s cubic-bezier(.2,.9,.3,1.4) both}
+html body .hero-g .stack i:nth-child(2){animation-delay:.08s}html body .hero-g .stack i:nth-child(3){animation-delay:.16s}html body .hero-g .stack i:nth-child(4){animation-delay:.24s}
+html body .hero-g .stack i:hover{transform:translateY(-4px) scale(1.08);z-index:2;transition:transform .2s}
+@keyframes tfPopIn{from{transform:scale(0)}to{transform:none}}
+/* orange and dark buttons: shine sweep on hover */
+html body .btn{position:relative;overflow:hidden}
+html body .hero-g .btn::after,html body .btn.pri::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .5s ease}
+html body .hero-g .btn:hover::after,html body .btn.pri:hover::after{left:130%}
+/* click ripple */
+.tf-rip{position:absolute;border-radius:50%;background:currentColor;opacity:.25;transform:scale(0);animation:tfRip .55s ease-out forwards;pointer-events:none}
+@keyframes tfRip{to{transform:scale(4);opacity:0}}
+/* spotlight that follows the mouse on cards */
+html body .card,html body .stats .kpi,html body .ccard{background-image:radial-gradient(300px circle at var(--mx,-300px) var(--my,-300px),rgba(169,227,204,.22),transparent 60%)!important}
+html body .stats .kpi:first-child{background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),rgba(169,227,204,.22),transparent 60%),linear-gradient(150deg,var(--g8),var(--g9))!important}
+/* dark tile's circle floats */
+html body .stats .kpi:first-child::after{animation:tfFloat 7s ease-in-out infinite alternate}
+@keyframes tfFloat{to{transform:translate(-30px,24px) scale(1.25)}}
+/* rail: active circle pops when it moves */
+html body.rail .nav a[aria-current=page]{animation:tfPopIn .4s cubic-bezier(.2,.9,.3,1.5)}
+html body.rail .side .logo{animation:tfBob 3s ease-in-out infinite}
+@keyframes tfBob{50%{transform:translateY(-3px)}}
+/* pills: active one pops */
+html body .seg button[aria-pressed=true],html body .tabs button[aria-pressed=true]{animation:tfPopIn .35s cubic-bezier(.2,.9,.3,1.4)}
+/* toast springs up, modal scales in */
+html body .toast{transition:opacity .2s,transform .35s cubic-bezier(.2,.9,.3,1.4)!important}
+html body .modal.on .box,html body .modal.on>div{animation:tfModal .35s cubic-bezier(.2,.9,.3,1.2)}
+html body .modal.on{animation:tfFadeIn .2s}
+@keyframes tfModal{from{transform:translateY(18px) scale(.96);opacity:0}}
+@keyframes tfFadeIn{from{opacity:0}}
+/* pending badges wiggle once */
+html body .apv{animation:tfWig .6s .8s}
+@keyframes tfWig{25%{transform:rotate(-6deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}}
+/* scroll reveal */
+.tf-rev{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.tf-rev.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html body *,html body *::before,html body *::after{animation:none!important;transition:none!important}.tf-rev{opacity:1;transform:none}}
 
 /* shared tile + row structure (Owner page didn't have these) */
 html body .stats{display:grid!important;grid-template-columns:1.35fr 1fr 1fr 1fr!important;gap:12px!important;background:none!important;border:0!important;margin:8px 0 22px!important}
