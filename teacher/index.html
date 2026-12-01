@@ -242,6 +242,16 @@ input,select,textarea{border-radius:10px!important}
 .stats .kpi:hover{border-color:var(--line2)!important}.stats .kpi:first-child:hover{border-color:var(--ink)!important}
 </style>
 <link rel="stylesheet" href="/dash/theme.css">
+<style>
+.presence .pres-n{display:flex;gap:10px;flex-wrap:wrap}
+.pc{display:inline-flex;align-items:baseline;gap:6px;border-radius:14px;padding:8px 14px;font-size:13px;color:var(--ink2)}
+.pc b{font:700 22px/1 var(--sans);color:var(--ink)}
+.pc.open{background:#E3F4EA}.pc.closed{background:#FCE6E2}.pc.away{background:#FDF1D8}
+.pres-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:6px}
+.pres-row{display:flex;gap:10px;align-items:center;cursor:pointer;margin-top:4px!important}
+.appdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;vertical-align:middle;flex:none}
+.appdot.open{background:#2BA374;box-shadow:0 0 0 3px rgba(43,163,116,.18)}.appdot.closed{background:#C0392B}.appdot.away{background:#D3A21A}
+</style>
 </head>
 <body>
 <script src="/dash/theme.js"></script>
@@ -296,6 +306,22 @@ input,select,textarea{border-radius:10px!important}
   const clsColor = (c) => c.color || color(classes.indexOf(c) < 0 ? 0 : classes.indexOf(c));
   const clsIcon = (c, big) => `<span class="${big ? 'classic' : 'ic'}" style="background:${clsColor(c)}22;color:${clsColor(c)}">${c.icon ? esc(c.icon) : `<i style="width:${big ? 14 : 9}px;height:${big ? 14 : 9}px;border-radius:3px;background:${clsColor(c)};display:block"></i>`}</span>`;
   let session = null; // the class's current live session, if any
+  const appState = (m, now = Date.now()) => {
+    if (m.closed_at && (!m.last_seen || m.closed_at >= m.last_seen)) return ['closed', 'Closed Think First', m.closed_at];
+    if (m.last_seen && now - m.last_seen < 3 * 60000) return ['open', 'Open', m.last_seen];
+    return ['away', 'Not responding', m.last_seen];
+  };
+  const appDot = (m) => { if (!liveNow()) return ''; const [k, t] = appState(m); return `<span class="appdot ${k}" title="${t}"></span>`; };
+  function presenceCard(active) {
+    if (!liveNow() || !active.length) return '';
+    const st = active.map((m) => ({ m, s: appState(m) })), n = (k) => st.filter((x) => x.s[0] === k);
+    const off = [...n('closed'), ...n('away')];
+    return `<div class="card presence"><div class="ch"><h2>Think First right now</h2><span class="sub">updates every minute during class</span></div>
+      <div class="pres-n"><span class="pc open"><b>${n('open').length}</b>open</span><span class="pc closed"><b>${n('closed').length}</b>closed it</span><span class="pc away"><b>${n('away').length}</b>not responding</span></div>
+      ${off.length ? `<div class="pres-list">${off.map(({ m, s }) => `<div class="rb pres-row" data-student="${m.student_id}"><span class="tile ${s[0] === 'closed' ? 't-bad' : 't-warn'}">${s[0] === 'closed' ? TFI.stop : TFI.clock}</span><div><b>${esc(m.display_name)}</b><div class="small muted">${s[1]}${s[2] ? ' · ' + ago(s[2]) : ''}</div></div></div>`).join('')}</div>`
+        : '<p class="small muted" style="margin:10px 0 0">Everyone has Think First open.</p>'}
+      <p class="small muted" style="margin:10px 0 0"><b>Not responding</b> usually means the Mac is asleep, offline or the app crashed. <b>Closed it</b> means the student quit Think First.</p></div>`;
+  }
   const liveNow = () => !!(session && Date.parse(session.ends_at) > Date.now());
   const minsLeft = () => Math.max(1, Math.round((Date.parse(session.ends_at) - Date.now()) / 60000));
 
@@ -327,7 +353,7 @@ input,select,textarea{border-radius:10px!important}
     const now = Date.now(), M = [], E = [];
     names.forEach((n, i) => {
       const id = 's' + i, habit = r(), busy = 0.4 + r() * 1.6, fav = AIS[Math.floor(r() * AIS.length)];
-      M.push({ student_id: id, display_name: n, joined_at: now - 24 * DAY, last_seen: now - r() * (i % 7 === 0 ? 5 * DAY : 0.3 * DAY), left_at: null });
+      M.push({ student_id: id, display_name: n, joined_at: now - 24 * DAY, last_seen: i % 9 === 4 ? now - 40 * 60000 : i % 11 === 6 ? now - 7 * 60000 : now - 30000, closed_at: i % 9 === 4 ? now - 12 * 60000 : null, left_at: null });
       for (let d = 30; d >= 0; d--) {
         const k = Math.floor(r() * 5 * busy), improving = (30 - d) / 30 * 0.3 * (i % 3 === 0 ? 1.6 : 1);
         for (let j = 0; j < k; j++) {
@@ -351,11 +377,11 @@ input,select,textarea{border-radius:10px!important}
     const ss = await sb.from('sessions').select('started_at,ends_at').eq('class_id', c.id).order('started_at', { ascending: false }).limit(1);
     session = ss.data && ss.data[0] && Date.parse(ss.data[0].ends_at) > Date.now() ? ss.data[0] : null;
     const [m, ev] = await Promise.all([
-      sb.from('members').select('student_id,display_name,joined_at,last_seen,left_at').eq('class_id', c.id),
+      sb.from('members').select('student_id,display_name,joined_at,last_seen,left_at,closed_at').eq('class_id', c.id).then((x) => (x.error ? sb.from('members').select('student_id,display_name,joined_at,last_seen,left_at').eq('class_id', c.id) : x)),
       sb.from('events').select('student_id,ts,tried,subject,ai,surface,effort,got,missed,only_you').eq('class_id', c.id).gte('ts', new Date(Date.now() - 62 * DAY).toISOString()).order('ts').limit(50000),
     ]);
     if (m.error || ev.error) throw m.error || ev.error;
-    members = m.data.map((x) => ({ ...x, last_seen: x.last_seen ? Date.parse(x.last_seen) : null }));
+    members = m.data.map((x) => ({ ...x, last_seen: x.last_seen ? Date.parse(x.last_seen) : null, closed_at: x.closed_at ? Date.parse(x.closed_at) : null }));
     const ex = await sb.rpc('class_expected', { cls: c.id }); // only exists once the school-plan SQL is installed
     expected = ex.error ? [] : ex.data;
     events = ev.data.map((e) => ({ ...e, ts: Date.parse(e.ts) }));
@@ -677,6 +703,7 @@ input,select,textarea{border-radius:10px!important}
     const th = (k, t, cls = '') => `<th class="${cls}" data-sort="${k}">${t}${view.sort === k ? (view.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
 
     app.innerHTML = header(days) + moodCard(triedPct, prevPct, win.length, active.length, days) + `
+      ${presenceCard(active)}
       <div class="stats">
         <div class="kpi">${ring(triedPct)}<div class="l">Tried first</div><div class="v">${triedPct ?? none}<small>${triedPct == null ? '' : '%'}</small></div><div class="d">${delta(triedPct, prevPct)}</div></div>
         <div class="kpi"><div class="l">Dependency on AI</div><div class="v">${avgDep ?? '–'}<small>/100</small></div><div class="d">${band(avgDep)[0]} · lower is better</div></div>
@@ -687,7 +714,7 @@ input,select,textarea{border-radius:10px!important}
         <div class="card"><div class="ch"><h2>Improving</h2><span class="sub">dependency vs last week</span></div><div class="list">${improved.map((r) => `<div class="li row" data-student="${r.m.student_id}" style="cursor:pointer">${avatar(r)}<div><b class="small">${esc(r.m.display_name)}</b><div class="small muted">${r.s.depPrev} → ${r.s.dep}</div></div><span class="x"><span class="pill b-good">−${r.s.depPrev - r.s.dep}</span></span></div>`).join('') || empty('📈', 'Not enough history yet', 'Shows up after a week of use.')}</div></div>
         <div class="card"><div class="ch"><h2>Recent activity</h2><span class="sub">numbers only</span></div><div class="list feed">${feed.map((e) => `<div class="li"><span class="tile ${e.tried ? 't-good' : 't-orange'}">${e.tried ? TFI.brain : TFI.bolt}</span><div class="small"><b>${esc(nameOf(e.student_id))}</b> ${e.tried ? 'tried first' : 'asked AI straight away'}<div class="muted">${esc(e.subject || 'Other')} · ${esc(e.ai)}${e.surface === 'browser' ? ' (web)' : ''}${e.tried && e.got + e.missed ? ` · knew ${e.got}/${e.got + e.missed}` : ''}</div></div><span class="x muted">${ago(e.ts)}</span></div>`).join('') || empty('⏳', 'Waiting for the first question', '')}</div></div></div>
       ${expectedCard()}<div class="card" style="padding:6px 6px 0;margin-bottom:14px"><div class="ch" style="padding:14px 14px 0"><h2>Students</h2><span class="sub">click a student for details</span></div><table><thead><tr>${th('name', 'Student')}${th('n', 'Questions', 'num')}${th('tried', 'Tried first')}${th('dep', 'Dependency')}${th('effort', 'Avg. words', 'num')}<th>Top subjects</th>${th('seen', 'Last active')}</tr></thead>
-        <tbody>${sorted.map((r) => { const { m, s } = r; return `<tr class="row" data-student="${m.student_id}"><td><div class="who">${avatar(r)}<b>${esc(m.display_name)}</b></div></td><td class="num mono">${s.n}</td>
+        <tbody>${sorted.map((r) => { const { m, s } = r; return `<tr class="row" data-student="${m.student_id}"><td><div class="who">${avatar(r)}<b>${esc(m.display_name)}</b>${appDot(m)}</div></td><td class="num mono">${s.n}</td>
           <td><div style="display:flex;align-items:center;gap:10px"><div class="bar" style="width:110px"><i style="width:${s.triedPct || 0}%;background:${(s.triedPct ?? 0) < 40 ? 'var(--bad)' : (s.triedPct ?? 0) < 70 ? 'var(--warn)' : 'var(--good)'}"></i></div><span class="mono small">${s.triedPct ?? '–'}${s.triedPct == null ? '' : '%'}</span></div></td>
           <td>${pill(s.dep)}</td><td class="num mono">${s.effort ?? '–'}</td><td>${s.subjects.slice(0, 2).map(([k]) => `<span class="tag">${esc(k)}</span>`).join('')}</td>
           <td class="small ${!m.last_seen || now - m.last_seen > 3 * DAY ? 'delta bad' : 'muted'}">${ago(m.last_seen)}</td></tr>`; }).join('')}</tbody></table></div>
