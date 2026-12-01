@@ -241,8 +241,10 @@ input,select,textarea{border-radius:10px!important}
 .none{font:500 15px var(--sans);color:var(--ink3);letter-spacing:0}
 .stats .kpi:hover{border-color:var(--line2)!important}.stats .kpi:first-child:hover{border-color:var(--ink)!important}
 </style>
+<link rel="stylesheet" href="/dash/theme.css">
 </head>
 <body>
+<script src="/dash/theme.js"></script>
 <div class="shell">
   <aside class="side" id="side" hidden>
     <div class="logo" id="logoDog"><i>TF</i><div>Think First<small>Teacher Dashboard</small></div></div>
@@ -496,7 +498,7 @@ input,select,textarea{border-radius:10px!important}
     const q = view.q.trim().toLowerCase(), H = (c) => homeStats[c.id] || { students: 0, n: 0, tried: 0, live: false };
     const list = classes.filter((c) => !q || (c.name + ' ' + c.code).toLowerCase().includes(q)).sort((x, y) => H(y).live - H(x).live || x.name.localeCompare(y.name));
     const tot = classes.reduce((a, c) => ({ s: a.s + H(c).students, n: a.n + H(c).n, t: a.t + H(c).tried, l: a.l + (H(c).live ? 1 : 0) }), { s: 0, n: 0, t: 0, l: 0 });
-    app.innerHTML = `${DEMO ? demoNote() : ''}<div class="home-h"><div><h1>Your classes</h1><div class="meta">${classes.length} class${classes.length === 1 ? '' : 'es'} · last 7 days</div></div><span class="sp"></span><button class="btn pri" id="homeNew">+ New class</button></div>
+    app.innerHTML = `${DEMO ? demoNote() : ''}<div class="hero-g"><div><span class="pill">${classes.length} class${classes.length === 1 ? '' : 'es'} · last 7 days</span><h1 style="margin-top:12px!important">Students learn <span class="acc">better</span> when they try first</h1><p>${me && me.name ? 'Hi ' + esc(me.name.split(' ')[0]) + '. ' : ''}Here's how your classes are using AI.</p></div><span class="sp"></span><button class="btn" id="homeNew">+ New class</button></div>
       <div class="stats">
         <div class="kpi"><div class="l">Students</div><div class="v">${tot.s}</div>${kbar(tot.t, tot.n)}<div class="d">across ${classes.length} classes · bar shows tried first</div></div>
         <div class="kpi">${ring(pct(tot.t, tot.n))}<div class="l">Tried first</div><div class="v">${pct(tot.t, tot.n) ?? none}<small>${tot.n ? '%' : ''}</small></div><div class="d">of ${tot.n} AI questions</div></div>

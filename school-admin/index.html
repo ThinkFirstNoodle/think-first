@@ -212,8 +212,10 @@ input,select,textarea{border-radius:10px!important}
 .none{font:500 15px var(--sans);color:var(--ink3);letter-spacing:0}
 .stats .kpi:hover{border-color:var(--line2)!important}.stats .kpi:first-child:hover{border-color:var(--ink)!important}
 </style>
+<link rel="stylesheet" href="/dash/theme.css">
 </head>
-<body>
+<body class="rail">
+<script src="/dash/theme.js"></script>
 <div class="shell">
   <aside class="side">
     <div class="logo" id="logo"><div style="width:40px"></div><div>Think First<small>School Admin</small></div></div>
@@ -362,7 +364,8 @@ input,select,textarea{border-radius:10px!important}
   function overview() {
     const cl = allClasses(), q = cl.reduce((a, c) => a + c.questions, 0), t = cl.reduce((a, c) => a + c.tried, 0), joined = downloads.filter((d) => d.joined).length;
     const teachersN = staff.filter((x) => x.classes.length).length;
-    app.innerHTML = `${note()}<h1>${esc(school.name)}</h1><p class="lede">How your school uses AI, across every class. Numbers only.</p>
+    app.innerHTML = `${note()}<div class="hero-g"><div><span class="pill">${esc(school.name)} · ${staff.filter((x) => x.role === 'teacher').length} teachers · ${allClasses().length} classes</span><h1 style="margin-top:12px!important">Learning's always <span class="acc">better</span> when they think first</h1><p>How your school uses AI, across every class. Numbers only.</p></div><span class="sp"></span>
+        <div class="stack">${staff.filter((x) => x.role === 'teacher').slice(0, 3).map((t) => `<i title="${esc(t.name || t.email)}">${esc(initials(t.name || t.email))}</i>`).join('')}${staff.filter((x) => x.role === 'teacher').length > 3 ? `<i>+${staff.filter((x) => x.role === 'teacher').length - 3}</i>` : ''}</div><a class="btn" href="#teachers">+ Invite teachers</a></div>
       <div class="stats">
         <div class="kpi"><div class="l">Students set up</div><div class="v">${joined}<small>of ${school.students}</small></div>${kbar(joined, school.students)}<div class="d">${downloads.length} downloaded the app · ${Math.round(joined / Math.max(1, school.students) * 100)}% set up</div></div>
         <div class="kpi">${ring(pct(t, q))}<div class="l">Tried first</div><div class="v">${pct(t, q) ?? none}<small>${q ? '%' : ''}</small></div><div class="d">across all classes, last 7 days</div></div>

@@ -91,8 +91,10 @@ th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--in
 .modal .box{border-radius:8px}.modal h2.mt{font:600 26px var(--serif)!important}
 .when{font-size:12px;color:var(--ink3)}
 </style>
+<link rel="stylesheet" href="/dash/theme.css">
 </head>
 <body>
+<script src="/dash/theme.js"></script>
 <div class="top"><img src="/favicon.png" alt=""><b>Think First</b><span class="muted">· Owner</span><span class="sp"></span><span class="sub" id="who"></span><button class="btn sm" id="out" hidden>Sign out</button></div>
 <main class="wrap" id="app"><p class="muted">Loading…</p></main>
 <div class="modal" id="modal"><div class="box" id="mbox"></div></div>
@@ -162,8 +164,8 @@ th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--in
     const seats = a.reduce((x, s) => x + +s.students, 0), dl = a.reduce((x, s) => x + +s.downloads, 0), items = inbox();
     const h = new Date().getHours(), hi = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
     app.innerHTML = `${DEMO ? '<div class="notice">Sample data.</div>' : ''}
-      <div class="hello"><div class="date">${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div>
-        <h1>${hi}.</h1><p>${items.length ? `${items.length} thing${items.length === 1 ? '' : 's'} need${items.length === 1 ? 's' : ''} you today.` : 'Nothing needs you today.'} ${a.length} school${a.length === 1 ? '' : 's'} active, $${(a.length * PRICE).toLocaleString()} a year.</p></div>
+      <div class="hero-g"><div><span class="pill">${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+        <h1 style="margin-top:12px!important">${hi}. Schools think <span class="acc">better</span> with Noodle.</h1><p>${items.length ? `${items.length} thing${items.length === 1 ? '' : 's'} need${items.length === 1 ? 's' : ''} you today.` : 'Nothing needs you today.'} ${a.length} school${a.length === 1 ? '' : 's'} active, $${(a.length * PRICE).toLocaleString()} a year.</p></div><span class="sp"></span><button class="btn" data-t="new">+ Activate a school</button></div>
       <div class="stats">
         <div class="kpi"><div class="l">Active schools</div><div class="v">${a.length}<small>/ ${schools.length}</small></div><div class="d">${schools.length - a.length ? `${schools.length - a.length} ended or expired` : 'all active'}</div></div>
         <div class="kpi"><div class="l">Yearly revenue</div><div class="v">$${(a.length * PRICE).toLocaleString()}</div><div class="d">${a.length} × $${PRICE}${renewSoon().length ? ` · $${(renewSoon().length * PRICE).toLocaleString()} up for renewal in 60 days` : ''}</div></div>
