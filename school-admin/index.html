@@ -342,12 +342,12 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     $('ib').onclick = async () => {
       const e = $('ie').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return toast('Type a valid email');
       if (staff.some((x) => x.email === e)) return toast('Already on the list');
-      if (!DEMO) { const { error } = await sb.from('school_staff').insert({ school_id: school.id, email: e, role: 'teacher' }); if (error) return toast(error.message); }
+      if (!DEMO) { const { error } = await sb.rpc('admin_invite_teacher', { s: school.id, p_email: e }); if (error) return toast(error.message); }
       staff.push({ email: e, role: 'teacher', name: null, classes: [] }); toast(DEMO ? `Invite sent to ${e} (sample)` : `Invite sent to ${e}`); screenTeachers();
     };
     app.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = async () => {
       const e = b.dataset.rm; if (!confirm(`Remove ${e}? Their classes stay with them, but no longer count toward your school.`)) return;
-      if (!DEMO) { const { error } = await sb.from('school_staff').delete().eq('school_id', school.id).eq('email', e); if (error) return toast(error.message); }
+      if (!DEMO) { const { error } = await sb.rpc('admin_remove_teacher', { s: school.id, p_email: e }); if (error) return toast(error.message); }
       staff = staff.filter((x) => x.email !== e); toast('Removed'); screenTeachers();
     }));
   }
