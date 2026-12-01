@@ -269,3 +269,19 @@ html body .li{align-items:center!important;gap:12px!important}
 .hero-num b{font:700 54px/1 var(--sans);letter-spacing:-.04em;color:#fff;margin-top:6px}
 .hero-num b span{color:rgba(255,255,255,.4)}
 .hero-num em{font-style:normal;font-size:12.5px;color:rgba(255,255,255,.6);margin-top:6px}
+
+/* School Admin: labelled sidebar on the dark panel (same feel as Owner and Teacher) */
+html body .side .school{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;border-radius:16px!important}
+html body .side .school b{color:#fff}html body .side .school span{color:rgba(255,255,255,.55)!important}
+html body .side .sav{background:var(--mint)!important;color:var(--g9)!important}
+html body .side .navlab{color:rgba(255,255,255,.45)!important}
+html body .side .nav{gap:4px!important}
+html body .side .nav a{position:relative;padding:11px 14px!important;border-radius:16px!important;color:rgba(255,255,255,.75)!important;font-size:14.5px!important;font-weight:550!important;gap:12px!important;box-shadow:none!important}
+html body .side .nav a svg{opacity:.85}
+html body .side .nav a:hover{background:rgba(255,255,255,.08)!important;color:#fff!important;transform:translateX(3px)}
+html body .side .nav a[aria-current=page]{background:var(--mint)!important;color:var(--g9)!important;box-shadow:none!important}
+html body .side .nav a[aria-current=page]::before{display:none!important}
+html body .side .nav a .n{margin-left:auto;background:rgba(255,255,255,.12)!important;color:inherit!important;border-radius:10px!important;padding:1px 8px!important;font:600 11px var(--sans)!important;opacity:1!important;min-width:0}
+html body .side .nav a[aria-current=page] .n{background:rgba(13,58,50,.12)!important}
+html body .side .nav a .n:empty{display:none!important}
+html body .side #navP{background:var(--orange)!important;color:#2B1407!important}

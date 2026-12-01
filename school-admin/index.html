@@ -214,7 +214,7 @@ input,select,textarea{border-radius:10px!important}
 </style>
 <link rel="stylesheet" href="/dash/theme.css">
 </head>
-<body class="rail">
+<body>
 <script src="/dash/theme.js"></script>
 <div class="shell">
   <aside class="side">
@@ -328,7 +328,7 @@ input,select,textarea{border-radius:10px!important}
   function nav() {
     const h = location.hash.slice(1) || 'overview';
     $('nav').querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + h ? 'page' : 'false'));
-    $('navDl').textContent = downloads.length; $('navT').textContent = staff.filter((t) => t.role === 'teacher').length;
+    $('navDl').textContent = downloads.length || ''; $('navT').textContent = staff.filter((t) => t.role === 'teacher').length || '';
     $('schoolName').textContent = school.name; $('schoolAv').textContent = (school.name.match(/[A-Za-z가-힣0-9]/) || ['S'])[0].toUpperCase();
     $('crumb').innerHTML = `<span>${esc(school.name)}</span><span class="sl">/</span><b>${({ overview: 'Overview', download: 'Student download', teachers: 'Teachers & admins', docs: 'Guides & documents', plan: 'Plan & billing' }[h] || (h.startsWith('class/') ? 'Class' : 'Overview')).replace(/&/g, '&amp;')}</b>`;
     $('navP').textContent = pending.length || ''; $('navP').hidden = !pending.length;
