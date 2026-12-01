@@ -193,6 +193,24 @@ tbody tr:last-child td{border-bottom:1.5px solid var(--line)!important}
 .btn{border-radius:10px!important}.btn.sm{border-radius:8px!important}
 input,select,textarea{border-radius:10px!important}
 .notice{border-radius:14px!important}
+
+/* ---- stat tiles ---- */
+.stats{display:grid!important;grid-template-columns:1.35fr 1fr 1fr 1fr!important;gap:12px!important;background:none!important;border:0!important;border-radius:0!important;margin:8px 0 22px!important}
+@media (max-width:900px){.stats{grid-template-columns:1fr 1fr!important}}
+.stats .kpi{position:relative;background:#fff;border:1.5px solid var(--line)!important;border-radius:20px;padding:18px 20px 18px!important;min-height:138px;display:flex;flex-direction:column;overflow:hidden}
+.stats .kpi .l{font:600 11px var(--sans)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)!important}
+.stats .kpi .v{font:500 44px/1 ui-serif,"New York",Georgia,serif!important;letter-spacing:-.025em!important;margin-top:14px!important}
+.stats .kpi .v small{font:600 15px var(--sans)!important;color:var(--ink3)!important;margin-left:4px!important;letter-spacing:0}
+.stats .kpi .d{margin-top:auto!important;padding-top:10px;font-size:12.5px!important;color:var(--ink3)!important}
+.stats .kpi:first-child{background:var(--ink);border-color:var(--ink)!important;color:#fff}
+.stats .kpi:first-child .l,.stats .kpi:first-child .d,.stats .kpi:first-child .v small{color:rgba(255,255,255,.62)!important}
+.stats .kpi:first-child::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--lime);opacity:.14}
+.ring{position:absolute;right:16px;top:16px;width:58px;height:58px}
+.kbar{height:7px;border-radius:6px;background:rgba(0,0,0,.07);margin-top:12px;overflow:hidden}
+.kbar i{display:block;height:100%;border-radius:6px;background:var(--ink)}
+.stats .kpi:first-child .kbar{background:rgba(255,255,255,.14)}.stats .kpi:first-child .kbar i{background:var(--lime)}
+.none{font:500 15px var(--sans);color:var(--ink3);letter-spacing:0}
+.stats .kpi:hover{border-color:var(--line2)!important}.stats .kpi:first-child:hover{border-color:var(--ink)!important}
 </style>
 </head>
 <body>
@@ -336,14 +354,19 @@ input,select,textarea{border-radius:10px!important}
     return `<div class="card"><div class="ch"><h2>Getting started · ${done} of ${steps.length}</h2><span class="sub">This disappears when everything's done</span></div>
       ${steps.map(([ok, t, href, d], i) => `<a class="rb ${ok ? 'dash' : ''}" href="${href}" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit"><span style="width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;${ok ? 'background:var(--good);color:#fff' : 'border:1.5px solid var(--line2);color:var(--ink3)'}">${ok ? '✓' : i + 1}</span><span style="flex:1"><b style="${ok ? 'text-decoration:line-through;opacity:.55' : ''}">${t}</b><span class="small muted" style="display:block">${d}</span></span>${ok ? '' : '<span class="muted">&rarr;</span>'}</a>`).join('')}</div>`;
   }
+
+  // stat tiles: ring for %, bar for x of y
+  const ring = (p) => p == null ? '' : `<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="3.6"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="${p < 40 ? '#D0503F' : p < 70 ? '#D3A21A' : '#3E9A5A'}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${(p * 0.974).toFixed(1)} 97.4" transform="rotate(-90 18 18)"/></svg>`;
+  const kbar = (n, d) => `<div class="kbar"><i style="width:${d ? Math.min(100, Math.round(n / d * 100)) : 0}%"></i></div>`;
+  const none = '<span class="none">No data yet</span>';
   function overview() {
     const cl = allClasses(), q = cl.reduce((a, c) => a + c.questions, 0), t = cl.reduce((a, c) => a + c.tried, 0), joined = downloads.filter((d) => d.joined).length;
     const teachersN = staff.filter((x) => x.classes.length).length;
     app.innerHTML = `${note()}<h1>${esc(school.name)}</h1><p class="lede">How your school uses AI, across every class. Numbers only.</p>
       <div class="stats">
-        <div class="kpi"><div class="l">Students set up</div><div class="v">${joined}<small>/${school.students}</small></div><div class="d">${downloads.length} downloaded the app</div></div>
-        <div class="kpi"><div class="l">Tried first</div><div class="v">${pct(t, q) ?? '–'}<small>${q ? '%' : ''}</small></div><div class="d">across all classes, last 7 days</div></div>
-        <div class="kpi"><div class="l">AI questions</div><div class="v">${q}</div><div class="d">in live lessons, last 7 days</div></div>
+        <div class="kpi"><div class="l">Students set up</div><div class="v">${joined}<small>of ${school.students}</small></div>${kbar(joined, school.students)}<div class="d">${downloads.length} downloaded the app · ${Math.round(joined / Math.max(1, school.students) * 100)}% set up</div></div>
+        <div class="kpi">${ring(pct(t, q))}<div class="l">Tried first</div><div class="v">${pct(t, q) ?? none}<small>${q ? '%' : ''}</small></div><div class="d">across all classes, last 7 days</div></div>
+        <div class="kpi"><div class="l">AI questions</div><div class="v">${q || none}</div><div class="d">in live lessons, last 7 days</div></div>
         <div class="kpi"><div class="l">Teachers</div><div class="v">${teachersN}</div><div class="d">${cl.length} class${cl.length === 1 ? '' : 'es'}</div></div></div>
       ${setupSteps()}
       ${pending.length ? `<div class="card" id="pendCard" style="border-color:#E9C46A;background:#FFFBEF"><div class="ch"><h2>Classes waiting for your approval · ${pending.length}</h2>${pending.length > 1 ? '<button class="btn sm pri" id="apvAll">Approve all</button>' : '<span class="sub">Students can join once you approve</span>'}</div>
@@ -395,9 +418,9 @@ input,select,textarea{border-radius:10px!important}
       <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 16px"><div><h1 style="margin-bottom:2px">${esc(d.name)}</h1><div class="small muted">${esc(d.teacher || '')}${d.code && d.code !== '—' ? ` · code <span class="mono">${esc(d.code)}</span>` : ''}</div></div><span style="flex:1"></span>
         <select id="crange" style="border:1px solid var(--line2);border-radius:8px;padding:7px 10px;background:#fff">${[[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days']].map(([v, l]) => `<option value="${v}" ${v === classRange ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div class="stats">
-        <div class="kpi"><div class="l">Students</div><div class="v">${d.students}</div><div class="d">in this class</div></div>
+        <div class="kpi"><div class="l">Students</div><div class="v">${d.students}</div>${kbar(d.active48, d.students)}<div class="d">in this class · ${d.active48} active lately</div></div>
         <div class="kpi"><div class="l">Active in the last 48 h</div><div class="v">${d.active48}<small>/${d.students}</small></div><div class="d">Think First running on their Mac</div></div>
-        <div class="kpi"><div class="l">Tried first</div><div class="v">${p ?? '–'}<small>${p == null ? '' : '%'}</small></div><div class="d">of ${d.questions} AI questions</div></div>
+        <div class="kpi">${ring(p)}<div class="l">Tried first</div><div class="v">${p ?? none}<small>${p == null ? '' : '%'}</small></div><div class="d">of ${d.questions} AI questions</div></div>
         <div class="kpi"><div class="l">AI questions</div><div class="v">${d.questions}</div><div class="d">in live lessons</div></div></div>
       <div class="card"><div class="ch"><h2>Questions per day</h2><span class="sub"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ink);margin-right:4px"></i>tried first &nbsp; <i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#DCD2BE;margin-right:4px"></i>asked straight away</span></div>
         <div style="display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:6px">${d.days.map((x) => `<div title="${x.d}: ${x.t} of ${x.n} tried first" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><div style="height:${100 * (x.n - x.t) / mx}%;background:#DCD2BE;border-radius:3px 3px 0 0"></div><div style="height:${100 * x.t / mx}%;background:var(--ink);border-radius:${x.n - x.t ? 0 : '3px 3px'} 0 0"></div></div>`).join('')}</div>

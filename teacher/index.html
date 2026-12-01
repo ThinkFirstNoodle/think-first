@@ -222,6 +222,24 @@ tbody tr:last-child td{border-bottom:1.5px solid var(--line)!important}
 .btn{border-radius:10px!important}.btn.sm{border-radius:8px!important}
 input,select,textarea{border-radius:10px!important}
 .notice{border-radius:14px!important}
+
+/* ---- stat tiles ---- */
+.stats{display:grid!important;grid-template-columns:1.35fr 1fr 1fr 1fr!important;gap:12px!important;background:none!important;border:0!important;border-radius:0!important;margin:8px 0 22px!important}
+@media (max-width:900px){.stats{grid-template-columns:1fr 1fr!important}}
+.stats .kpi{position:relative;background:#fff;border:1.5px solid var(--line)!important;border-radius:20px;padding:18px 20px 18px!important;min-height:138px;display:flex;flex-direction:column;overflow:hidden}
+.stats .kpi .l{font:600 11px var(--sans)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)!important}
+.stats .kpi .v{font:500 44px/1 ui-serif,"New York",Georgia,serif!important;letter-spacing:-.025em!important;margin-top:14px!important}
+.stats .kpi .v small{font:600 15px var(--sans)!important;color:var(--ink3)!important;margin-left:4px!important;letter-spacing:0}
+.stats .kpi .d{margin-top:auto!important;padding-top:10px;font-size:12.5px!important;color:var(--ink3)!important}
+.stats .kpi:first-child{background:var(--ink);border-color:var(--ink)!important;color:#fff}
+.stats .kpi:first-child .l,.stats .kpi:first-child .d,.stats .kpi:first-child .v small{color:rgba(255,255,255,.62)!important}
+.stats .kpi:first-child::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--lime);opacity:.14}
+.ring{position:absolute;right:16px;top:16px;width:58px;height:58px}
+.kbar{height:7px;border-radius:6px;background:rgba(0,0,0,.07);margin-top:12px;overflow:hidden}
+.kbar i{display:block;height:100%;border-radius:6px;background:var(--ink)}
+.stats .kpi:first-child .kbar{background:rgba(255,255,255,.14)}.stats .kpi:first-child .kbar i{background:var(--lime)}
+.none{font:500 15px var(--sans);color:var(--ink3);letter-spacing:0}
+.stats .kpi:hover{border-color:var(--line2)!important}.stats .kpi:first-child:hover{border-color:var(--ink)!important}
 </style>
 </head>
 <body>
@@ -469,14 +487,19 @@ input,select,textarea{border-radius:10px!important}
   // Cards grouped by school, only when classes belong to more than one school.
   const groups = (list) => { const names = [...new Set(list.map((c) => schoolOf(c) || ''))]; if (names.length < 2) return list.length ? [[null, list]] : [];
     return names.sort((a, b) => (a === '') - (b === '') || a.localeCompare(b)).map((n) => [n, list.filter((c) => (schoolOf(c) || '') === n)]); };
+
+  // stat tiles: ring for %, bar for x of y
+  const ring = (p) => p == null ? '' : `<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" stroke-opacity=".1" stroke-width="3.6"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="${p < 40 ? '#D0503F' : p < 70 ? '#D3A21A' : '#3E9A5A'}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${(p * 0.974).toFixed(1)} 97.4" transform="rotate(-90 18 18)"/></svg>`;
+  const kbar = (n, d) => `<div class="kbar"><i style="width:${d ? Math.min(100, Math.round(n / d * 100)) : 0}%"></i></div>`;
+  const none = '<span class="none">No data yet</span>';
   function screenHome() {
     const q = view.q.trim().toLowerCase(), H = (c) => homeStats[c.id] || { students: 0, n: 0, tried: 0, live: false };
     const list = classes.filter((c) => !q || (c.name + ' ' + c.code).toLowerCase().includes(q)).sort((x, y) => H(y).live - H(x).live || x.name.localeCompare(y.name));
     const tot = classes.reduce((a, c) => ({ s: a.s + H(c).students, n: a.n + H(c).n, t: a.t + H(c).tried, l: a.l + (H(c).live ? 1 : 0) }), { s: 0, n: 0, t: 0, l: 0 });
     app.innerHTML = `${DEMO ? demoNote() : ''}<div class="home-h"><div><h1>Your classes</h1><div class="meta">${classes.length} class${classes.length === 1 ? '' : 'es'} · last 7 days</div></div><span class="sp"></span><button class="btn pri" id="homeNew">+ New class</button></div>
       <div class="stats">
-        <div class="kpi"><div class="l">Students</div><div class="v">${tot.s}</div><div class="d">across all classes</div></div>
-        <div class="kpi"><div class="l">Tried first</div><div class="v">${pct(tot.t, tot.n) ?? '–'}<small>${tot.n ? '%' : ''}</small></div><div class="d">of ${tot.n} AI questions</div></div>
+        <div class="kpi"><div class="l">Students</div><div class="v">${tot.s}</div>${kbar(tot.t, tot.n)}<div class="d">across ${classes.length} classes · bar shows tried first</div></div>
+        <div class="kpi">${ring(pct(tot.t, tot.n))}<div class="l">Tried first</div><div class="v">${pct(tot.t, tot.n) ?? none}<small>${tot.n ? '%' : ''}</small></div><div class="d">of ${tot.n} AI questions</div></div>
         <div class="kpi"><div class="l">AI questions</div><div class="v">${tot.n}</div><div class="d">in live lessons</div></div>
         <div class="kpi"><div class="l">Live now</div><div class="v">${tot.l}</div><div class="d">class${tot.l === 1 ? '' : 'es'} sharing right now</div></div></div>
       ${groups(list).map(([g, items]) => `${g != null ? `<h2 style="margin:18px 0 10px">${esc(g || 'No school')}</h2>` : ''}<div class="cgrid">${items.map((c) => { const h = H(c), p = pct(h.tried, h.n); return `<button class="ccard" data-open="${c.id}">
@@ -653,10 +676,10 @@ input,select,textarea{border-radius:10px!important}
 
     app.innerHTML = header(days) + moodCard(triedPct, prevPct, win.length, active.length, days) + `
       <div class="stats">
-        <div class="kpi"><div class="l">Tried first</div><div class="v">${triedPct ?? '–'}<small>${triedPct == null ? '' : '%'}</small></div><div class="d">${delta(triedPct, prevPct)}</div></div>
+        <div class="kpi">${ring(triedPct)}<div class="l">Tried first</div><div class="v">${triedPct ?? none}<small>${triedPct == null ? '' : '%'}</small></div><div class="d">${delta(triedPct, prevPct)}</div></div>
         <div class="kpi"><div class="l">Dependency on AI</div><div class="v">${avgDep ?? '–'}<small>/100</small></div><div class="d">${band(avgDep)[0]} · lower is better</div></div>
         <div class="kpi"><div class="l">AI questions</div><div class="v">${win.length}</div><div class="d">${(win.length / Math.max(1, active.length)).toFixed(1)} per student</div></div>
-        <div class="kpi"><div class="l">Active in the last 48 h</div><div class="v">${activeN}<small>/${active.length}</small></div><div class="d">Think First running on their Mac</div></div></div>
+        <div class="kpi"><div class="l">Active in the last 48 h</div><div class="v">${activeN}<small>of ${active.length}</small></div>${kbar(activeN, active.length)}<div class="d">Think First running on their Mac</div></div></div>
       <div class="grid k3">
         <div class="card"><div class="ch"><h2>Needs a nudge</h2><span class="sub">rarely tries first, or inactive</span></div><div class="list">${attention.map((r) => `<div class="li row" data-student="${r.m.student_id}" style="cursor:pointer">${avatar(r)}<div><b class="small">${esc(r.m.display_name)}</b><div class="small muted">${!r.m.last_seen || now - r.m.last_seen > 3 * DAY ? `inactive · ${ago(r.m.last_seen)}` : `${r.s.n} questions`}</div></div><span class="x">${!r.m.last_seen || now - r.m.last_seen > 3 * DAY ? '<span class="pill b-none">inactive</span>' : `<span class="pill b-bad">${r.s.triedPct ?? '–'}% tried first</span>`}</span></div>`).join('') || empty('🎉', 'Nobody right now', 'Everyone is trying first and active.')}</div></div>
         <div class="card"><div class="ch"><h2>Improving</h2><span class="sub">dependency vs last week</span></div><div class="list">${improved.map((r) => `<div class="li row" data-student="${r.m.student_id}" style="cursor:pointer">${avatar(r)}<div><b class="small">${esc(r.m.display_name)}</b><div class="small muted">${r.s.depPrev} → ${r.s.dep}</div></div><span class="x"><span class="pill b-good">−${r.s.depPrev - r.s.dep}</span></span></div>`).join('') || empty('📈', 'Not enough history yet', 'Shows up after a week of use.')}</div></div>
