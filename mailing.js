@@ -128,7 +128,7 @@
       if (get().joined) spot.querySelector('.ml-f').outerHTML = '<div class="ml-ok"><b>✓</b>You’re on the list. Thanks!</div>';
       else wire(spot.querySelector('form'));
     }
-    var foot = document.querySelector('footer');
+    var foot = document.getElementById('uc') ? null : document.querySelector('footer');
     if (!spot && foot && !document.querySelector('.ml')) {
       var s = document.createElement('section'); s.className = 'ml'; s.id = 'mailing';
       s.innerHTML = '<div class="ml-card"><div class="ml-dog"><img src="/email/noodle-happy.png" alt=""></div>' +
@@ -137,7 +137,7 @@
       if (get().joined) s.querySelector('.ml-f').outerHTML = '<div class="ml-ok"><b>✓</b>You’re on the list. Thanks!</div>';
       else wire(s.querySelector('form'));
     }
-    if (!/[?&]nopopup/.test(location.search)) schedule();
+    if (!/[?&]nopopup/.test(location.search) && !document.getElementById('uc')) schedule();
   }
   window.TFMailingPopup = popup; // for testing: TFMailingPopup()
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
