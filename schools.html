@@ -782,6 +782,23 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
 .tfv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .watch-link{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1.5px solid currentColor;padding-bottom:1px}
 </style>
+<style>
+.tfv-wrap{display:grid;grid-template-columns:1fr;gap:16px;width:min(1360px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%);margin:26px 0 0;align-items:center}
+@media (max-width:700px){.tfv .play{width:52px;height:52px;left:14px;bottom:14px}.tfv .play svg{width:22px}.tfv .cap{display:none}}
+.tfv-wrap .tfv{margin:0}
+.tfv.on::after{display:none}
+.tfv-side{text-align:left}
+.tfv-side .k{display:block;font:700 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+.tfv-side b{display:block;font-size:26px;line-height:1.12;letter-spacing:-.02em;color:var(--ink)}
+.tfv-side span:not(.k){display:block;margin-top:8px;color:var(--ink2);font-size:15px;line-height:1.45}
+.tfv-go{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:#CFDD3C;color:#1D1D1F;border:2px solid #1D1D1F;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none}
+.tfv-go i{font-style:normal;display:inline-block;animation:tfvb 1.4s ease-in-out infinite}
+@keyframes tfvb{50%{transform:translateY(4px)}}
+.tfv-side.l{display:none}
+@media (min-width:1180px){.tfv-wrap{grid-template-columns:200px minmax(0,900px) 200px;gap:32px}.tfv-side.l{display:block;text-align:right}}
+@media (max-width:1179px){.tfv-side.r{text-align:center}.tfv-side.r b,.tfv-side.r span:not(.k){display:none}.tfv-side.r .k{display:none}}
+@media (prefers-reduced-motion:reduce){.tfv-go i{animation:none}}
+</style>
 </head>
 <body class="sp-page">
 <header id="top">
@@ -800,7 +817,11 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
       <h2>Think First, <em>for the classroom</em>.</h2>
       <p class="lede">A separate edition for classes. Students keep Noodle, and their teacher sees how the class uses AI: who tries first, and in which subjects. Only numbers are shared, never the questions or answers.</p>
       <p class="wip">✅ <b>Think First for Schools</b> · $225 / school / year · ready for your school</p>
-      <button class="tfv" type="button" aria-label="Play the 1-minute Think First for Schools video" style="background-image:url(img/schools-video.jpg)" onclick="this.innerHTML='<iframe src=&quot;https://www.youtube-nocookie.com/embed/6xaageFa-WU?autoplay=1&amp;rel=0&quot; title=&quot;Think First for Schools in 1 minute&quot; allow=&quot;autoplay; encrypted-media; picture-in-picture&quot; allowfullscreen></iframe>';this.onclick=null"><span class="play"><svg width="34" viewBox="0 0 24 24" fill="#1F1B16"><path d="M8 5v14l11-7z"/></svg></span><span class="cap">▶ Think First for Schools in 1 minute</span></button>
+      <div class="tfv-wrap">
+        <aside class="tfv-side l"><span class="k">1-minute overview</span><b>See it in <em>a class</em></b><span>How Noodle helps students try first, and what teachers see live.</span></aside>
+  <button class="tfv" type="button" aria-label="Play the 1-minute Think First for Schools video" style="background-image:url(img/schools-video.jpg)" onclick="this.innerHTML='<iframe src=&quot;https://www.youtube-nocookie.com/embed/6xaageFa-WU?autoplay=1&amp;rel=0&quot; title=&quot;Think First for Schools in 1 minute&quot; allow=&quot;autoplay; encrypted-media; picture-in-picture&quot; allowfullscreen></iframe>';this.onclick=null;this.classList.add('on')"><span class="play"><svg width="34" viewBox="0 0 24 24" fill="#1F1B16"><path d="M8 5v14l11-7z"/></svg></span><span class="cap">▶ Think First for Schools in 1 minute</span></button>
+        <aside class="tfv-side r"><span class="k">Free pilot</span><b>Try it with <em>one class</em></b><span>Next semester. Set up in 10 minutes.</span><a class="tfv-go" href="#pricing">Scroll to apply <i>↓</i></a></aside>
+      </div>
     </div>
     <div class="plan" id="pricing" style="margin:28px auto 56px">
       <p class="eyebrow">School plan</p>
