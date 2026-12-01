@@ -112,7 +112,7 @@ th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--in
   const today = () => new Date(new Date().toDateString());
   const daysLeft = (d) => Math.round((new Date(d + 'T00:00:00') - today()) / 864e5);
   const PRICE = 225, HB = 'Think-First-Owner-Handbook.pdf', HBH = 'Think-First-Owner-Handbook.html';
-  let schools = [], enquiries = [], tab = ({ '#enquiries': 'enq', '#activate': 'new' })[location.hash] || 'schools', enqView = 'new', q = '', sortBy = 'renew', sortDir = 1;
+  let mailing = [], schools = [], enquiries = [], tab = ({ '#enquiries': 'enq', '#activate': 'new', '#mailing': 'mail' })[location.hash] || 'schools', enqView = 'new', q = '', sortBy = 'renew', sortDir = 1;
   const isNew = (q) => !q.done_at;
 
   function status(s) {
@@ -131,12 +131,14 @@ th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--in
         { id: 'b', name: 'Pilot School', students: 40, paid_until: '2026-12-20', email_domain: null, created_at: '2026-11-20', suspended: false, notes: 'Free pilot', admins: 'me@gmail.com', teachers: 1, classes: 1, members: 22, downloads: 25, link_token: 'p1l0tsch00l1', link_open: false, last_download: '2026-11-25' },
         { id: 'c', name: 'Hanbit Middle School', students: 120, paid_until: '2027-11-10', email_domain: 'hanbit.kr', created_at: '2026-11-10', suspended: false, notes: '', admins: 'choi@hanbit.kr', teachers: 0, classes: 0, members: 0, downloads: 0, link_token: 'h4nb1tm1ddl3', link_open: true, last_download: null },
       ];
+      mailing = [{ email: 'jisoo.park@gmail.com', source: 'index', created_at: '2026-11-30T09:00:00Z', unsubscribed_at: null }, { email: 'mr.lee@school.kr', source: 'families', created_at: '2026-11-27T09:00:00Z', unsubscribed_at: null }];
       enquiries = [{ id: 1, created_at: '2026-11-29T10:00:00Z', school: 'Seoul Global Academy', name: 'Ms. Lee', role: 'Head of department', email: 'lee@sga.kr', place: 'Seoul', students: '180', message: 'We use MacBooks in grades 10-12.' }];
       return;
     }
     const [s, e] = await Promise.all([sb.rpc('owner_schools'), sb.from('school_inquiries').select('*').order('created_at', { ascending: false }).limit(500)]);
     if (s.error) throw s.error; schools = s.data;
     enquiries = e.error ? [] : e.data;
+    const ml = await sb.rpc('owner_mailing_list'); mailing = ml.error ? [] : ml.data; // needs migration 020
   }
 
   const mailAdmins = (s, subj) => (s.admins ? `<a class="btn sm" href="mailto:${esc(s.admins)}?subject=${encodeURIComponent(subj)}">Email admin</a>` : '');
@@ -173,12 +175,12 @@ th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--in
         <div class="kpi"><div class="l">Students in classes</div><div class="v">${a.reduce((x, s) => x + +s.members, 0).toLocaleString()}</div><div class="d">${a.reduce((x, s) => x + +s.teachers, 0)} teachers · ${a.reduce((x, s) => x + +s.classes, 0)} classes</div></div></div>
       <div class="sect"><h2>Needs you</h2><span class="sub">worked out from your schools and enquiries</span></div>
       <div class="inbox">${items.length ? items.map((x, i) => `<div class="it ${x.tone || ''}"><span class="mk"></span><div class="tx"><b>${x.t}</b><div>${x.d}</div></div><div class="ac">${x.a}</div></div>`).join('') : '<div class="clear">All clear. New enquiries, renewals and schools that are stuck show up here.</div>'}</div>
-      <div class="tabs"><button data-t="schools" aria-pressed="${tab === 'schools'}">Schools<span class="n">${schools.length}</span></button><button data-t="enq" aria-pressed="${tab === 'enq'}">Enquiries<span class="n">${enquiries.filter(isNew).length}</span></button><button data-t="new" aria-pressed="${tab === 'new'}">Activate a school</button></div>
+      <div class="tabs"><button data-t="schools" aria-pressed="${tab === 'schools'}">Schools<span class="n">${schools.length}</span></button><button data-t="enq" aria-pressed="${tab === 'enq'}">Enquiries<span class="n">${enquiries.filter(isNew).length}</span></button><button data-t="mail" aria-pressed="${tab === 'mail'}">Mailing list<span class="n">${mailing.filter((m) => !m.unsubscribed_at).length}</span></button><button data-t="new" aria-pressed="${tab === 'new'}">Activate a school</button></div>
       <div id="pane"></div>
       <div class="hbs">📘 <b>Owner's Handbook</b><span class="small muted">only you can open it</span><span style="flex:1"></span>
         <button class="btn sm pri" id="hbView">Read</button><button class="btn sm" id="hbDl">Download PDF</button><label class="btn sm" style="cursor:pointer">Upload new version<input type="file" id="hbUp" accept="application/pdf,text/html,.html" hidden></label></div>`;
     app.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { const [k, v] = b.dataset.go.split(':'); if (k === 'enq') { tab = 'enq'; enqView = 'new'; draw(); $('pane').scrollIntoView({ behavior: 'smooth' }); } else openSchool(schools.find((x) => x.id === v)); }));
-    app.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; history.replaceState(null, '', { schools: '#', enq: '#enquiries', new: '#activate' }[tab]); draw(); $('pane').scrollIntoView({ block: 'nearest' }); }));
+    app.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; history.replaceState(null, '', { schools: '#', enq: '#enquiries', new: '#activate', mail: '#mailing' }[tab]); draw(); $('pane').scrollIntoView({ block: 'nearest' }); }));
     $('hbView').onclick = async () => {
       if (DEMO) return toast('Sample mode: sign in to read your handbook');
       const h = await sb.storage.from('owner').download(HBH);
@@ -204,7 +206,7 @@ th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--in
       const { error } = await sb.storage.from('owner').upload(isHtml ? HBH : HB, f, { upsert: true, contentType: isHtml ? 'text/html' : 'application/pdf' });
       toast(error ? error.message : 'Handbook uploaded');
     };
-    ({ schools: paneSchools, enq: paneEnq, new: () => paneNew() })[tab]();
+    ({ schools: paneSchools, enq: paneEnq, mail: paneMail, new: () => paneNew() })[tab]();
   }
 
   function paneSchools() {
@@ -275,6 +277,22 @@ th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--in
   // fresh numbers when you come back to the tab (not while a form or school is open)
   let lastLoad = Date.now();
   window.addEventListener('focus', async () => { if (DEMO || !schools.length || Date.now() - lastLoad < 60000 || $('modal').classList.contains('on') || tab === 'new' || !document.querySelector('.stats')) return; lastLoad = Date.now(); try { await load(); draw(); } catch (e) {} });
+
+  function paneMail() {
+    const on = mailing.filter((m) => !m.unsubscribed_at), wk = on.filter((m) => Date.now() - Date.parse(m.created_at) < 7 * 864e5).length;
+    $('pane').innerHTML = `<div class="tbar"><span class="small muted">${on.length} on the list · ${wk} joined this week · from the "Get Noodle news" box on trythinkfirst.com</span><span style="flex:1"></span>
+        <button class="btn sm" id="mlCopy" ${on.length ? '' : 'disabled'}>Copy emails</button><button class="btn sm" id="mlCsv" ${mailing.length ? '' : 'disabled'}>Export CSV</button></div>
+      <div class="card" style="padding:4px 6px 0">${mailing.length ? `<table><thead><tr><th>Email</th><th>Joined from</th><th>Date</th><th></th></tr></thead><tbody>
+        ${mailing.map((m, i) => `<tr><td><b>${esc(m.email)}</b></td><td class="small">${esc(m.source || '–')}</td><td class="small">${fmt(m.created_at)}</td>
+          <td class="num">${m.unsubscribed_at ? '<span class="small muted">Removed</span>' : `<button class="btn sm danger" data-unsub="${i}">Remove</button>`}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="muted" style="padding:14px">Nobody yet. People join from the "Get Noodle news" box at the bottom of the website.</p>'}</div>`;
+    if ($('mlCopy')) $('mlCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(on.map((m) => m.email).join(', ')); toast(`Copied ${on.length} emails. Paste them into BCC.`); };
+    if ($('mlCsv')) $('mlCsv').onclick = () => { const csv = [['Email', 'Joined from', 'Joined', 'Removed'], ...mailing.map((m) => [m.email, m.source, m.created_at, m.unsubscribed_at || ''])].map((r) => r.map((v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = `think-first-mailing-list-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); };
+    $('pane').querySelectorAll('[data-unsub]').forEach((b) => (b.onclick = async () => { const m = mailing[+b.dataset.unsub]; if (!confirm(`Remove ${m.email} from the mailing list?`)) return;
+      if (!DEMO) { const { error } = await sb.rpc('owner_unsubscribe', { p_email: m.email }); if (error) return toast(error.message); }
+      m.unsubscribed_at = new Date().toISOString(); toast('Removed'); draw(); }));
+  }
 
   function paneEnq() {
     const nNew = enquiries.filter(isNew).length, list = enquiries.filter((q) => (enqView === 'new') === isNew(q));

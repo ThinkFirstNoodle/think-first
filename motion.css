@@ -1,0 +1,12 @@
+/* Button animations for the public pages: lift on hover, press on click, ripple, glowing focus ring. */
+button:not(:disabled),.btn,a.mas,.schools-cta,.cta a,a[class*="btn"],a[class*="pill"],input[type=submit]{transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,filter .2s ease,background-color .2s,color .2s!important}
+button:not(:disabled):hover,.btn:hover,a.mas:hover,.schools-cta:hover,.cta a:hover,a[class*="btn"]:hover,a[class*="pill"]:hover{transform:translateY(-2px)}
+button:not(:disabled):active,.btn:active,a.mas:active,.schools-cta:active,.cta a:active,a[class*="btn"]:active,a[class*="pill"]:active{transform:translateY(0) scale(.95)!important;transition-duration:.08s!important}
+a.mas:hover img,.schools-cta:hover{filter:brightness(1.05)}
+nav a{transition:transform .2s,color .2s,background-color .2s}nav a:hover{transform:translateY(-1px)}
+footer a{transition:color .2s,letter-spacing .25s}footer a:hover{letter-spacing:.01em}
+:focus-visible{outline:none!important;box-shadow:0 0 0 3px rgba(207,221,60,.9),0 0 0 7px rgba(207,221,60,.25)!important;animation:tfFocus 1.6s ease-in-out infinite;border-radius:10px}
+@keyframes tfFocus{50%{box-shadow:0 0 0 3px rgba(207,221,60,.9),0 0 0 10px rgba(207,221,60,.12)}}
+.tf-rip{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:tfRip .55s ease-out forwards;pointer-events:none}
+@keyframes tfRip{to{transform:scale(4);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

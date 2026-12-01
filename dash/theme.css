@@ -225,3 +225,16 @@ html body .it .mk{background:var(--g7)}
 html body .clear{background:#fff;border:1px dashed var(--line2)!important;border-radius:18px;padding:16px!important}
 html body .tbar input{border-radius:999px!important;border:1px solid var(--line2)!important}
 html body .hbs{border-top:0!important;background:#fff;border-radius:18px;padding:12px 16px!important}
+
+/* every button moves: lift on hover, press on click, glowing focus ring, icons nudge */
+html body button:not(:disabled):not(.cls),html body .btn,html body a.sub,html body .nav a{transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background-color .2s,color .2s,border-color .2s}
+html body button:not(:disabled):not(.cls):hover,html body .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(13,58,50,.45)!important}
+html body button:not(:disabled):not(.cls):active,html body .btn:active{transform:translateY(0) scale(.94)!important;transition-duration:.08s}
+html body .cls:active{transform:scale(.97)!important}
+html body a.sub:hover{transform:translateX(3px)}
+html body.rail .nav a:hover svg{animation:tfWiggle .5s ease}
+@keyframes tfWiggle{30%{transform:rotate(-12deg) scale(1.1)}60%{transform:rotate(8deg)}}
+html body :focus-visible{outline:none!important;box-shadow:0 0 0 3px var(--mint),0 0 0 7px rgba(169,227,204,.3)!important;animation:tfFocus 1.6s ease-in-out infinite}
+@keyframes tfFocus{50%{box-shadow:0 0 0 3px var(--mint),0 0 0 11px rgba(169,227,204,.12)}}
+html body .btn:disabled{animation:none}
+html body input[type=checkbox]{transition:transform .15s}html body input[type=checkbox]:active{transform:scale(.85)}
