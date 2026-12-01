@@ -36,3 +36,4 @@ html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes)::after{con
 html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes) em{color:#A9E3CC}
 html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes) a:not([class]){color:#A9E3CC}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]) :is(#compare,#privacy,#changes,#get,body:has(#schools) main section:nth-of-type(2)){background:none;--ink:#F5F5F7;margin:0 auto!important;padding:revert!important;width:auto;border-radius:0}}
+html:not([data-theme=dark]) #get{min-height:0!important;height:auto!important;padding:72px clamp(20px,4vw,56px)!important;display:block!important}
