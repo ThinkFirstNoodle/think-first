@@ -172,6 +172,31 @@ svg text{font-family:var(--sans)}
 .livebadge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--good);background:#E3EFE2;border-radius:999px;padding:2px 8px}
 .livebadge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--good)}
 .hbars .r{display:grid;grid-template-columns:150px 1fr 90px;gap:12px;align-items:center;margin:9px 0}
+
+/* ---- look: paper ledger, less "app template" ---- */
+:root{--card:#FCFAF5;--line:#E4DCCB}
+body{font-feature-settings:"tnum" 1}
+h1{font-family:ui-serif,"New York",Georgia,serif!important;font-weight:600!important;font-size:34px!important;letter-spacing:-.015em!important}
+.card{border-radius:6px!important;box-shadow:none!important}
+.stats{background:none!important;border:0!important;border-radius:0!important;border-top:2px solid var(--ink)!important;border-bottom:1px solid var(--line2)!important;margin-bottom:22px!important}
+.kpi{padding:14px 18px 16px!important}.kpi:first-child{padding-left:2px!important}
+.kpi .l{font:600 11px var(--sans)!important;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)!important}
+.kpi .v{font-family:ui-serif,"New York",Georgia,serif!important;font-weight:500!important;font-size:40px!important;letter-spacing:-.02em!important}
+.kpi .d{font-size:12px!important}
+h2{letter-spacing:-.01em}
+.ch .sub,.sub{font-size:12px}
+table th{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--ink3)}
+.btn{border-radius:6px!important}
+.notice{border-radius:6px!important}
+
+.cls{border-radius:5px!important;position:relative}
+.cls[aria-current=true]{background:#ECE5D5!important;color:var(--ink)!important}
+.cls[aria-current=true]::before{content:"";position:absolute;left:-14px;top:6px;bottom:6px;width:3px;background:var(--ink);border-radius:0 2px 2px 0}
+.ccard{border-radius:6px!important;padding:16px 16px 14px!important}
+.ccard:hover{transform:none!important;border-color:var(--ink)!important}
+.ccard .nums b{font-family:ui-serif,"New York",Georgia,serif!important;font-weight:500!important;font-size:24px!important}
+.ccard .nums{border-top:1px dashed var(--line2)!important}
+.side h6{letter-spacing:.08em}
 </style>
 </head>
 <body>
