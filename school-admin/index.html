@@ -231,6 +231,18 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
   const allClasses = () => staff.flatMap((t) => t.classes.map((c) => ({ ...c, t: t.name || t.email })));
   const triedCol = (p) => (p == null ? '<span class="muted small">–</span>' : `<span class="bar"><i style="width:${p}%;background:${p < 40 ? 'var(--bad)' : p < 70 ? 'var(--warn)' : 'var(--good)'}"></i></span><span class="mono small">${p}%</span>`);
 
+  function setupSteps() {
+    const tN = staff.filter((x) => x.role === 'teacher').length, cN = allClasses().length;
+    const steps = [
+      [!!(link && link.open && downloads.length), 'Share the student download link', '#download', downloads.length ? `${downloads.length} downloaded` : 'Copy the link or a ready message on Student download'],
+      [tN > 0, 'Invite your teachers', '#teachers', tN ? `${tN} invited` : 'Paste their emails, all at once'],
+      [cN > 0 && !pending.length, 'Approve teachers\' classes', '#overview', pending.length ? `${pending.length} waiting below` : cN ? `${cN} approved` : 'Teachers make classes; you get an email to approve'],
+      [downloads.some((d) => d.joined), 'Students join their classes', '#download', downloads.filter((d) => d.joined).length + ' joined so far'],
+    ];
+    const done = steps.filter((x) => x[0]).length; if (done === steps.length) return '';
+    return `<div class="card"><div class="ch"><h2>Getting started · ${done} of ${steps.length}</h2><span class="sub">This disappears when everything's done</span></div>
+      ${steps.map(([ok, t, href, d], i) => `<a href="${href}" style="display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit"><span style="width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;${ok ? 'background:var(--good);color:#fff' : 'border:1.5px solid var(--line2);color:var(--ink3)'}">${ok ? '✓' : i + 1}</span><span style="flex:1"><b style="${ok ? 'text-decoration:line-through;opacity:.55' : ''}">${t}</b><span class="small muted" style="display:block">${d}</span></span>${ok ? '' : '<span class="muted">&rarr;</span>'}</a>`).join('')}</div>`;
+  }
   function overview() {
     const cl = allClasses(), q = cl.reduce((a, c) => a + c.questions, 0), t = cl.reduce((a, c) => a + c.tried, 0), joined = downloads.filter((d) => d.joined).length;
     const teachersN = staff.filter((x) => x.classes.length).length;
@@ -240,6 +252,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
         <div class="kpi"><div class="l">Tried first</div><div class="v">${pct(t, q) ?? '–'}<small>${q ? '%' : ''}</small></div><div class="d">across all classes, last 7 days</div></div>
         <div class="kpi"><div class="l">AI questions</div><div class="v">${q}</div><div class="d">in live lessons, last 7 days</div></div>
         <div class="kpi"><div class="l">Teachers</div><div class="v">${teachersN}</div><div class="d">${cl.length} class${cl.length === 1 ? '' : 'es'}</div></div></div>
+      ${setupSteps()}
       ${pending.length ? `<div class="card" id="pendCard" style="border-color:#E9C46A;background:#FFFBEF"><div class="ch"><h2>Classes waiting for your approval · ${pending.length}</h2>${pending.length > 1 ? '<button class="btn sm pri" id="apvAll">Approve all</button>' : '<span class="sub">Students can join once you approve</span>'}</div>
         ${pending.map((c) => `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)"><div style="flex:1;min-width:180px"><b>${esc(c.class_name)}</b><div class="small muted">${esc(c.teacher_name || '')} · ${esc(c.teacher_email)} · ${new Date(c.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</div></div><button class="btn sm pri" data-apv="${esc(c.class_id)}" data-ok="1">Approve</button><button class="btn sm danger" data-apv="${esc(c.class_id)}" data-ok="0">Decline</button></div>`).join('')}</div>` : ''}
       <div class="grid k2">
@@ -319,7 +332,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     const chip = (c) => `<span class="cchip ${c.joined ? 'in' : ''}" title="${c.joined ? 'Joined this class' : c.emailed ? 'Emailed the code, not joined yet' : 'Email waiting to be sent'}">${esc(c.name)} <i>${c.joined ? '✓ joined' : c.emailed ? 'emailed' : 'email waiting'}</i></span>`;
     app.innerHTML = `${note()}<h1>Student download</h1><p class="lede">Share this private link with your students. It only works for ${esc(school.name)}. Each student types their name, student ID number and school email before downloading, so you can see who has it. Then put them into classes: each student is emailed their class code.</p>
       <div class="card"><div class="ch"><h2>Your private link</h2><span class="sub">${link ? 'made ' + fmtDate(link.created_at) : ''}</span></div>
-        <div class="link"><input id="lk" readonly value="${esc(url)}"><button class="btn pri" id="cpy" ${link && link.open ? '' : 'disabled'}>Copy link</button><button class="btn" id="newl">Make a new link</button></div>
+        <div class="link"><input id="lk" readonly value="${esc(url)}"><button class="btn pri" id="cpy" ${link && link.open ? '' : 'disabled'}>Copy link</button><button class="btn" id="cpyMsg" ${link && link.open ? '' : 'disabled'} title="A ready-to-send message for students">Copy message</button><button class="btn" id="newl">Make a new link</button></div>
         ${link ? `<div class="state ${link.open ? 'open' : 'closed'}"><div class="tx">${link.open ? `<b>Link is open</b><span>Students can download the app with it.</span>` : `<b>Link is closed</b><span>Closed ${link.closed_at ? fmtDate(link.closed_at) : ''}. Nobody can download with it until you open it again. Students who have the app keep it.</span>`}</div>
           <span class="small muted">${link.open ? 'Open' : 'Closed'}</span><button class="switch" id="sw" role="switch" aria-checked="${link.open}" aria-label="Link open"></button></div>` : ''}
         <p class="small muted" style="margin:12px 0 0">${school.email_domain ? `Only school emails ending in <b>@${esc(school.email_domain)}</b> are accepted. ` : ''}Close the link once everyone has the app. If it gets shared outside your school, make a new link: the old one stops working straight away.</p></div>
@@ -338,6 +351,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
       <p class="small muted">"✓ joined" means a student with the same name joined that class in the app. Students type their first name and last initial when joining, which still matches.</p>`;
     $('show').value = filt.show;
     $('cpy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); toast('Link copied'); };
+    $('cpyMsg').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(`Hi everyone,\n\n${school.name} uses Think First, a Mac app that helps you think before asking AI.\n\n1. Open this link on your Mac: ${url}\n2. Type your name, student ID number and school email, then download the app.\n3. Open it and follow Noodle's setup guide.\n4. Join your class with the code your teacher gives you.\n\nYour questions and the AI's answers never leave your Mac. Teachers only see numbers.`); toast('Message copied. Paste it into an email or your class page.'); };
     if ($('sw')) $('sw').onclick = async () => {
       const open = !link.open;
       if (!DEMO) { const { error } = await sb.rpc('set_school_link_open', { s: school.id, is_open: open }); if (error) return toast(error.message); }
@@ -390,13 +404,13 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     app.innerHTML = `${note()}<h1>Teachers &amp; admins</h1><p class="lede">Teachers sign in to the Teacher Dashboard with their school email, make classes and share the class code with students. Invite them here so their classes count toward ${esc(school.name)}.</p>
       <div class="card"><div class="ch"><h2>Invite a teacher</h2></div><div class="inv"><input id="ie" type="text" placeholder="teacher@${esc(school.email_domain || 'your-school.edu')}"><button class="btn pri" id="ib">Send invite</button></div>
         <p class="small muted" style="margin:8px 0 0">They get an email with a sign-in link and the teacher guide. They must sign in with this same address. You can paste several emails at once.</p></div>
-      <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Teachers</h2><span class="sub">${teachersOnly.length}</span></div>
+      <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0;gap:8px;flex-wrap:wrap"><h2>Teachers</h2><span class="sub">${teachersOnly.length}</span>${teachersOnly.length ? `<span style="margin-left:auto;display:flex;gap:6px"><a class="btn sm" href="mailto:?bcc=${encodeURIComponent(teachersOnly.map((t) => t.email).join(','))}">Email all teachers</a><button class="btn sm" id="cpT">Copy emails</button></span>` : ''}</div>
         ${teachersOnly.length ? `<table><thead><tr><th>Teacher</th><th>Classes</th><th class="num">Students</th><th>Status</th><th></th></tr></thead><tbody>
         ${teachersOnly.map((t) => `<tr><td><span class="av">${esc(initials(t.name || t.email))}</span><b>${esc(t.name || t.email.split('@')[0])}</b><div class="small muted" style="margin-left:40px">${esc(t.email)}</div></td>
           <td>${t.classes.map((c) => `<div class="small"><a href="#class/${encodeURIComponent(c.id || c.name)}">${esc(c.name)}</a></div>`).join('') || '<span class="small muted">None yet</span>'}</td>
           <td class="num mono">${t.classes.reduce((a, c) => a + c.students, 0)}</td>
           <td class="small">${t.classes.length ? '<span class="dot good">Teaching</span>' : '<span class="dot warn">Invited · no classes yet</span>'}</td>
-          <td class="num"><button class="btn sm danger" data-rm="${esc(t.email)}">Remove</button></td></tr>`).join('')}
+          <td class="num" style="white-space:nowrap">${t.classes.length ? '' : `<button class="btn sm" data-nudge="${esc(t.email)}" title="Copy a reminder to send them">Copy reminder</button> `}<button class="btn sm danger" data-rm="${esc(t.email)}">Remove</button></td></tr>`).join('')}
         </tbody></table>` : '<p class="muted small" style="padding:0 14px 16px">No teachers yet. Invite them above.</p>'}</div>
       <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>School admins</h2><span class="sub">manage the plan, link, teachers and students</span></div>
         <table><tbody>${admins.map((t) => `<tr><td><span class="av">${esc(initials(t.name || t.email))}</span><b>${esc(t.name || t.email.split('@')[0])}</b>${t.email === me ? ' <span class="small muted">(you)</span>' : ''}<div class="small muted" style="margin-left:40px">${esc(t.email)}</div></td>
@@ -416,6 +430,8 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     };
     $('ie').onkeydown = (e) => { if (e.key === 'Enter') $('ib').click(); };
     $('ie').onpaste = (e) => { const t = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\r\n]/.test(t)) return; e.preventDefault(); const el = e.target, v = el.value, a = el.selectionStart, b = el.selectionEnd, ins = t.split(/[\r\n]+/).map((x) => x.trim()).filter(Boolean).join(', '); el.value = v.slice(0, a) + ins + v.slice(b); };
+    if ($('cpT')) $('cpT').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(teachersOnly.map((t) => t.email).join(', ')); toast(`Copied ${teachersOnly.length} emails`); };
+    app.querySelectorAll('[data-nudge]').forEach((b) => (b.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(`Hi,\n\nYou're set up as a teacher at ${school.name} on Think First. To start:\n\n1. Go to https://trythinkfirst.com/teacher/ and sign in with ${b.dataset.nudge} (Google or an email link).\n2. Click + New, name your class and pick ${school.name}. I'll approve it.\n3. Share the 6-letter class code with your students.\n\nTeacher guide: https://trythinkfirst.com/school-guide/#teachers`); toast('Reminder copied. Paste it into an email.'); }));
     app.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = async () => {
       const e = b.dataset.rm; if (!confirm(`Remove ${e}? Their classes stay with them, but no longer count toward your school.`)) return;
       if (!DEMO) { const { error } = await sb.rpc('admin_remove_teacher', { s: school.id, p_email: e }); if (error) return toast(error.message); }

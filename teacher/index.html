@@ -504,6 +504,7 @@ svg text{font-family:var(--sans)}
   $('projX').onclick = () => $('proj').classList.remove('on');
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('proj').classList.remove('on'); });
   const copyCode = () => { navigator.clipboard && navigator.clipboard.writeText(cur.code); toast(`Copied ${cur.code}`); };
+  const copyMsg = () => { navigator.clipboard && navigator.clipboard.writeText(`Join ${cur.name} on Think First:\n\n1. Install Think First for Schools on your Mac (use the link from ${schoolOf(cur) || 'our school'}).\n2. Click Noodle in the menu bar > Open Think First > Class.\n3. Type the code ${cur.code} and your name (first name + last initial), tick to agree and click Join class.\n\nOnly numbers are shared, and only while class is live. Your questions and the AI's answers stay on your Mac.`); toast('Message for students copied'); };
 
   function header(days) {
     const active = members.filter((m) => !m.left_at);
@@ -521,11 +522,11 @@ svg text{font-family:var(--sans)}
     const apvNote = cur.approval === 'pending' ? `<div class="notice" style="border-style:solid;border-color:#E9C46A;background:#FFF8E1;color:#5C4400"><b>Waiting for approval.</b> Your school admin got an email to approve <b>${esc(cur.name)}</b>. Students can join once it's approved. This page updates by itself. <a href="#" id="reApv">Check now</a></div>`
       : cur.approval === 'declined' ? `<div class="notice" style="border-style:solid;border-color:#E8A39A;background:#FDF0EE;color:#7A2418"><b>Your school admin didn't approve this class.</b> Students can't join it. Ask your admin, move it to another school, or <a href="#" id="delDecl">delete it</a>.</div>` : '';
     return `${DEMO ? demoNote() : ''}${pickSchool}${apvNote}<div class="hero">${clsIcon(cur, true)}<div class="t"><h1>${esc(cur.name)} <button class="btn sm ghost" id="editc" title="Rename, change icon or delete">Edit</button></h1>
-      <div class="meta">${schoolOf(cur) ? `<span style="display:inline-flex;align-items:center;gap:6px;background:var(--lime);color:var(--ink);border-radius:8px;padding:5px 10px;font-weight:650;font-size:14px">🏫 ${esc(schoolOf(cur))}</span>` : (mySchools.length ? '<span class="small muted">No school · set it in Edit</span>' : '')}<span class="chip">${esc(cur.code)}<button id="cp">Copy</button></span><span>${active.length} student${active.length === 1 ? '' : 's'}</span><span>·</span><button class="btn sm" id="proj1">Show code</button></div></div>
+      <div class="meta">${schoolOf(cur) ? `<span style="display:inline-flex;align-items:center;gap:6px;background:var(--lime);color:var(--ink);border-radius:8px;padding:5px 10px;font-weight:650;font-size:14px">🏫 ${esc(schoolOf(cur))}</span>` : (mySchools.length ? '<span class="small muted">No school · set it in Edit</span>' : '')}<span class="chip">${esc(cur.code)}<button id="cp">Copy</button></span><span>${active.length} student${active.length === 1 ? '' : 's'}</span><span>·</span><button class="btn sm" id="proj1">Show code</button><button class="btn sm" id="cm1" title="Copy a ready-to-send join message">Copy join message</button></div></div>
       ${active.length ? `<div class="seg">${[7, 14, 30].map((d) => `<button data-range="${d}" aria-pressed="${days === d}">${d} days</button>`).join('')}</div><button class="btn" id="csv">Export CSV</button>` : ''}</div>${liveBar}`;
   }
   function wireHeader() {
-    $('cp').onclick = copyCode; $('proj1').onclick = showCode; $('editc').onclick = openEdit;
+    $('cp').onclick = copyCode; $('proj1').onclick = showCode; $('cm1').onclick = copyMsg; $('editc').onclick = openEdit;
     if ($('delDecl')) $('delDecl').onclick = (e) => { e.preventDefault(); openEdit(); $('edel').focus(); };
     if ($('reApv')) $('reApv').onclick = async (e) => { e.preventDefault(); const { data } = await sb.from('classes').select('approval').eq('id', cur.id).single(); if (data) { cur.approval = data.approval; const c = classes.find((x) => x.id === cur.id); if (c) c.approval = data.approval; } toast(cur.approval === 'approved' ? 'Approved! Students can join now.' : cur.approval === 'declined' ? 'Not approved' : 'Still waiting'); drawSide(); screenClass(); };
     if ($('pickSchB')) $('pickSchB').onclick = async () => { const v = $('pickSch').value; const { error } = await sb.from('classes').update({ school_id: v }).eq('id', cur.id); if (error) return toast(error.message); cur.school_id = v; toast('Saved'); screenClass(); };
@@ -567,7 +568,7 @@ svg text{font-family:var(--sans)}
     if (!active.length) {
       app.innerHTML = header(days) + `<div class="card onb"><div class="l" style="padding-bottom:150px"><div class="lab">Class code</div><div class="bigcode">${esc(cur.code)}</div>
           <p>Share this code with your class. Students type it in the Think First for Schools app to join.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn lime" id="proj2">Show on projector</button><button class="btn" id="cp2" style="background:#26262c;color:#fff;border-color:#3a3a42">Copy code</button></div>${noodle('proud', 'sit carry-ball flip', 'Noodle waiting with his ball')}</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn lime" id="proj2">Show on projector</button><button class="btn" id="cp2" style="background:#26262c;color:#fff;border-color:#3a3a42">Copy code</button><button class="btn" id="cm2" style="background:#26262c;color:#fff;border-color:#3a3a42">Copy message for students</button></div>${noodle('proud', 'sit carry-ball flip', 'Noodle waiting with his ball')}</div>
         <div class="r"><h2 style="margin-bottom:18px">How students join</h2>
           <div class="step"><div class="n">1</div><div><b>Install Think First for Schools</b><span>The Mac app with the 🎓 icon.${C.appUrl ? ` <a href="${esc(C.appUrl)}">Download</a>` : ''}</span></div></div>
           <div class="step"><div class="n">2</div><div><b>Open the Class page</b><span>Click Noodle's icon in the menu bar, then Open Think First, then Class in the sidebar.</span></div></div>
@@ -578,7 +579,7 @@ svg text{font-family:var(--sans)}
           <div class="card"><h2 style="margin-bottom:6px">What you won't</h2><p class="sub" style="font-size:14px;margin:0">Their questions, what they wrote, or the AI's answers. Those never leave the student's Mac.</p></div>
           <div class="card"><h2 style="margin-bottom:6px">Want a preview?</h2><p class="sub" style="font-size:14px;margin:0 0 12px">See the dashboard filled with a sample class of 24 students.</p><a class="btn sm" href="?demo">Open sample dashboard →</a></div></div>`;
       if (expected.length) app.querySelector('.onb').insertAdjacentHTML('afterend', expectedCard());
-      wireHeader(); wireExpected(); $('proj2').onclick = showCode; $('cp2').onclick = copyCode; return;
+      wireHeader(); wireExpected(); $('proj2').onclick = showCode; $('cp2').onclick = copyCode; $('cm2').onclick = copyMsg; return;
     }
     const rows = active.map((m, i) => ({ m, i, s: studentStats(m.student_id, days) }));
     const win = events.filter((e) => e.ts >= now - days * DAY), prev = events.filter((e) => e.ts >= now - 2 * days * DAY && e.ts < now - days * DAY);
