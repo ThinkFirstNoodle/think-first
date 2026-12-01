@@ -123,8 +123,8 @@
     var stEl = document.createElement('style'); stEl.textContent = css; document.head.appendChild(stEl);
     var spot = document.querySelector('[data-ml-inline]');
     if (spot) { // compact one-line signup at a chosen place (used instead of the footer card)
-      spot.className = 'ml-in';
-      spot.innerHTML = '<span class="lbl"><img src="/email/noodle-happy.png" alt="">Get Noodle news</span>' + FORM;
+      spot.className = 'ml'; spot.id = 'mailing'; spot.style.margin = '0 auto 28px';
+      spot.innerHTML = '<div class="ml-card"><div class="ml-dog"><img src="/email/noodle-happy.png" alt=""></div><div class="ml-t"><h3>Get Noodle news</h3><p>New tricks, Family Plus and Schools updates. A few emails a year, never spam.</p></div>' + FORM + '</div>';
       if (get().joined) spot.querySelector('.ml-f').outerHTML = '<div class="ml-ok"><b>✓</b>You’re on the list. Thanks!</div>';
       else wire(spot.querySelector('form'));
     }
