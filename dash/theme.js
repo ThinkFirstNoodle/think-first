@@ -45,12 +45,19 @@
   const SEL = '.hero-g, .qa, .stats .kpi, .home-h, h1, .card, .ccard, .rb, .it, tbody tr, .tabs, .tbar, .hbs';
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px 0px' }) : null;
   function countUp(el) {
-    const node = el.firstChild; if (!node || node.nodeType !== 3) return;
-    const m = /^\s*(\$?)(\d[\d,]*)/.exec(node.nodeValue); if (!m) return;
-    const end = +m[2].replace(/,/g, ''), comma = m[2].includes(',') || end >= 10000, t0 = performance.now(), dur = 1000;
+    const node = el.firstChild; if (!node || node.nodeType !== 3 || el.dataset.counting) return;
+    const orig = node.nodeValue, m = /^(\s*\$?)(\d[\d,]*)/.exec(orig); if (!m) return;
+    const end = +m[2].replace(/,/g, ''), comma = m[2].includes(',') || end >= 10000, rest = orig.slice(m[0].length), dur = 1000;
     if (end < 2) return;
-    const step = (t) => { const p = Math.min(1, (t - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
-      node.nodeValue = node.nodeValue.replace(/^\s*\$?\d[\d,]*/, m[1] + (comma ? v.toLocaleString() : String(v))); if (p < 1) requestAnimationFrame(step); };
+    el.dataset.counting = '1';
+    let t0 = null;
+    const step = (t) => {
+      if (!node.isConnected) return;
+      if (t0 === null) t0 = t; // start from the first frame, so the value never goes below 0
+      const p = Math.max(0, Math.min(1, (t - t0) / dur)), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      node.nodeValue = p < 1 ? m[1] + (comma ? v.toLocaleString() : String(v)) + rest : orig; // always end on the real text
+      if (p < 1) requestAnimationFrame(step); else delete el.dataset.counting;
+    };
     requestAnimationFrame(step);
   }
   let shown = false; // first page: full entrance; later page switches: a quick, light fade
