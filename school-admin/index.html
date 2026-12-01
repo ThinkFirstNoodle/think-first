@@ -220,6 +220,15 @@ input,select,textarea{border-radius:10px!important}
 .sdf label.full{grid-column:1/-1}
 .sdf input{border:1px solid var(--line2);border-radius:12px;padding:11px 13px;font:inherit;font-weight:400;font-size:15px;color:var(--ink);background:#fff}
 .sdf .hint{font-weight:400;font-size:12.5px;color:var(--ink3)}
+.imp-h{display:flex;gap:14px;align-items:center}
+.imp-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.imp-row input{flex:1 1 260px;border:1px solid var(--line2);border-radius:12px;padding:11px 13px;font:inherit;font-size:15px;background:#fff}
+.imp-list{display:grid;gap:0;margin-top:6px}
+.imp-list label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.imp-list label>span{display:flex;flex-direction:column;gap:2px}
+.imp-list input{margin-top:3px;width:18px;height:18px;accent-color:var(--g9, #0D3A32)}
+.sdf input.flash{animation:sdFlash 1.6s ease}
+@keyframes sdFlash{0%,40%{background:#E3F4EA;border-color:#2BA374}}
 .sdf .acts{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
 </style>
 </head>
@@ -633,6 +642,9 @@ ${school.name}`;
       ['billing_email', 'Billing email', school.billing_email || '', 'email', 'Where renewal details go, if not to the admins.'],
     ];
     app.innerHTML = `${note()}<h1>School details</h1><p class="lede">Your school's name and contact details. Only admins can change these.</p>
+      <div class="card imp"><div class="imp-h"><span class="tile t-blue">${TFI.download}</span><div><h2>Import from your school's website</h2><p class="small muted" style="margin:2px 0 0">We read your website and suggest the details below. Nothing changes until you press Save.</p></div></div>
+        <div class="imp-row"><input id="impUrl" type="url" placeholder="yourschool.edu" value="${esc(school.website || '')}"><button class="btn pri" type="button" id="impGo">Find details</button></div>
+        <div id="impOut"></div></div>
       <div class="card"><form id="sdf" class="sdf" novalidate>
         ${F.map(([k, l, v, t, h]) => `<label class="${k === 'name' || k === 'address' ? 'full' : ''}">${l}<input name="${k}" type="${t}" value="${esc(v)}" ${k === 'name' ? 'required maxlength="120"' : 'maxlength="200"'} placeholder="${k === 'email_domain' ? 'school.edu' : k === 'website' ? 'https://' : ''}">${h ? `<span class="hint">${h}</span>` : ''}</label>`).join('')}
         <div class="acts"><button class="btn pri" id="sdSave">Save changes</button><button class="btn" type="button" id="sdReset">Undo changes</button><span class="small muted" id="sdMsg"></span></div>
@@ -642,6 +654,33 @@ ${school.name}`;
     const dirty = () => [...new FormData(f)].some(([k, v]) => v !== start.get(k));
     f.oninput = () => { $('sdMsg').textContent = dirty() ? 'Unsaved changes' : ''; };
     $('sdReset').onclick = () => details();
+    const LABEL = { name: 'School name', email_domain: 'School email domain', address: 'Address', phone: 'Phone', website: 'Website' };
+    const go = async () => {
+      const url = $('impUrl').value.trim(); if (!url) return $('impUrl').focus();
+      $('impGo').disabled = true; $('impGo').textContent = 'Looking…'; $('impOut').innerHTML = '<p class="small muted" style="margin:12px 0 0">Reading the website…</p>';
+      let found = null, err = null;
+      if (DEMO) { await new Promise((r) => setTimeout(r, 700)); found = { name: 'Sample High School', phone: '+82 2-555-0100', address: '12 Sample-ro, Mapo-gu, Seoul 04000', email_domain: 'sample-school.edu', website: 'https://' + url.replace(/^https?:\/\//, '').replace(/\/.*$/, '') }; }
+      else {
+        const { data, error } = await sb.functions.invoke('school-lookup', { body: { url, s: school.id } });
+        if (error) err = /404|not found|Failed to send/i.test(String(error.message) + String(error.context && error.context.status)) ? 'Website import isn\'t switched on yet. Ask Think First to finish setting it up.' : (await (error.context && error.context.json ? error.context.json().then((j) => j.error).catch(() => '') : '')) || error.message;
+        else if (data && data.error) err = data.error; else found = data && data.found;
+      }
+      $('impGo').disabled = false; $('impGo').textContent = 'Find details';
+      if (err || !found) { $('impOut').innerHTML = `<p class="small" style="margin:12px 0 0;color:var(--bad)">${esc(err || 'Couldn\'t find anything on that website.')}</p>`; return; }
+      const keys = Object.keys(LABEL).filter((k) => found[k] && found[k] !== (f[k].value || ''));
+      if (!keys.length) { $('impOut').innerHTML = '<p class="small muted" style="margin:12px 0 0">Your details already match the website.</p>'; return; }
+      $('impOut').innerHTML = `<div class="imp-list">${keys.map((k) => `<label class="rb"><input type="checkbox" data-k="${k}" checked><span><b>${LABEL[k]}</b><span class="small muted">${esc(found[k])}${f[k].value ? ` <s style="opacity:.6">${esc(f[k].value)}</s>` : ''}</span></span></label>`).join('')}</div>
+        <div class="imp-row" style="margin-top:12px"><button class="btn pri" type="button" id="impFill">Use selected</button><span class="small muted">Check them, then press Save below.</span></div>`;
+      $('impFill').onclick = () => {
+        let n = 0;
+        $('impOut').querySelectorAll('[data-k]:checked').forEach((c) => { const el = f[c.dataset.k]; el.value = c.dataset.k === 'email_domain' ? found[c.dataset.k].toLowerCase() : found[c.dataset.k]; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); n++; });
+        f.dispatchEvent(new Event('input'));
+        $('impOut').innerHTML = `<p class="small" style="margin:12px 0 0;color:var(--good)">Filled in ${n} field${n === 1 ? '' : 's'}. Check them, then press Save changes.</p>`;
+        f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    };
+    $('impGo').onclick = go;
+    $('impUrl').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
     f.onsubmit = async (e) => {
       e.preventDefault();
       const v = Object.fromEntries(new FormData(f));
