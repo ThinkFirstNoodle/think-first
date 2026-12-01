@@ -21,9 +21,9 @@ footer a{transition:color .2s,letter-spacing .25s}footer a:hover{letter-spacing:
 html,body{overflow-x:clip}
 
 /* Colours from the Think First for Schools video: deep green, mint, cream, lime, orange (light mode only) */
-html[data-theme=light],html:not([data-theme=dark]){--paper:#F4F8F5;--paper2:#E3F1EA;--card:#FFFFFF;--ink:#0D3A32;--ink2:#4A5753;--ink3:#66736E;--rule:#D6E4DD;--green:#1D7F5A;--orange:#F5A26F;--mint:#A9E3CC}
+html[data-theme=light],html:not([data-theme=dark]){--paper:#F7F3EA;--paper2:#EFE9DC;--card:#FBF8F1;--ink:#0D3A32;--ink2:#4A5753;--ink3:#66736E;--rule:#E2DACA;--green:#1D7F5A;--orange:#F5A26F;--mint:#A9E3CC}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]){--paper:#000000;--paper2:#161617;--card:#1C1C1E;--ink:#F5F5F7;--ink2:#A1A1A6;--ink3:#86868B;--rule:#2C2C2E;--green:#2E7D45}}
-html:not([data-theme=dark]) body{background:radial-gradient(1100px 650px at 85% -8%,#DDF1E8 0%,transparent 60%),var(--paper)}
+html:not([data-theme=dark]) body{background:var(--paper)}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]) body{background:var(--paper)}}
 
 /* Colour blocks, like the video: mint panels and deep-green panels (light mode only) */
