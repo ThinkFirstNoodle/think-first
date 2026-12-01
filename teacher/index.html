@@ -154,6 +154,22 @@ svg text{font-family:var(--sans)}
 .cols button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 .danger-zone{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
 [hidden]{display:none!important}
+.side .sideh{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 6px 0}.side .sideh h6{margin:0 8px}.side .sideh h6 span{font-weight:500;opacity:.7}
+.side .clsList{flex:1;min-height:60px;overflow-y:auto;margin:0 -4px;padding:0 4px}
+.side .cq{width:100%;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font-size:13px;background:#fff;margin:0 0 8px}
+.side .newcls{margin:0 0 10px}
+.cls.allc{margin-bottom:2px}
+.cls .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.home-h{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:10px 0 18px}.home-h .sp{flex:1}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:24px}
+.ccard{display:flex;flex-direction:column;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,transform .15s}
+.ccard:hover{border-color:var(--ink3);transform:translateY(-1px)}
+.ccard .top1{display:flex;align-items:center;gap:10px;min-width:0}.ccard .top1 b{font-size:16px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ccard .meta1{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--ink3);min-height:18px}
+.ccard .nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.ccard .nums div{font-size:12px;color:var(--ink3)}.ccard .nums b{display:block;font:700 20px/1.1 var(--serif);color:var(--ink);letter-spacing:-.02em}
+.livebadge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--good);background:#E3EFE2;border-radius:999px;padding:2px 8px}
+.livebadge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--good)}
 .hbars .r{display:grid;grid-template-columns:150px 1fr 90px;gap:12px;align-items:center;margin:9px 0}
 </style>
 </head>
@@ -161,8 +177,11 @@ svg text{font-family:var(--sans)}
 <div class="shell">
   <aside class="side" id="side" hidden>
     <div class="logo" id="logoDog"><i>TF</i><div>Think First<small>Teacher Dashboard</small></div></div>
-    <h6>Classes</h6><div id="clsList"></div>
-    <div class="newcls"><input id="cn" placeholder="New class name"><button class="btn sm lime" id="mk">Add</button></div>
+    <button class="cls allc" id="allBtn"><span class="ic" style="background:#EAE3D3">▦</span>All classes</button>
+    <div class="sideh"><h6>Classes <span id="clsN"></span></h6><button class="btn sm ghost" id="newToggle" title="New class">+ New</button></div>
+    <div class="newcls" id="newBox" hidden><input id="cn" placeholder="Class name, e.g. Biology 10B"><button class="btn sm lime" id="mk">Add</button></div>
+    <input id="cq" class="cq" placeholder="Search classes" hidden>
+    <div id="clsList" class="clsList"></div>
     <div class="me" id="me"></div>
     <div class="foot">Numbers only. Students' questions, attempts and AI answers never leave their Mac. <a href="../privacy.html">Privacy</a></div>
   </aside>
@@ -227,7 +246,8 @@ svg text{font-family:var(--sans)}
   /* ---------- state ---------- */
   let expected = []; // students the school put in this class (school plans only)
   let mySchools = []; // schools whose teacher list has my email: { school_id, school_name }
-  let me = null, classes = [], cur = null, members = [], events = [], view = { sort: 'dep', dir: -1, student: null, range: 7 };
+  let me = null, classes = [], cur = null, members = [], events = [], view = { sort: 'dep', dir: -1, student: null, range: 7, home: false, q: '' };
+  let homeStats = {}; // class id -> { students, n, tried, live }
 
   function demoData() {
     const names = ['Ava K.', 'Ben L.', 'Chloe P.', 'Daniel S.', 'Emma W.', 'Felix R.', 'Grace H.', 'Hyun J.', 'Isla M.', 'Jun P.', 'Kai T.', 'Lena B.', 'Minjun C.', 'Noah D.', 'Olivia F.', 'Priya N.', 'Quinn A.', 'Ryan O.', 'Sora Y.', 'Theo G.', 'Uma V.', 'Victor E.', 'Willow Z.', 'Yuna I.'];
@@ -246,12 +266,13 @@ svg text{font-family:var(--sans)}
         }
       }
     });
-    return { me: { name: 'Ms. Kim', school: 'Sample School' }, classes: [{ id: 'c1', name: 'Biology 10B', code: 'BIO10B', created_at: new Date(now - 30 * DAY).toISOString() }, { id: 'c2', name: 'History 11A', code: 'HIS11A', created_at: new Date(now - 10 * DAY).toISOString() }, { id: 'c3', name: 'New class', code: 'NEW7QX', created_at: new Date().toISOString() }], members: M, events: E.sort((a, b) => a.ts - b.ts) };
+    return { me: { name: 'Ms. Kim', school: 'Sample School' }, classes: [['c1', 'Biology 10B', 'BIO10B', '🧬'], ['c2', 'History 11A', 'HIS11A', '🏛️'], ['c4', 'Biology 10C', 'BIO10C', '🧬'], ['c5', 'Chemistry 11B', 'CHE11B', '🧪'], ['c6', 'Physics 12A', 'PHY12A', '🔭'], ['c7', 'English 9A', 'ENG09A', '📖'], ['c8', 'Maths 10A', 'MAT10A', '📐'], ['c9', 'Computer Science 11', 'CSC11X', '💻'], ['c3', 'New class', 'NEW7QX', null]].map(([id, name, code, icon], i) => ({ id, name, code, icon, color: COLORS[i % 9], created_at: new Date(now - (30 - i * 3) * DAY).toISOString() })), members: M, events: E.sort((a, b) => a.ts - b.ts) };
   }
 
   async function loadClass(c) {
     cur = c; view.student = null;
-    if (DEMO) { const d = demoData(); members = c.id === 'c3' ? [] : c.id === 'c1' ? d.members : d.members.slice(0, 16); events = c.id === 'c3' ? [] : c.id === 'c1' ? d.events : d.events.filter((e, i) => i % 3 === 0 && +e.student_id.slice(1) < 16); if (!c.demoSession) c.demoSession = c.id === 'c1' ? { ends_at: new Date(Date.now() + 37 * 60000).toISOString() } : null; session = c.demoSession;
+    if (DEMO) { const d = demoData(), k = +c.id.slice(1), lo = c.id === 'c2' ? 0 : (k * 3) % 10, hi = lo + (c.id === 'c2' ? 16 : 12 + (k % 5)); const inC = (id) => +id.slice(1) >= lo && +id.slice(1) < hi;
+      members = c.id === 'c3' ? [] : c.id === 'c1' ? d.members : d.members.filter((m) => inC(m.student_id)); events = c.id === 'c3' ? [] : c.id === 'c1' ? d.events : d.events.filter((e, i) => i % (2 + k % 3) === 0 && inC(e.student_id)); if (!c.demoSession) c.demoSession = c.id === 'c1' ? { ends_at: new Date(Date.now() + 37 * 60000).toISOString() } : null; session = c.demoSession;
       const SUR = { A: 'Ahn', B: 'Baek', C: 'Choi', D: 'Do', E: 'Eun', F: 'Fox', G: 'Go', H: 'Han', I: 'Im', J: 'Jung', K: 'Kim', L: 'Lee', M: 'Moon', N: 'Noh', O: 'Oh', P: 'Park', Q: 'Quinn', R: 'Ryu', S: 'Shin', T: 'Tak', U: 'Um', V: 'Vu', W: 'Wang', Y: 'Yoon', Z: 'Zhang' };
       const full = (n) => n.replace(/ (\w)\.$/, (_, l) => ' ' + (SUR[l] || l));
       expected = c.id === 'c1' ? members.slice(0, 20).map((m) => ({ name: full(m.display_name), email: full(m.display_name).toLowerCase().replace(' ', '.') + '@sample-school.edu', emailed: true })).concat([{ name: 'Zoe Park', email: 'zoe.park@sample-school.edu', emailed: true }, { name: 'Leo Han', email: 'leo.han@sample-school.edu', emailed: false }]) : c.id === 'c3' ? [{ name: 'Mina Cho', email: 'mina.cho@sample-school.edu', emailed: true }, { name: 'Jae Lim', email: 'jae.lim@sample-school.edu', emailed: true }] : [];
@@ -347,10 +368,61 @@ svg text{font-family:var(--sans)}
   /* ---------- side bar ---------- */
   function drawSide() {
     $('side').hidden = false;
-    $('logoDog').firstElementChild.outerHTML = noodle('proud', '', 'Noodle');
-    $('clsList').innerHTML = classes.map((c, i) => `<button class="cls" data-class="${c.id}" aria-current="${cur && cur.id === c.id}">${clsIcon(c)}${esc(c.name)}${cur && cur.id === c.id && liveNow() ? '<span class="lv" title="Class is live"></span>' : ''}<span class="c">${esc(c.code)}</span></button>`).join('') || '<p class="small muted" style="margin:0 10px">No classes yet.</p>';
-    $('clsList').querySelectorAll('[data-class]').forEach((b) => (b.onclick = async () => { await loadClass(classes.find((c) => c.id === b.dataset.class)); drawSide(); screenClass(); window.scrollTo(0, 0); }));
+    if ($('logoDog').firstElementChild && $('logoDog').firstElementChild.tagName === 'I') $('logoDog').firstElementChild.outerHTML = noodle('proud', '', 'Noodle');
+    const q = view.q.trim().toLowerCase(), isLive = (c) => (cur && cur.id === c.id ? liveNow() : !!(homeStats[c.id] && homeStats[c.id].live));
+    const list = classes.filter((c) => !q || (c.name + ' ' + c.code).toLowerCase().includes(q)).sort((x, y) => isLive(y) - isLive(x) || x.name.localeCompare(y.name));
+    $('clsN').textContent = classes.length ? '· ' + classes.length : '';
+    $('cq').hidden = classes.length < 6;
+    $('allBtn').setAttribute('aria-current', String(!!view.home));
+    $('allBtn').hidden = classes.length < 2;
+    $('clsList').innerHTML = list.map((c) => `<button class="cls" data-class="${c.id}" aria-current="${!view.home && !!cur && cur.id === c.id}">${clsIcon(c)}<span class="nm">${esc(c.name)}</span>${isLive(c) ? '<span class="lv" title="Class is live"></span>' : ''}<span class="c">${esc(c.code)}</span></button>`).join('')
+      || `<p class="small muted" style="margin:4px 10px">${classes.length ? 'No class matches.' : 'No classes yet.'}</p>`;
+    $('clsList').querySelectorAll('[data-class]').forEach((b) => (b.onclick = async () => { view.home = false; await loadClass(classes.find((c) => c.id === b.dataset.class)); drawSide(); screenClass(); window.scrollTo(0, 0); }));
     $('me').innerHTML = me ? `<div class="av">${esc(initials(me.name))}</div><div><b>${esc(me.name)}</b><span class="muted">${esc(me.school || '')}</span></div>` : '';
+  }
+  $('allBtn').onclick = async () => { view.home = true; await loadHome(); drawSide(); screenClass(); window.scrollTo(0, 0); };
+  $('cq').oninput = (e) => { view.q = e.target.value; drawSide(); if (view.home) screenClass(); };
+  $('newToggle').onclick = () => { $('newBox').hidden = !$('newBox').hidden; if (!$('newBox').hidden) $('cn').focus(); };
+
+  /* ---------- all classes ---------- */
+  async function loadHome() {
+    homeStats = {};
+    const since = Date.now() - 7 * DAY;
+    if (DEMO) {
+      const keep = { cur, members, events, session };
+      for (const c of classes) { await loadClass(c); homeStats[c.id] = { students: members.filter((m) => !m.left_at).length, n: events.filter((e) => e.ts >= since).length, tried: events.filter((e) => e.ts >= since && e.tried).length, live: !!c.demoSession && Date.parse(c.demoSession.ends_at) > Date.now() }; }
+      ({ cur, members, events, session } = keep);
+      return;
+    }
+    const ids = classes.map((c) => c.id); if (!ids.length) return;
+    const [m, ev, ss] = await Promise.all([
+      sb.from('members').select('class_id,left_at').in('class_id', ids),
+      sb.from('events').select('class_id,tried').in('class_id', ids).gte('ts', new Date(since).toISOString()).limit(50000),
+      sb.from('sessions').select('class_id,ends_at').in('class_id', ids).gte('ends_at', new Date().toISOString()),
+    ]);
+    ids.forEach((id) => (homeStats[id] = { students: 0, n: 0, tried: 0, live: false }));
+    (m.data || []).forEach((x) => { if (!x.left_at && homeStats[x.class_id]) homeStats[x.class_id].students++; });
+    (ev.data || []).forEach((x) => { const h = homeStats[x.class_id]; if (h) { h.n++; if (x.tried) h.tried++; } });
+    (ss.data || []).forEach((x) => { if (homeStats[x.class_id]) homeStats[x.class_id].live = true; });
+  }
+  function screenHome() {
+    const q = view.q.trim().toLowerCase(), H = (c) => homeStats[c.id] || { students: 0, n: 0, tried: 0, live: false };
+    const list = classes.filter((c) => !q || (c.name + ' ' + c.code).toLowerCase().includes(q)).sort((x, y) => H(y).live - H(x).live || x.name.localeCompare(y.name));
+    const tot = classes.reduce((a, c) => ({ s: a.s + H(c).students, n: a.n + H(c).n, t: a.t + H(c).tried, l: a.l + (H(c).live ? 1 : 0) }), { s: 0, n: 0, t: 0, l: 0 });
+    app.innerHTML = `${DEMO ? demoNote() : ''}<div class="home-h"><div><h1>Your classes</h1><div class="meta">${classes.length} class${classes.length === 1 ? '' : 'es'} · last 7 days</div></div><span class="sp"></span><button class="btn pri" id="homeNew">+ New class</button></div>
+      <div class="stats">
+        <div class="kpi"><div class="l">Students</div><div class="v">${tot.s}</div><div class="d">across all classes</div></div>
+        <div class="kpi"><div class="l">Tried first</div><div class="v">${pct(tot.t, tot.n) ?? '–'}<small>${tot.n ? '%' : ''}</small></div><div class="d">of ${tot.n} AI questions</div></div>
+        <div class="kpi"><div class="l">AI questions</div><div class="v">${tot.n}</div><div class="d">in live lessons</div></div>
+        <div class="kpi"><div class="l">Live now</div><div class="v">${tot.l}</div><div class="d">class${tot.l === 1 ? '' : 'es'} sharing right now</div></div></div>
+      <div class="cgrid">${list.map((c) => { const h = H(c), p = pct(h.tried, h.n); return `<button class="ccard" data-open="${c.id}">
+        <div class="top1">${clsIcon(c)}<b>${esc(c.name)}</b></div>
+        <div class="meta1">${h.live ? '<span class="livebadge">Live</span>' : ''}<span class="mono">${esc(c.code)}</span>${schoolOf(c) ? `<span>· ${esc(schoolOf(c))}</span>` : ''}</div>
+        <div class="nums"><div><b>${h.students}</b>students</div><div><b>${p ?? '–'}${p == null ? '' : '%'}</b>tried first</div><div><b>${h.n}</b>questions</div></div>
+        ${p == null ? '' : `<div class="bar"><i style="width:${p}%;background:${p < 40 ? 'var(--bad)' : p < 70 ? 'var(--warn)' : 'var(--good)'}"></i></div>`}</button>`; }).join('') || '<p class="muted">No class matches your search.</p>'}</div>
+      <p class="privacy">Numbers only. Open a class for its students, charts and the live class controls.</p>`;
+    app.querySelectorAll('[data-open]').forEach((b) => (b.onclick = async () => { view.home = false; await loadClass(classes.find((c) => c.id === b.dataset.open)); drawSide(); screenClass(); window.scrollTo(0, 0); }));
+    $('homeNew').onclick = () => { $('newBox').hidden = false; $('cn').focus(); };
   }
   $('mk').onclick = async () => { const n = $('cn').value.trim(); if (!n) return $('cn').focus(); if (DEMO) return toast('Sample mode: classes can’t be created.');
     const { data, error } = await sb.rpc('create_class', { class_name: n }); if (error) return toast(error.message); $('cn').value = ''; classes.push(data); await loadClass(data); drawSide(); screenClass(); };
@@ -450,6 +522,7 @@ svg text{font-family:var(--sans)}
   }
 
   function screenClass() {
+    if (view.home && classes.length > 1) return screenHome();
     if (!cur) return screenNoClass();
     if (view.student) return screenStudent();
     const days = view.range, now = Date.now(), active = members.filter((m) => !m.left_at);
@@ -576,7 +649,7 @@ svg text{font-family:var(--sans)}
   /* ---------- start ---------- */
   async function boot() {
     document.querySelector('.shell').style.gridTemplateColumns = '';
-    if (DEMO) { const d = demoData(); me = d.me; classes = d.classes; $('who').textContent = 'Preview · sample data'; await loadClass(classes[0]); drawSide(); return screenClass(); }
+    if (DEMO) { const d = demoData(); me = d.me; classes = d.classes; $('who').textContent = 'Preview · sample data'; await loadHome(); view.home = true; await loadClass(classes[0]); drawSide(); return screenClass(); }
     const { data: { session } } = await sb.auth.getSession();
     if (!session || session.user.is_anonymous) return screenLogin();
     $('who').textContent = session.user.email; $('signOut').hidden = false;
@@ -597,9 +670,10 @@ svg text{font-family:var(--sans)}
     const c = await sb.from('classes').select('*').eq('archived', false).order('created_at');
     classes = c.data || [];
     if (classes.length) await loadClass(classes[classes.length - 1]);
+    if (classes.length > 1) { view.home = true; await loadHome(); }
     drawSide(); screenClass();
     // live: refresh numbers every minute while the page is open
-    clearInterval(boot.t); boot.t = setInterval(async () => { if (!cur || document.hidden || $('edit').classList.contains('on')) return; const st = view.student; await loadClass(cur).catch(() => {}); view.student = st; if (document.activeElement && document.activeElement.id === 'cn') return; drawSide(); screenClass(); }, 20000);
+    clearInterval(boot.t); boot.t = setInterval(async () => { if (!cur || document.hidden || $('edit').classList.contains('on')) return; const st = view.student; if (view.home) await loadHome().catch(() => {}); else { await loadClass(cur).catch(() => {}); view.student = st; } if (document.activeElement && document.activeElement.id === 'cn') return; drawSide(); screenClass(); }, 20000);
   }
   $('signOut').onclick = async () => { await sb.auth.signOut(); location.reload(); };
   if (sb) sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN') boot(); });

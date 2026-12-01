@@ -100,6 +100,7 @@ th.num,td.num{text-align:right}
 .cchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:#EFE9DC;border-radius:6px;padding:2px 8px;margin:1px 0;white-space:nowrap}
 .cchip i{font-style:normal;color:var(--ink3)}.cchip.in{background:#E3EFE2}.cchip.in i{color:var(--good)}
 [hidden]{display:none!important}
+tr.crow{cursor:pointer}tr.crow:hover td{background:#F3EEE2}
 input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}.inv input{flex:1;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:#fff}
 </style>
 </head>
@@ -202,7 +203,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     downloads = dl.data.map((d) => ({ id: d.id, name: d.name, num: d.student_number, email: d.email, at: Date.parse(d.created_at), joined: names.has(norm(d.name)) || names.has(short(d.name)),
       classes: (asgBy[d.id] || []).map((a) => ({ id: a.class_id, name: a.class_name, emailed: a.emailed, joined: !!(inClass[a.class_name] && (inClass[a.class_name].has(norm(d.name)) || inClass[a.class_name].has(short(d.name)))) })) }));
     staff = sf.data.map((x) => ({ email: x.email, role: x.role, name: null, classes: [] }));
-    cl.data.forEach((c) => { let t = staff.find((x) => x.email === c.teacher_email); if (!t) return; t.name = t.name || c.teacher_name; t.classes.push({ name: c.class_name, students: +c.students, questions: +c.questions, tried: +c.tried }); });
+    cl.data.forEach((c) => { let t = staff.find((x) => x.email === c.teacher_email); if (!t) return; t.name = t.name || c.teacher_name; const o = (classOpts || []).find((x) => x.class_name === c.class_name && x.teacher_name === c.teacher_name); t.classes.push({ id: o ? o.class_id : null, name: c.class_name, students: +c.students, questions: +c.questions, tried: +c.tried }); });
     return true;
   }
   // "Minjun Choi" matches "minjun choi" or "minjun c"
@@ -218,7 +219,8 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     const ended = school.suspended || new Date(school.paid_until + 'T23:59:59') < new Date();
     $('planLine').textContent = ended ? 'School plan · ended' : 'School plan · active';
     if (ended && !document.getElementById('endedNote')) app.insertAdjacentHTML('beforebegin', '<div class="notice" id="endedNote" style="max-width:1100px;margin:8px auto 0">Your school\'s plan has ended, so the student download link no longer works. To renew, email <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a>.</div>');
-    ({ overview, download, teachers: screenTeachers, docs, plan }[h] || overview)();
+    if (h.startsWith('class/')) { $('nav').querySelector('[href="#overview"]').setAttribute('aria-current', 'page'); classPage(decodeURIComponent(h.slice(6))); }
+    else ({ overview, download, teachers: screenTeachers, docs, plan }[h] || overview)();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', () => school && nav());
@@ -241,10 +243,46 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
           <div class="plan"><div class="amt">$225<small> / year</small></div><div class="small"><span class="dot good">Active</span><div class="muted" style="margin-top:4px">Until ${fmtLong(school.paid_until)}</div></div></div></div></div>
       <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Classes</h2><span class="sub">last 7 days</span></div>
         ${cl.length ? `<table><thead><tr><th>Class</th><th>Teacher</th><th class="num">Students</th><th class="num">Questions</th><th>Tried first</th></tr></thead><tbody>
-        ${cl.sort((a, b) => (pct(b.tried, b.questions) ?? -1) - (pct(a.tried, a.questions) ?? -1)).map((c) => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.t)}</td><td class="num mono">${c.students}</td><td class="num mono">${c.questions}</td><td>${triedCol(pct(c.tried, c.questions))}</td></tr>`).join('')}
+        ${cl.sort((a, b) => (pct(b.tried, b.questions) ?? -1) - (pct(a.tried, a.questions) ?? -1)).map((c) => `<tr class="crow" data-cls="${esc(c.id || c.name)}" title="Open ${esc(c.name)}"><td><b>${esc(c.name)}</b> <span class="muted small">&rarr;</span></td><td>${esc(c.t)}</td><td class="num mono">${c.students}</td><td class="num mono">${c.questions}</td><td>${triedCol(pct(c.tried, c.questions))}</td></tr>`).join('')}
         </tbody></table>` : `<p class="muted" style="padding:0 14px 16px">No classes yet. <a href="#teachers">Invite your teachers</a>; their classes show up here.</p>`}</div>
-      <p class="small muted">You see each class's totals. Teachers see their own students. Nobody sees questions or AI answers: those never leave the student's Mac.</p>`;
+      <p class="small muted">Click a class to see its numbers. You see each class's totals. Teachers see their own students. Nobody sees questions or AI answers: those never leave the student's Mac.</p>`;
   }
+  document.addEventListener('click', (e) => { const r = e.target.closest && e.target.closest('tr.crow'); if (r) location.hash = 'class/' + encodeURIComponent(r.dataset.cls); });
+  let classRange = 30;
+  async function classPage(id) {
+    app.innerHTML = '<p class="muted">Loading…</p>';
+    let d;
+    if (DEMO) {
+      const c = allClasses().find((x) => x.name === id); if (!c) return overview();
+      let seed = c.name.length * 97; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const days = [...Array(classRange)].map((_, i) => { const n = Math.round(c.questions / 30 * (0.4 + r() * 1.2) * ((new Date(Date.now() - (classRange - 1 - i) * DAY).getDay() % 6) ? 1 : .2)); return { d: new Date(Date.now() - (classRange - 1 - i) * DAY).toISOString().slice(0, 10), n, t: Math.round(n * c.tried / Math.max(1, c.questions)) }; });
+      d = { name: c.name, code: '—', teacher: c.t, students: c.students, active48: Math.round(c.students * .85), questions: days.reduce((a, x) => a + x.n, 0), tried: days.reduce((a, x) => a + x.t, 0), days,
+        subjects: [['Biology', .4], ['Chemistry', .25], ['English', .2], ['Other', .15]].map(([k, f]) => ({ k, n: Math.round(c.questions * f), t: Math.round(c.questions * f * c.tried / c.questions * (0.8 + r() * .4)) })),
+        ais: [['ChatGPT · app', .38], ['ChatGPT · web', .22], ['Gemini · web', .16], ['Claude · app', .14], ['Perplexity · app', .1]].map(([k, f]) => ({ k, n: Math.round(c.questions * f) })) };
+    } else {
+      const { data, error } = await sb.rpc('school_class_detail', { s: school.id, cls: id, days: classRange });
+      if (error) { app.innerHTML = `<p><a href="#overview">&larr; Overview</a></p><div class="card"><h2>Couldn’t open this class</h2><p class="muted">${esc(error.message)}</p></div>`; return; }
+      d = data;
+    }
+    const p = pct(d.tried, d.questions), mx = Math.max(1, ...d.days.map((x) => x.n));
+    const bars = (rows, total, color) => rows.slice(0, 8).map((x) => `<div style="display:grid;grid-template-columns:160px 1fr 90px;gap:12px;align-items:center;margin:9px 0"><span class="small">${esc(x.k)}</span><span class="bar" style="width:100%"><i style="width:${Math.round(100 * x.n / Math.max(1, rows[0].n))}%;background:${color || 'var(--ink)'}"></i></span><span class="small mono" style="text-align:right">${x.t != null ? (pct(x.t, x.n) ?? '–') + '% of ' + x.n : pct(x.n, total) + '%'}</span></div>`).join('') || '<p class="small muted">Nothing yet.</p>';
+    app.innerHTML = `${note()}<p style="margin:6px 0 0"><a href="#overview" class="small">&larr; Overview</a></p>
+      <div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 16px"><div><h1 style="margin-bottom:2px">${esc(d.name)}</h1><div class="small muted">${esc(d.teacher || '')}${d.code && d.code !== '—' ? ` · code <span class="mono">${esc(d.code)}</span>` : ''}</div></div><span style="flex:1"></span>
+        <select id="crange" style="border:1px solid var(--line2);border-radius:8px;padding:7px 10px;background:#fff">${[[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days']].map(([v, l]) => `<option value="${v}" ${v === classRange ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="stats">
+        <div class="kpi"><div class="l">Students</div><div class="v">${d.students}</div><div class="d">in this class</div></div>
+        <div class="kpi"><div class="l">Active in the last 48 h</div><div class="v">${d.active48}<small>/${d.students}</small></div><div class="d">Think First running on their Mac</div></div>
+        <div class="kpi"><div class="l">Tried first</div><div class="v">${p ?? '–'}<small>${p == null ? '' : '%'}</small></div><div class="d">of ${d.questions} AI questions</div></div>
+        <div class="kpi"><div class="l">AI questions</div><div class="v">${d.questions}</div><div class="d">in live lessons</div></div></div>
+      <div class="card"><div class="ch"><h2>Questions per day</h2><span class="sub"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ink);margin-right:4px"></i>tried first &nbsp; <i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#DCD2BE;margin-right:4px"></i>asked straight away</span></div>
+        <div style="display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:6px">${d.days.map((x) => `<div title="${x.d}: ${x.t} of ${x.n} tried first" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><div style="height:${100 * (x.n - x.t) / mx}%;background:#DCD2BE;border-radius:3px 3px 0 0"></div><div style="height:${100 * x.t / mx}%;background:var(--ink);border-radius:${x.n - x.t ? 0 : '3px 3px'} 0 0"></div></div>`).join('')}</div>
+        <div class="small muted" style="display:flex;justify-content:space-between;margin-top:6px"><span>${d.days[0] ? d.days[0].d : ''}</span><span>today</span></div></div>
+      <div class="grid k2"><div class="card"><div class="ch"><h2>Tried first, by subject</h2></div>${bars(d.subjects, d.questions, 'var(--good)')}</div>
+        <div class="card"><div class="ch"><h2>Which AI they use</h2><span class="sub">share of questions</span></div>${bars(d.ais, d.questions)}</div></div>
+      <p class="small muted">Class totals only. Individual students' numbers are visible to their teacher, and nobody sees questions or AI answers: those never leave the student's Mac.</p>`;
+    $('crange').onchange = (e) => { classRange = +e.target.value; classPage(id); };
+  }
+
   function setupBar(joined) {
     const dl = downloads.length, S = Math.max(school.students, dl);
     return `<div class="prog"><i style="width:${100 * joined / S}%;background:var(--ink)"></i><i style="width:${100 * (dl - joined) / S}%;background:#A9A08E"></i></div>
@@ -333,7 +371,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
         <p class="small muted" style="margin:8px 0 0">They get an email with a sign-in link and the teacher guide. They must sign in with this same address.</p></div>
       <div class="card" style="padding:6px 6px 0"><table><thead><tr><th>Teacher</th><th>Classes</th><th class="num">Students</th><th>Status</th><th></th></tr></thead><tbody>
         ${list.map((t) => `<tr><td><span class="av">${esc(initials(t.name || t.email))}</span><b>${esc(t.name || t.email.split('@')[0])}</b><div class="small muted" style="margin-left:40px">${esc(t.email)}</div></td>
-          <td>${t.classes.map((c) => `<div class="small">${esc(c.name)}</div>`).join('') || '<span class="small muted">None yet</span>'}</td>
+          <td>${t.classes.map((c) => `<div class="small"><a href="#class/${encodeURIComponent(c.id || c.name)}">${esc(c.name)}</a></div>`).join('') || '<span class="small muted">None yet</span>'}</td>
           <td class="num mono">${t.classes.reduce((a, c) => a + c.students, 0)}</td>
           <td class="small">${t.role === 'admin' ? (t.classes.length ? '<span class="dot good">Admin · also teaching</span>' : '<span class="dot good">Admin</span>') : t.classes.length ? '<span class="dot good">Teaching</span>' : '<span class="dot warn">Invited · no classes yet</span>'}</td>
           <td class="num">${t.role === 'teacher' ? `<button class="btn sm danger" data-rm="${esc(t.email)}">Remove</button>` : ''}</td></tr>`).join('')}
