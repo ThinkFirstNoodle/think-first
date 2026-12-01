@@ -765,6 +765,15 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
 .schools-cta .sc-go{margin-top:8px;background:#1D1D1F;color:#fff;border-radius:999px;padding:13px 24px;font-weight:650;font-size:16px}
 </style>
 <link rel="stylesheet" href="motion.css">
+<style>
+.tfv{position:relative;max-width:900px;margin:26px auto 0;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#0D3A32 center/cover no-repeat;box-shadow:0 30px 60px -30px rgba(13,58,50,.55);cursor:pointer;border:0;padding:0;display:block;width:100%}
+.tfv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))}
+.tfv .play{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:#CFDD3C;display:grid;place-items:center;z-index:1;box-shadow:0 12px 30px rgba(0,0,0,.3);transition:transform .2s}
+.tfv:hover .play{transform:scale(1.08)}
+.tfv .cap{position:absolute;left:22px;bottom:16px;z-index:1;color:#fff;font-weight:650;font-size:16px}
+.tfv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.watch-link{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1.5px solid currentColor;padding-bottom:1px}
+</style>
 </head>
 <body>
 <header id="top">
@@ -793,6 +802,7 @@ nav .links a.sch-link .nw{margin-left:7px;padding:2px 6px;border-radius:999px;ba
       <p class="meta" id="meta">Free · Apple Silicon (M1 or newer)</p>
       <div class="proof" id="countBox" hidden><b id="count"></b><span>downloads so far.<br>No account, no ads, no tracking.</span></div>
       <a class="schools-cta" href="schools.html"><span class="sc-k">For schools</span><span class="sc-t">🏫 Think First for Schools</span><span class="sc-s">The Teacher Dashboard, a private student download and $225 a year for your whole school</span><span class="sc-go">See the school plan &rarr;</span></a>
+      <a class="watch-link" href="https://www.youtube.com/watch?v=6xaageFa-WU" target="_blank" rel="noopener">▶ Watch how it works in schools (1 min)</a>
       <div class="ground" id="ground" aria-label="Noodle the dog, playing. Click him."><div class="dog proud" id="heroDog"></div></div>
     </div>
   </div>
@@ -1006,7 +1016,6 @@ Colder weather plays a part.</textarea>
     <a href="privacy.html">Privacy</a>
     <a href="founders.html">Founders</a>
     <a href="mailto:hello@trythinkfirst.com">Contact</a>
-    <a href="https://www.bensound.com" rel="noopener">Music: Bensound · Artist: Dreamt · License code: 92RLBYNROEBGXCTU</a>
     <span class="sp">Independent, and not affiliated with OpenAI, Anthropic, Google or Perplexity.</span>
   </div>
 </footer>
