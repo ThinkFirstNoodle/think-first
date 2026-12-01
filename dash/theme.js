@@ -53,19 +53,21 @@
       node.nodeValue = node.nodeValue.replace(/^\s*\$?\d[\d,]*/, m[1] + (comma ? v.toLocaleString() : String(v))); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
+  let shown = false; // first page: full entrance; later page switches: a quick, light fade
   function enter(app) {
+    const first = !shown; shown = true;
     const delay = Math.max(0, splashUntil - Date.now() - 350);
     const els = [...app.querySelectorAll(SEL)].filter((e) => !e.closest('.modal') && e.offsetParent !== null);
     let i = 0;
     els.forEach((e) => {
       const r = e.getBoundingClientRect();
       if (r.top < innerHeight && i < 40) {
-        e.animate([{ opacity: 0, transform: 'translateY(18px) scale(.985)' }, { opacity: 1, transform: 'none' }],
-          { duration: 560, delay: delay + Math.min(i++ * 45, 700), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+        e.animate(first ? [{ opacity: 0, transform: 'translateY(18px) scale(.985)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+          first ? { duration: 560, delay: delay + Math.min(i++ * 45, 700), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' } : { duration: 220, delay: Math.min(i++ * 15, 120), easing: 'ease-out', fill: 'backwards' });
       } else if (io && !e.matches('tbody tr')) { e.classList.add('tf-rev'); io.observe(e); }
     });
     app.querySelectorAll('.hero-g').forEach((h) => { if (!h.querySelector('.sheen')) h.insertAdjacentHTML('afterbegin', '<span class="sheen"></span>'); });
-    setTimeout(() => app.querySelectorAll('.stats .kpi .v').forEach(countUp), delay);
+    if (first) setTimeout(() => app.querySelectorAll('.stats .kpi .v').forEach(countUp), delay);
   }
 
   /* ---------- little touches ---------- */
