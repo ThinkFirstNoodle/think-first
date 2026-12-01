@@ -219,6 +219,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     const ended = school.suspended || new Date(school.paid_until + 'T23:59:59') < new Date();
     $('planLine').textContent = ended ? 'School plan · ended' : 'School plan · active';
     if (ended && !document.getElementById('endedNote')) app.insertAdjacentHTML('beforebegin', '<div class="notice" id="endedNote" style="max-width:1100px;margin:8px auto 0">Your school\'s plan has ended, so the student download link no longer works. To renew, email <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a>.</div>');
+    document.title = ({ overview: 'Overview', download: 'Student download', teachers: 'Teachers & admins', docs: 'Guides', plan: 'Plan & billing' }[h] || (h.startsWith('class/') ? 'Class' : 'Overview')) + ' · ' + school.name + ' · Think First';
     if (h.startsWith('class/')) { $('nav').querySelector('[href="#overview"]').setAttribute('aria-current', 'page'); classPage(decodeURIComponent(h.slice(6))); }
     else ({ overview, download, teachers: screenTeachers, docs, plan }[h] || overview)();
     window.scrollTo(0, 0);
@@ -307,7 +308,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
       <div class="card"><div class="ch"><h2>Progress</h2><span class="sub">${school.students} students on your plan</span></div>${setupBar(joined)}</div>
       ${waiting ? `<div class="state open" style="margin:0 0 14px;background:#FBF4E2;border-color:#E8D49A"><div class="tx"><b>${waiting} class email${waiting === 1 ? '' : 's'} waiting</b><span>Up to 80 class emails go out each day. Press the button tomorrow to send the next batch (or students can join with the code on the projector meanwhile).</span></div><button class="btn" id="sendw">Send waiting emails</button></div>` : ''}
       <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Who downloaded it</h2><span class="sub">${list.length} of ${downloads.length}</span></div>
-        <div class="tools" style="padding:0 14px"><input id="q" placeholder="Search name, ID, email or class" value="${esc(filt.q)}"><select id="show"><option value="all">Everyone</option><option value="none">Not put in a class yet</option><option value="joined">Set up and in a class</option><option value="not">Downloaded, not set up</option></select><span style="flex:1"></span><button class="btn sm" id="csv">Export CSV</button></div>
+        <div class="tools" style="padding:0 14px"><input id="q" placeholder="Search name, ID, email or class" value="${esc(filt.q)}"><select id="show"><option value="all">Everyone</option><option value="none">Not put in a class yet</option><option value="joined">Set up and in a class</option><option value="not">Downloaded, not set up</option></select><span style="flex:1"></span><button class="btn sm" id="cpe" title="Copy the emails of everyone shown">Copy emails</button><button class="btn sm" id="csv">Export CSV</button></div>
         <div class="bulk" id="bulk" ${sel.size ? '' : 'hidden'}><b>${sel.size} selected</b>
           ${classOpts.length ? `<select id="toCls"><option value="">Choose a class…</option>${classOpts.map((c) => `<option value="${esc(c.class_id)}">${esc(c.class_name)} · ${esc(c.teacher_name)} · ${esc(c.code)}</option>`).join('')}</select>
           <button class="btn pri sm" id="assign">Put in class and email code</button><button class="btn sm" id="unassign">Take out of this class</button>` : `<span class="small muted">No classes yet. Teachers make classes in the Teacher Dashboard; <a href="#teachers">invite your teachers</a> first.</span>`}
@@ -360,6 +361,7 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
       const { data, error } = await sb.rpc('send_class_emails', { s: school.id }); if (error) return toast(error.message);
       await load(); toast(data ? `${data} email${data === 1 ? '' : 's'} sent` : 'Today’s email limit is used up. Try again tomorrow.'); nav();
     };
+    $('cpe').onclick = () => { const em = list.map((d) => d.email).join(', '); navigator.clipboard && navigator.clipboard.writeText(em); toast(`Copied ${list.length} email${list.length === 1 ? '' : 's'}`); };
     $('csv').onclick = () => { const rows = [['name', 'student_id', 'school_email', 'downloaded_at', 'classes', 'joined_a_class'].join(',')].concat(list.map((d) => [JSON.stringify(d.name), JSON.stringify(d.num), d.email, new Date(d.at).toISOString(), JSON.stringify(d.classes.map((c) => c.name + (c.joined ? ' (joined)' : '')).join('; ')), d.joined ? 'yes' : 'no'].join(',')));
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' })); a.download = 'think-first-downloads.csv'; a.click(); };
   }
@@ -368,8 +370,8 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
     const admins = staff.filter((t) => t.role === 'admin'), teachersOnly = staff.filter((t) => t.role === 'teacher').sort((x, y) => (x.name || x.email).localeCompare(y.name || y.email));
     const list = staff.slice().sort((a, b) => (a.role === 'admin' ? -1 : 1) - (b.role === 'admin' ? -1 : 1));
     app.innerHTML = `${note()}<h1>Teachers &amp; admins</h1><p class="lede">Teachers sign in to the Teacher Dashboard with their school email, make classes and share the class code with students. Invite them here so their classes count toward ${esc(school.name)}.</p>
-      <div class="card"><div class="ch"><h2>Invite a teacher</h2></div><div class="inv"><input id="ie" type="email" placeholder="teacher@${esc(school.email_domain || 'your-school.edu')}"><button class="btn pri" id="ib">Send invite</button></div>
-        <p class="small muted" style="margin:8px 0 0">They get an email with a sign-in link and the teacher guide. They must sign in with this same address.</p></div>
+      <div class="card"><div class="ch"><h2>Invite a teacher</h2></div><div class="inv"><input id="ie" type="text" placeholder="teacher@${esc(school.email_domain || 'your-school.edu')}"><button class="btn pri" id="ib">Send invite</button></div>
+        <p class="small muted" style="margin:8px 0 0">They get an email with a sign-in link and the teacher guide. They must sign in with this same address. You can paste several emails at once.</p></div>
       <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0"><h2>Teachers</h2><span class="sub">${teachersOnly.length}</span></div>
         ${teachersOnly.length ? `<table><thead><tr><th>Teacher</th><th>Classes</th><th class="num">Students</th><th>Status</th><th></th></tr></thead><tbody>
         ${teachersOnly.map((t) => `<tr><td><span class="av">${esc(initials(t.name || t.email))}</span><b>${esc(t.name || t.email.split('@')[0])}</b><div class="small muted" style="margin-left:40px">${esc(t.email)}</div></td>
@@ -385,11 +387,17 @@ input[type=checkbox]{width:16px;height:16px;accent-color:#1D1D1F;cursor:pointer}
         <p class="small muted" style="padding:0 14px 14px;margin:0">To add or remove an admin, email <a href="mailto:hello@trythinkfirst.com">hello@trythinkfirst.com</a>.</p></div>
       <p class="small muted">A class counts toward ${esc(school.name)} when its teacher is on this list and makes the class for ${esc(school.name)} in the Teacher Dashboard. Teachers who work at more than one school pick the school when they make a class.</p>`;
     $('ib').onclick = async () => {
-      const e = $('ie').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return toast('Type a valid email');
-      if (staff.some((x) => x.email === e)) return toast('Already on the list');
-      if (!DEMO) { const { error } = await sb.rpc('admin_invite_teacher', { s: school.id, p_email: e }); if (error) return toast(error.message); }
-      staff.push({ email: e, role: 'teacher', name: null, classes: [] }); toast(DEMO ? `Invite sent to ${e} (sample)` : `Invite sent to ${e}`); screenTeachers();
+      const list = [...new Set($('ie').value.toLowerCase().split(/[\s,;]+/).filter(Boolean))];
+      const bad = list.filter((e) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)); if (!list.length || bad.length) return toast(bad.length ? `Check: ${bad.join(', ')}` : 'Type an email');
+      const fresh = list.filter((e) => !staff.some((x) => x.email === e)); if (!fresh.length) return toast('Already on the list');
+      for (const e of fresh) {
+        if (!DEMO) { const { error } = await sb.rpc('admin_invite_teacher', { s: school.id, p_email: e }); if (error) return toast(`${e}: ${error.message}`); }
+        staff.push({ email: e, role: 'teacher', name: null, classes: [] });
+      }
+      toast(`Invite${fresh.length === 1 ? '' : 's'} sent to ${fresh.length === 1 ? fresh[0] : fresh.length + ' teachers'}${DEMO ? ' (sample)' : ''}`); screenTeachers();
     };
+    $('ie').onkeydown = (e) => { if (e.key === 'Enter') $('ib').click(); };
+    $('ie').onpaste = (e) => { const t = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\r\n]/.test(t)) return; e.preventDefault(); const el = e.target, v = el.value, a = el.selectionStart, b = el.selectionEnd, ins = t.split(/[\r\n]+/).map((x) => x.trim()).filter(Boolean).join(', '); el.value = v.slice(0, a) + ins + v.slice(b); };
     app.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = async () => {
       const e = b.dataset.rm; if (!confirm(`Remove ${e}? Their classes stay with them, but no longer count toward your school.`)) return;
       if (!DEMO) { const { error } = await sb.rpc('admin_remove_teacher', { s: school.id, p_email: e }); if (error) return toast(error.message); }

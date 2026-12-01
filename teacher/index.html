@@ -180,7 +180,7 @@ svg text{font-family:var(--sans)}
     <button class="cls allc" id="allBtn"><span class="ic" style="background:#EAE3D3">▦</span>All classes</button>
     <div class="sideh"><h6>Classes <span id="clsN"></span></h6><button class="btn sm ghost" id="newToggle" title="New class">+ New</button></div>
     <div class="newcls" id="newBox" hidden style="flex-wrap:wrap"><input id="cn" placeholder="Class name, e.g. Biology 10B"><button class="btn sm lime" id="mk">Add</button><select id="cnSch" hidden style="flex-basis:100%;border:1px solid var(--line2);border-radius:8px;padding:7px 8px;background:#fff;font-size:13px"></select></div>
-    <input id="cq" class="cq" placeholder="Search classes" hidden>
+    <input id="cq" class="cq" placeholder="Search classes   /" hidden>
     <div id="clsList" class="clsList"></div>
     <div class="me" id="me"></div>
     <div class="foot">Numbers only. Students' questions, attempts and AI answers never leave their Mac. <a href="../privacy.html">Privacy</a></div>
@@ -385,6 +385,11 @@ svg text{font-family:var(--sans)}
   }
   $('allBtn').onclick = async () => { view.home = true; await loadHome(); drawSide(); screenClass(); window.scrollTo(0, 0); };
   $('cq').oninput = (e) => { view.q = e.target.value; drawSide(); if (view.home) screenClass(); };
+  document.addEventListener('keydown', (e) => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
+    if (e.key === '/' && !typing && !$('cq').hidden) { e.preventDefault(); $('cq').focus(); }
+    if (e.key === 'Escape' && document.activeElement === $('cq')) { $('cq').value = ''; view.q = ''; $('cq').blur(); drawSide(); if (view.home) screenClass(); }
+  });
   $('newToggle').onclick = () => { $('newBox').hidden = !$('newBox').hidden; if (!$('newBox').hidden) $('cn').focus(); };
 
   /* ---------- all classes ---------- */
@@ -491,7 +496,7 @@ svg text{font-family:var(--sans)}
       ${lv ? `<div class="adj"><button class="btn sm" data-adj="-10">−10</button><button class="btn sm" data-adj="10">+10</button><button class="btn sm" data-adj="30">+30 min</button>
           <label class="small muted" style="display:flex;align-items:center;gap:6px">Ends at <input type="time" id="endAt" value="${new Date(session.ends_at).toTimeString().slice(0, 5)}"></label><button class="btn sm" id="setEnd">Set</button></div>
           <button class="btn stop" id="endc">End class</button>`
-        : `<select id="dur" aria-label="Class length">${[[30, '30 min'], [50, '50 min'], [90, '90 min'], [120, '2 hours'], [180, '3 hours'], ['c', 'Custom…']].map(([v, n]) => `<option value="${v}" ${v === 50 ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        : `<select id="dur" aria-label="Class length">${[[30, '30 min'], [50, '50 min'], [90, '90 min'], [120, '2 hours'], [180, '3 hours'], ['c', 'Custom…']].map(([v, n]) => `<option value="${v}" ${String(v) === lastDur() ? 'selected' : ''}>${n}</option>`).join('')}</select>
           <input type="number" id="durc" min="5" max="240" placeholder="min" style="width:80px;display:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><button class="btn go" id="startc">Start class</button>`}</div>`;
     const pickSchool = !DEMO && mySchools.length > 1 && !cur.school_id
       ? `<div class="notice" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>Which school is this class for?</b><span class="small muted">You teach at more than one school.</span><select id="pickSch" style="border:1px solid var(--line2);border-radius:8px;padding:6px 8px;background:#fff">${mySchools.map((x) => `<option value="${esc(x.school_id)}">${esc(x.school_name)}</option>`).join('')}</select><button class="btn sm pri" id="pickSchB">Save</button></div>` : '';
@@ -510,7 +515,7 @@ svg text{font-family:var(--sans)}
       const { data, error } = await sb.rpc('start_class', { cls: cur.id, minutes: mins }); if (error) return toast(error.message);
       session = data; toast(msg); drawSide(); screenClass();
     };
-    if ($('dur')) $('dur').onchange = () => { $('durc').style.display = $('dur').value === 'c' ? '' : 'none'; if ($('dur').value === 'c') $('durc').focus(); };
+    if ($('dur')) $('dur').onchange = () => { try { if ($('dur').value !== 'c') localStorage.setItem('tf-class-len', $('dur').value); } catch (e) {} $('durc').style.display = $('dur').value === 'c' ? '' : 'none'; if ($('dur').value === 'c') $('durc').focus(); };
     app.querySelectorAll('[data-adj]').forEach((b) => (b.onclick = () => { const left = (Date.parse(session.ends_at) - Date.now()) / 60000, n = left + +b.dataset.adj;
       if (n < 1) return toast('That would end class. Use End class instead.'); runFor(Math.max(5, n), `Class now ends at ${new Date(Date.now() + Math.max(5, n) * 60000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`); }));
     if ($('setEnd')) $('setEnd').onclick = () => { const [h, m] = $('endAt').value.split(':').map(Number); if (isNaN(h)) return; const d = new Date(); d.setHours(h, m, 0, 0);
@@ -530,7 +535,9 @@ svg text{font-family:var(--sans)}
     app.querySelectorAll('[data-range]').forEach((b) => (b.onclick = () => { view.range = +b.dataset.range; screenClass(); }));
   }
 
+  const lastDur = () => { try { return localStorage.getItem('tf-class-len') || '50'; } catch (e) { return '50'; } };
   function screenClass() {
+    document.title = (view.home || !cur ? 'All classes' : (liveNow() ? '● Live · ' : '') + cur.name) + ' · Think First';
     if (view.home && classes.length > 1) return screenHome();
     if (!cur) return screenNoClass();
     if (view.student) return screenStudent();
