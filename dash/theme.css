@@ -297,3 +297,4 @@ html body .qa>*:hover .ic svg{transform:scale(1.1) rotate(-6deg)}
 html body .qa>*:active .ic{transform:translateY(-2px) scale(.94)!important}
 html body .qa>*{transition:color .2s}html body .qa>*:hover{color:var(--g7)!important}
 html body .qa .tf-rip{display:none}
+html body .qa>button:not(:disabled):not(.cls),html body .qa>button:not(:disabled):not(.cls):hover,html body .qa>button:not(:disabled):not(.cls):active,html body .qa>a.qa-a,html body div.qa>a:hover{box-shadow:none!important;transform:none!important;background:transparent!important}
