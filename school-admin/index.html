@@ -124,24 +124,69 @@ table th{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.06em
 .nav a[aria-current=page]::before{content:"";position:absolute;left:-14px;top:6px;bottom:6px;width:3px;background:var(--ink);border-radius:0 2px 2px 0}
 .nav a[aria-current=page] .n{color:var(--ink3)!important}
 .plan .amt{font-family:ui-serif,"New York",Georgia,serif!important;font-weight:500!important}
+
+/* ---- professional pass ---- */
+:root{--bg:#F6F3EC;--card:#FFFFFF;--line:#E7E0D2;--line2:#D9D0BF;--side:#EFEADF;--ink2:#4D4D53}
+body{font-size:14.5px}
+.side{background:var(--side);padding:16px 12px}
+.logo{padding:2px 6px 14px}
+.school{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin:0 0 18px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.school b{font-size:13.5px;line-height:1.25}.school span{font-size:11.5px}
+.sav{width:30px;height:30px;border-radius:7px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 14px var(--sans);flex:none}
+.navlab{font:600 10.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);padding:0 10px 6px}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav a{padding:7px 10px!important;border-radius:6px!important;font-weight:520!important;font-size:13.5px!important;color:var(--ink2)!important}
+.nav a svg{opacity:.7;flex:none}
+.nav a:hover{background:rgba(0,0,0,.04)!important}
+.nav a[aria-current=page]{background:#fff!important;color:var(--ink)!important;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.05);font-weight:600!important}
+.nav a[aria-current=page] svg{opacity:1}
+.nav a[aria-current=page]::before{display:none!important}
+.nav a .n{font:600 11px var(--sans)!important;opacity:1!important;color:var(--ink3);background:rgba(0,0,0,.05);border-radius:10px;padding:1px 7px;min-width:20px;text-align:center}
+.nav a .n:empty{display:none}
+#navP{background:#F2C94C!important;color:#3d2c00!important}
+.side .foot{font-size:11.5px}
+.top{padding:10px 36px;border-bottom:1px solid var(--line);background:rgba(246,243,236,.9)}
+.crumb{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink3)}.crumb b{color:var(--ink);font-weight:600}.crumb .sl{opacity:.5}
+.top .sub{font-size:12.5px}
+.wrap{max-width:1120px;padding:26px 36px 72px}
+h1{font-size:30px!important;margin:0 0 4px!important}
+.lede{font-size:14.5px;margin-bottom:24px}
+.card{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:8px!important;padding:18px 20px;box-shadow:0 1px 2px rgba(29,29,31,.04)}
+.card .ch{margin:-2px 0 14px}
+.card h2{font-size:15px;font-weight:650}
+.stats{margin:6px 0 22px!important}
+.btn{height:32px;padding:0 12px;border-radius:6px!important;font-size:13.5px;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+.btn.sm{height:28px;padding:0 10px;font-size:12.5px}
+.btn.pri{box-shadow:none}
+table{font-size:13.5px}
+thead th{background:#FAF8F3;border-bottom:1px solid var(--line)!important;padding:9px 14px!important}
+thead th:first-child{border-top-left-radius:6px}thead th:last-child{border-top-right-radius:6px}
+tbody td{padding:11px 14px}
+tbody tr:hover td{background:#FBFAF6}
+tr.crow{cursor:pointer}
+input,select,textarea{border-radius:6px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(29,29,31,.15);outline-offset:0;border-color:var(--ink3)!important}
+.notice{background:#fff;border-style:solid!important}
+#pendCard{border-left:3px solid #E2B43B!important;background:#fff!important}
 </style>
 </head>
 <body>
 <div class="shell">
   <aside class="side">
     <div class="logo" id="logo"><div style="width:40px"></div><div>Think First<small>School Admin</small></div></div>
-    <div class="school"><b id="schoolName">Sample High School</b><span id="planLine">School plan · active</span></div>
+    <div class="school"><span class="sav" id="schoolAv">S</span><div><b id="schoolName">Sample High School</b><span id="planLine">School plan · active</span></div></div>
+    <div class="navlab">Manage</div>
     <nav class="nav" id="nav">
-      <a href="#overview">Overview <span class="n" id="navP" style="background:#E9C46A;color:#3d2c00"></span></a>
-      <a href="#download">Student download <span class="n" id="navDl"></span></a>
-      <a href="#teachers">Teachers &amp; admins <span class="n" id="navT"></span></a>
-      <a href="#docs">Guides &amp; documents</a>
-      <a href="#plan">Plan &amp; billing</a>
+      <a href="#overview"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview <span class="n" id="navP" style="background:#E9C46A;color:#3d2c00"></span></a>
+      <a href="#download"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>Student download <span class="n" id="navDl"></span></a>
+      <a href="#teachers"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.6c2.3.2 4 1.8 4.5 4.4"/></svg>Teachers &amp; admins <span class="n" id="navT"></span></a>
+      <a href="#docs"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg>Guides &amp; documents</a>
+      <a href="#plan"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>Plan &amp; billing</a>
     </nav>
     <div class="foot">Numbers only. Students' questions and AI answers never leave their Mac. <a href="../privacy.html">Privacy</a></div>
   </aside>
   <div class="main">
-    <div class="top"><div class="sp"></div><span class="sub">Preview · sample data</span><a class="btn sm" href="../teacher/">Teacher view</a></div>
+    <div class="top"><div class="crumb" id="crumb"></div><div class="sp"></div><span class="sub" id="who">Preview · sample data</span><a class="btn sm" id="tv" href="../teacher/">Teacher Dashboard <span aria-hidden="true">↗</span></a><a class="btn sm" id="so" href="#" hidden>Sign out</a></div>
     <main class="wrap" id="app"></main>
   </div>
 </div>
@@ -239,7 +284,8 @@ table th{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.06em
     const h = location.hash.slice(1) || 'overview';
     $('nav').querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + h ? 'page' : 'false'));
     $('navDl').textContent = downloads.length; $('navT').textContent = staff.filter((t) => t.role === 'teacher').length;
-    $('schoolName').textContent = school.name;
+    $('schoolName').textContent = school.name; $('schoolAv').textContent = (school.name.match(/[A-Za-z가-힣0-9]/) || ['S'])[0].toUpperCase();
+    $('crumb').innerHTML = `<span>${esc(school.name)}</span><span class="sl">/</span><b>${({ overview: 'Overview', download: 'Student download', teachers: 'Teachers & admins', docs: 'Guides & documents', plan: 'Plan & billing' }[h] || (h.startsWith('class/') ? 'Class' : 'Overview')).replace(/&/g, '&amp;')}</b>`;
     $('navP').textContent = pending.length || ''; $('navP').hidden = !pending.length;
     const ended = school.suspended || new Date(school.paid_until + 'T23:59:59') < new Date();
     $('planLine').textContent = ended ? 'School plan · ended' : 'School plan · active';
@@ -426,7 +472,7 @@ table th{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.06em
     app.innerHTML = `${note()}<h1>Teachers &amp; admins</h1><p class="lede">Teachers sign in to the Teacher Dashboard with their school email, make classes and share the class code with students. Invite them here so their classes count toward ${esc(school.name)}.</p>
       <div class="card"><div class="ch"><h2>Invite a teacher</h2></div><div class="inv"><input id="ie" type="text" placeholder="teacher@${esc(school.email_domain || 'your-school.edu')}"><button class="btn pri" id="ib">Send invite</button></div>
         <p class="small muted" style="margin:8px 0 0">They get an email with a sign-in link and the teacher guide. They must sign in with this same address. You can paste several emails at once.</p></div>
-      <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0;gap:8px;flex-wrap:wrap"><h2>Teachers</h2><span class="sub">${teachersOnly.length}</span>${teachersOnly.length ? `<span style="margin-left:auto;display:flex;gap:6px"><a class="btn sm" href="mailto:?bcc=${encodeURIComponent(teachersOnly.map((t) => t.email).join(','))}">Email all teachers</a><button class="btn sm" id="cpT">Copy emails</button></span>` : ''}</div>
+      <div class="card" style="padding:6px 6px 0"><div class="ch" style="padding:14px 14px 0;gap:8px;flex-wrap:wrap"><h2>Teachers <span class="muted" style="font-weight:500">· ${teachersOnly.length}</span></h2>${teachersOnly.length ? `<span style="margin-left:auto;display:flex;gap:6px"><a class="btn sm" href="mailto:?bcc=${encodeURIComponent(teachersOnly.map((t) => t.email).join(','))}">Email all teachers</a><button class="btn sm" id="cpT">Copy emails</button></span>` : ''}</div>
         ${teachersOnly.length ? `<table><thead><tr><th>Teacher</th><th>Classes</th><th class="num">Students</th><th>Status</th><th></th></tr></thead><tbody>
         ${teachersOnly.map((t) => `<tr><td><span class="av">${esc(initials(t.name || t.email))}</span><b>${esc(t.name || t.email.split('@')[0])}</b><div class="small muted" style="margin-left:40px">${esc(t.email)}</div></td>
           <td>${t.classes.map((c) => `<div class="small"><a href="#class/${encodeURIComponent(c.id || c.name)}">${esc(c.name)}</a></div>`).join('') || '<span class="small muted">None yet</span>'}</td>
@@ -537,12 +583,12 @@ ${school.name}`;
     $('send').onclick = async () => { const em = $('em').value.trim(); if (!em) return; const { error } = await sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: back } }); screenLogin(error ? error.message : `Check ${em} for the sign-in link.`); };
   }
   async function boot() {
-    if (DEMO) { demoData(); document.querySelector('.top .btn').href = '../teacher/?demo'; return nav(); }
+    if (DEMO) { demoData(); $('tv').href = '../teacher/?demo'; return nav(); }
     const { data: { session } } = await sb.auth.getSession();
     if (!session || session.user.is_anonymous) return screenLogin();
     me = (session.user.email || '').toLowerCase();
-    document.querySelector('.top .sub').textContent = me;
-    const t = document.querySelector('.top .btn'); t.textContent = 'Sign out'; t.href = '#'; t.onclick = async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = location.pathname; };
+    $('who').textContent = me;
+    const t = $('so'); t.hidden = false; t.onclick = async (e) => { e.preventDefault(); await sb.auth.signOut(); location.href = location.pathname; };
     document.querySelector('.side').style.display = ''; document.querySelector('.shell').style.gridTemplateColumns = '';
     if (!(await load())) {
       document.querySelector('.side').style.display = 'none'; document.querySelector('.shell').style.gridTemplateColumns = '1fr';
