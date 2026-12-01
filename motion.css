@@ -27,12 +27,12 @@ html:not([data-theme=dark]) body{background:radial-gradient(1100px 650px at 85% 
 @media (prefers-color-scheme:dark){html:not([data-theme=light]) body{background:var(--paper)}}
 
 /* Colour blocks, like the video: mint panels and deep-green panels (light mode only) */
-html:not([data-theme=dark]) :is(#compare,body:has(#schools) main section:nth-of-type(2),body:has(#noodle) #changes,body:has(#families) #changes),
-html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes,#get){
+html:not([data-theme=dark]) :is(#compare,body:has(#schools) main section:nth-of-type(2),#get),
+html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes){
   width:min(1240px,calc(100% - 32px));margin:40px auto!important;border-radius:40px;padding:64px clamp(20px,4vw,56px)!important;position:relative;overflow:hidden}
-html:not([data-theme=dark]) :is(#compare,body:has(#schools) main section:nth-of-type(2),body:has(#noodle) #changes,body:has(#families) #changes){background:#D7F2E6;--card:#FFFFFF;--rule:#B9DCCB}
-html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes,#get){background:linear-gradient(140deg,#134A40,#0D3A32);--ink:#FFFFFF;--ink2:rgba(255,255,255,.78);--ink3:rgba(255,255,255,.6);--card:#1A5247;--rule:rgba(255,255,255,.14);--paper:#134A40;--paper2:#1D5E51;color:#fff}
-html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes,#get)::after{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;border:56px solid rgba(169,227,204,.07);pointer-events:none}
-html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes,#get) em{color:#A9E3CC}
-html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes,#get) a:not([class]){color:#A9E3CC}
+html:not([data-theme=dark]) :is(#compare,body:has(#schools) main section:nth-of-type(2),#get){background:#D7F2E6;--card:#FFFFFF;--rule:#B9DCCB}
+html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes){background:linear-gradient(140deg,#134A40,#0D3A32);--ink:#FFFFFF;--ink2:rgba(255,255,255,.78);--ink3:rgba(255,255,255,.6);--card:#1A5247;--rule:rgba(255,255,255,.14);--paper:#134A40;--paper2:#1D5E51;color:#fff}
+html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes)::after{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;border:56px solid rgba(169,227,204,.07);pointer-events:none}
+html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes) em{color:#A9E3CC}
+html:not([data-theme=dark]) :is(#privacy,body:has(#schools) #changes) a:not([class]){color:#A9E3CC}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]) :is(#compare,#privacy,#changes,#get,body:has(#schools) main section:nth-of-type(2)){background:none;--ink:#F5F5F7;margin:0 auto!important;padding:revert!important;width:auto;border-radius:0}}
