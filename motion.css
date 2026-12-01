@@ -10,3 +10,12 @@ footer a{transition:color .2s,letter-spacing .25s}footer a:hover{letter-spacing:
 .tf-rip{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:tfRip .55s ease-out forwards;pointer-events:none}
 @keyframes tfRip{to{transform:scale(4);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Phones: the top menu scrolls sideways inside the bar instead of making the whole page wider */
+@media (max-width:640px){
+  nav{min-width:0}
+  nav .links{min-width:0;flex:1 1 auto;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:6px!important;padding:2px 0;-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+  nav .links::-webkit-scrollbar{display:none}
+  nav .links a{flex:none}
+  nav .links .lw{display:none}
+}
+html,body{overflow-x:clip}
