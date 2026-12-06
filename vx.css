@@ -1,0 +1,26 @@
+/* UI effects inspired by Magic UI, Aceternity UI and VengeanceUI, rewritten in plain CSS/JS. */
+.vx-progress{position:fixed;left:0;top:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--ink);opacity:.85;z-index:9999;pointer-events:none}
+/* Border beam (Magic UI BorderBeam) */
+.vx-beam{position:relative;isolation:isolate}
+.vx-beam::after{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--vx-a),transparent 0 72%,var(--ink) 86%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:vx-spin 5s linear infinite}
+@property --vx-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes vx-spin{to{--vx-a:360deg}}
+/* Spotlight card (Aceternity CardSpotlight) */
+.vx-spot{position:relative}
+.vx-spot::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;z-index:0;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--ball) 30%,transparent),transparent 65%)}
+.vx-spot:hover::before{opacity:1}
+/* Shimmer button (Magic UI ShimmerButton) */
+.vx-shim{position:relative;overflow:hidden}
+.vx-shim::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:vx-shim 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes vx-shim{0%,55%{left:-60%}100%{left:130%}}
+/* Blur fade words (Magic UI BlurFade / TextReveal) */
+.vx-w{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(.4em);transition:opacity .6s,filter .6s,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*55ms)}
+.vx-in .vx-w{opacity:1;filter:none;transform:none}
+/* Magnetic */
+.vx-mag{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+/* Ball confetti (Magic UI Confetti) */
+.vx-ball{position:fixed;width:16px;height:16px;border-radius:50%;background:var(--ball);border:2px solid #1F1B16;pointer-events:none;z-index:9999}
+@media (prefers-reduced-motion:reduce){.vx-beam::after,.vx-shim::after{animation:none}.vx-w{opacity:1;filter:none;transform:none;transition:none}.vx-mag{transform:none!important}}
