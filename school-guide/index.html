@@ -408,5 +408,21 @@ details[open] summary{margin-bottom:8px}
 </div>
 <script src="/teacher/noodle.js"></script>
 <script>try { document.getElementById('dog').innerHTML = TF.dogSVG('proud', 'Noodle', {}); } catch (e) {}</script>
+<script>
+(function () {
+  var docs = { overview: 'How Think First works', admins: 'Admin guide', teachers: 'Teacher guide', students: 'Student setup guide', privacy: 'Privacy & data protection', parents: 'Guide for parents', help: 'Troubleshooting' };
+  var d = new URLSearchParams(location.search).get('doc');
+  if (!docs[d]) return;
+  var keep = document.getElementById(d);
+  document.querySelectorAll('main > section').forEach(function (s) { if (s !== keep) s.remove(); });
+  var ids = new Set([d]); keep.querySelectorAll('[id]').forEach(function (e) { ids.add(e.id); });
+  document.querySelectorAll('nav.toc a').forEach(function (a) { if (!ids.has(a.getAttribute('href').slice(1))) a.remove(); else a.textContent = a.textContent.replace(/^\d+\.\s*/, ''); });
+  var h2 = keep.querySelector('h2'); if (h2) h2.remove();
+  document.querySelector('main h1').textContent = docs[d];
+  document.querySelector('main .lede').innerHTML = 'Part of the Think First for Schools guide. <a href="/school-guide/">See the full School Guide</a>.';
+  document.querySelector('.top > span:nth-of-type(2)').textContent = docs[d];
+  document.title = docs[d] + ' · Think First for Schools';
+})();
+</script>
 </body>
 </html>
