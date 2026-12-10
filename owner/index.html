@@ -448,6 +448,14 @@ html body main.wrap.fa-mode{margin:0 auto!important;max-width:none!important;pad
       const faMuteLabel = () => { faMute.textContent = faAlarm.muted ? '🔇 Sound off' : '🔊 Turn off sound'; };
       faMute.onclick = (e) => { e.stopPropagation(); faAlarm.muted = !faAlarm.muted; faMuteLabel(); };
       faMuteLabel(); document.body.appendChild(faMute);
+      faMute.style.transition = 'left .18s ease-out, top .18s ease-out';
+      const faFlee = (x, y) => { const r = faMute.getBoundingClientRect(), W = innerWidth - r.width - 12, H = innerHeight - r.height - 12; let nx, ny, k = 0;
+        do { nx = 12 + Math.random() * W; ny = 12 + Math.random() * H; k++; } while (k < 30 && Math.hypot(nx + r.width / 2 - x, ny + r.height / 2 - y) < 260);
+        faMute.style.right = 'auto'; faMute.style.left = nx + 'px'; faMute.style.top = ny + 'px';
+        const quips = ['🔊 Nope', '🔊 Too slow', '🔊 Nice try', '🔊 Woof!', '🔊 Catch me', '🔊 Turn off sound']; faMute.textContent = quips[Math.floor(Math.random() * quips.length)]; };
+      document.addEventListener('pointermove', (e) => { if (!faMute.isConnected) return; const r = faMute.getBoundingClientRect(); const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom); if (Math.hypot(dx, dy) < 90) faFlee(e.clientX, e.clientY); });
+      faMute.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; e.preventDefault(); e.stopPropagation(); faFlee(e.clientX, e.clientY); }, true);
+      faMute.onclick = (e) => { e.stopPropagation(); if (e.detail > 0) return; faAlarm.muted = !faAlarm.muted; faMuteLabel(); };
       const faPlay = () => { faAlarm.currentTime = 0; faAlarm.play().catch(() => {}); };
       faPlay();
       const faFirst = (e) => { if (e && e.target && e.target.id === 'faMute') return; if (faAlarm.paused) { faPlay(); faScream(); } document.removeEventListener('pointerdown', faFirst); document.removeEventListener('keydown', faFirst); };
