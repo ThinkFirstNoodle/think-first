@@ -440,8 +440,8 @@ html body main.wrap.fa-mode{margin:0 auto!important;max-width:none!important;pad
       faPlay();
       const faFirst = (e) => { if (e && e.target && e.target.id === 'faMute') return; if (faAlarm.paused) faPlay(); document.removeEventListener('pointerdown', faFirst); document.removeEventListener('keydown', faFirst); };
       document.addEventListener('pointerdown', faFirst); document.addEventListener('keydown', faFirst);
-      const faOut = async () => { faAlarm.pause(); faMute.remove(); await sb.auth.signOut(); location.href = '/'; };
-      $('faRun').onclick = faOut;
+      const faOut = async () => { faAlarm.pause(); faMute.remove(); try { await sb.auth.signOut(); } catch (e) {} location.replace('/'); };
+      $('faRun').onclick = faOut; $('out').onclick = (e) => { e.preventDefault(); faOut(); };
       $('faClaim').onclick = () => {
         const fa = document.querySelector('.fa'); fa.classList.remove('again'); void fa.offsetWidth; fa.classList.add('again');
         fa.querySelector('.fa-body').innerHTML = `<div class="fa-siren">🚨🚨🚨</div>
