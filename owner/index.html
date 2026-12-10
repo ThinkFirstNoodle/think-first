@@ -395,6 +395,7 @@ th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--in
     $('out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
     const o = await sb.rpc('is_owner');
     if (o.error || !o.data) { app.innerHTML = `<style>
+html body main.wrap.fa-mode{margin:0 auto!important;max-width:none!important;padding-left:20px!important;padding-right:20px!important}
 @keyframes fa-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px) rotate(-1deg)}40%,80%{transform:translateX(8px) rotate(1deg)}}
 @keyframes fa-blink{0%,100%{opacity:1}50%{opacity:.25}}
 @keyframes fa-bark{0%,100%{transform:scale(1)}50%{transform:scale(1.15) rotate(-6deg)}}
@@ -426,6 +427,7 @@ th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--in
 <p class="small" style="margin-top:14px;color:var(--ink3)">*The notebook is mostly drawings of balls.</p>
 <button class="linkish" id="faClaim" style="margin-top:16px;background:none;border:0;color:var(--ink3);text-decoration:underline;cursor:pointer;font-size:13px">Wait, I really am the owner</button></div><div class="fa-tape"></div></div>`; const faDog = (mood) => { const put = () => { try { $('faDog').innerHTML = TF.dogSVG(mood, 'Noodle, on guard', {}); } catch (e) {} };
         if (window.TF && TF.dogSVG) put(); else { const sc = document.createElement('script'); sc.src = '/teacher/noodle.js'; sc.onload = put; document.head.appendChild(sc); } };
+      app.classList.add('fa-mode');
       faDog('neutral');
       const faAlarm = new Audio('/owner/alarm.mp3'); faAlarm.volume = 0.7;
       const faMute = document.createElement('button'); faMute.id = 'faMute';
