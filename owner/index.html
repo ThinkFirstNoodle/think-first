@@ -394,7 +394,68 @@ th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--in
     $('who').textContent = session.user.email; $('out').hidden = false;
     $('out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
     const o = await sb.rpc('is_owner');
-    if (o.error || !o.data) { app.innerHTML = `<div class="card login"><h1 style="font-size:22px">Not an owner</h1><p class="muted">${esc(session.user.email)} isn't in the app_owners list. Add it in the Supabase SQL Editor:<br><code>insert into app_owners (email) values ('${esc(session.user.email.toLowerCase())}');</code></p></div>`; return; }
+    if (o.error || !o.data) { app.innerHTML = `<style>
+@keyframes fa-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px) rotate(-1deg)}40%,80%{transform:translateX(8px) rotate(1deg)}}
+@keyframes fa-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes fa-bark{0%,100%{transform:scale(1)}50%{transform:scale(1.15) rotate(-6deg)}}
+.fa{max-width:520px;margin:60px auto;text-align:center;background:var(--card);border:3px solid var(--bad);border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(192,57,43,.18);animation:fa-shake .6s ease 2}
+.fa-tape{background:repeating-linear-gradient(-45deg,#1D1D1F 0 18px,#F2C230 18px 36px);height:22px}
+.fa-body{padding:26px 28px 24px}
+.fa-siren{font-size:44px;animation:fa-blink .8s steps(1) infinite}
+.fa h1{font-size:30px;letter-spacing:.04em;color:var(--bad);margin:6px 0 4px}
+.fa-dog{width:120px;display:inline-block;animation:fa-bark .5s ease-in-out infinite;margin:6px 0}.fa-dog svg{width:100%;height:auto;display:block}.fa.again{animation:fa-shake .5s ease 3}
+.fa-woof{font:700 15px var(--mono,monospace);color:var(--ink2);margin-bottom:14px}
+.fa ul{text-align:left;margin:14px auto 18px;padding-left:22px;max-width:400px;color:var(--ink2);line-height:1.7}
+.fa .btn-run{background:var(--bad);color:#fff;border:0;border-radius:12px;padding:13px 22px;font:600 16px var(--sans,system-ui);cursor:pointer}
+.fa details{margin-top:18px;font-size:13px;color:var(--ink3)}
+.fa code{font-size:12px}
+</style>
+<div class="fa" role="alert"><div class="fa-tape"></div><div class="fa-body">
+<div class="fa-siren">🚨</div>
+<h1>FRAUD ALERT</h1>
+<p class="muted" style="margin:0">Suspected owner impersonation detected.</p>
+<div class="fa-dog" id="faDog"></div>
+<div class="fa-woof">WOOF. WOOF WOOF. (translation: "who are you??")</div>
+<p><b>${esc(session.user.email)}</b> is not the owner of Think First.</p>
+<ul>
+<li>Noodle has been alerted and is growling (politely).</li>
+<li>The treat cupboard has been locked.</li>
+<li>Your attempt has been noted in Noodle's very important notebook.*</li>
+</ul>
+<button class="btn-run" id="faRun">Sign out and back away slowly</button>
+<p class="small" style="margin-top:14px;color:var(--ink3)">*The notebook is mostly drawings of balls.</p>
+<button class="linkish" id="faClaim" style="margin-top:16px;background:none;border:0;color:var(--ink3);text-decoration:underline;cursor:pointer;font-size:13px">Wait, I really am the owner</button></div><div class="fa-tape"></div></div>`; const faDog = (mood) => { const put = () => { try { $('faDog').innerHTML = TF.dogSVG(mood, 'Noodle, on guard', {}); } catch (e) {} };
+        if (window.TF && TF.dogSVG) put(); else { const sc = document.createElement('script'); sc.src = '/teacher/noodle.js'; sc.onload = put; document.head.appendChild(sc); } };
+      faDog('neutral');
+      const faAlarm = new Audio('/owner/alarm.mp3'); faAlarm.volume = 0.7;
+      const faMute = document.createElement('button'); faMute.id = 'faMute';
+      faMute.style.cssText = 'position:fixed;top:64px;right:20px;z-index:50;background:var(--card);border:1.5px solid var(--bad);color:var(--bad);border-radius:999px;padding:8px 14px;font:600 14px var(--sans,system-ui);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.08)';
+      const faMuteLabel = () => { faMute.textContent = faAlarm.muted ? '🔇 Sound off' : '🔊 Turn off sound'; };
+      faMute.onclick = (e) => { e.stopPropagation(); faAlarm.muted = !faAlarm.muted; faMuteLabel(); };
+      faMuteLabel(); document.body.appendChild(faMute);
+      const faPlay = () => { faAlarm.currentTime = 0; faAlarm.play().catch(() => {}); };
+      faPlay();
+      const faFirst = (e) => { if (e && e.target && e.target.id === 'faMute') return; if (faAlarm.paused) faPlay(); document.removeEventListener('pointerdown', faFirst); document.removeEventListener('keydown', faFirst); };
+      document.addEventListener('pointerdown', faFirst); document.addEventListener('keydown', faFirst);
+      const faOut = async () => { faAlarm.pause(); faMute.remove(); await sb.auth.signOut(); location.reload(); };
+      $('faRun').onclick = faOut;
+      $('faClaim').onclick = () => {
+        const fa = document.querySelector('.fa'); fa.classList.remove('again'); void fa.offsetWidth; fa.classList.add('again');
+        fa.querySelector('.fa-body').innerHTML = `<div class="fa-siren">🚨🚨🚨</div>
+<h1>DOUBLE FRAUD ALERT</h1>
+<p class="muted" style="margin:0">Getting caught, then claiming to be the owner? Bold.</p>
+<div class="fa-dog" id="faDog"></div>
+<div class="fa-woof">GRRRR. WOOF. *sniff sniff* ...nope.</div>
+<p>Noodle checked. Twice. He even used his good nose.</p>
+<ul>
+<li>The real owner already knows how to add themselves.</li>
+<li>Noodle has hidden every ball in the house, just in case.</li>
+<li>Threat level raised from "mildly suspicious" to "absolutely not".</li>
+</ul>
+<button class="btn-run" id="faRun2">Fine, I'll leave</button>`;
+        faDog('mope'); $('faRun2').onclick = faOut; faPlay();
+      };
+      return; }
     await load(); draw();
   }
   if (sb) sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN') boot(); });
