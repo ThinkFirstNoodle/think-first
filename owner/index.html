@@ -450,11 +450,11 @@ html body main.wrap.fa-mode{margin:0 auto!important;max-width:none!important;pad
       const faOut = async () => { faAlarm.pause(); faMute.remove(); try { await sb.auth.signOut(); } catch (e) {} location.replace('/'); };
       $('faRun').onclick = faOut; $('out').onclick = (e) => { e.preventDefault(); faOut(); };
       const faJump = (then) => { const j = document.createElement('div'); j.className = 'fa-js'; j.setAttribute('role', 'alert');
-        let svg = ''; try { svg = TF.dogSVG('neutral', 'Noodle', {}); } catch (e) {}
-        j.innerHTML = `<div class="d">${svg}</div><div class="w">WOOF!!</div>`; document.body.appendChild(j); faPlay();
+        j.innerHTML = `<div class="d"></div><div class="w">WOOF!!</div>`; document.body.appendChild(j); faPlay();
+        const fill = (n) => { if (!j.isConnected) return; if (window.TF && TF.dogSVG) { j.querySelector('.d').innerHTML = TF.dogSVG('neutral', 'Noodle', {}); } else if (n < 40) setTimeout(() => fill(n + 1), 50); }; fill(0);
         let done = false; const end = () => { if (done) return; done = true; j.remove(); then(); };
-        j.onclick = end; setTimeout(end, 1600); };
-      const faGo = () => { if (document.getElementById('tfBall') || !(window.TF && TF.dogSVG)) return setTimeout(faGo, 150); faJump(() => {}); }; setTimeout(faGo, 300);
+        j.onclick = end; setTimeout(end, 1800); };
+      { const b = document.getElementById('tfBall'); if (b) b.remove(); } faJump(() => {});
       $('faClaim').onclick = () => faJump(() => {
         const fa = document.querySelector('.fa'); fa.classList.remove('again'); void fa.offsetWidth; fa.classList.add('again');
         fa.querySelector('.fa-body').innerHTML = `<div class="fa-siren">🚨🚨🚨</div>
