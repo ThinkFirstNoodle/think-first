@@ -454,6 +454,7 @@ html body main.wrap.fa-mode{margin:0 auto!important;max-width:none!important;pad
         j.innerHTML = `<div class="d">${svg}</div><div class="w">WOOF!!</div>`; document.body.appendChild(j); faPlay();
         let done = false; const end = () => { if (done) return; done = true; j.remove(); then(); };
         j.onclick = end; setTimeout(end, 1600); };
+      faJump(() => {});
       $('faClaim').onclick = () => faJump(() => {
         const fa = document.querySelector('.fa'); fa.classList.remove('again'); void fa.offsetWidth; fa.classList.add('again');
         fa.querySelector('.fa-body').innerHTML = `<div class="fa-siren">🚨🚨🚨</div>
