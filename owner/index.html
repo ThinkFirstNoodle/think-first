@@ -397,6 +397,13 @@ th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--in
     const o = await sb.rpc('is_owner');
     if (o.error || !o.data) { app.innerHTML = `<style>
 html body main.wrap.fa-mode{margin:0 auto!important;max-width:none!important;padding-left:20px!important;padding-right:20px!important}
+@keyframes fa-js-in{0%{transform:scale(.2) rotate(-12deg);opacity:0}12%{transform:scale(1.25) rotate(6deg);opacity:1}24%{transform:scale(1) rotate(-4deg)}36%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1.05) rotate(0)}}
+@keyframes fa-js-flash{0%,30%,60%{background:#C0392B}15%,45%,80%{background:#111}100%{background:#111}}
+@keyframes fa-js-shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-14px,8px)}50%{transform:translate(12px,-10px)}75%{transform:translate(-8px,-6px)}}
+.fa-js{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fa-js-flash .9s steps(1) forwards, fa-js-shake .12s linear 8;cursor:pointer}
+.fa-js .d{width:min(70vw,70vh);animation:fa-js-in .7s cubic-bezier(.2,1.6,.4,1) forwards}
+.fa-js .d svg{width:100%;height:auto;display:block}
+.fa-js .w{font:900 min(14vw,140px)/1 var(--sans,system-ui);color:#fff;letter-spacing:-.03em;text-shadow:0 6px 0 #C0392B;margin-top:-2vh}
 @keyframes fa-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px) rotate(-1deg)}40%,80%{transform:translateX(8px) rotate(1deg)}}
 @keyframes fa-blink{0%,100%{opacity:1}50%{opacity:.25}}
 @keyframes fa-bark{0%,100%{transform:scale(1)}50%{transform:scale(1.15) rotate(-6deg)}}
@@ -442,7 +449,12 @@ html body main.wrap.fa-mode{margin:0 auto!important;max-width:none!important;pad
       document.addEventListener('pointerdown', faFirst); document.addEventListener('keydown', faFirst);
       const faOut = async () => { faAlarm.pause(); faMute.remove(); try { await sb.auth.signOut(); } catch (e) {} location.replace('/'); };
       $('faRun').onclick = faOut; $('out').onclick = (e) => { e.preventDefault(); faOut(); };
-      $('faClaim').onclick = () => {
+      const faJump = (then) => { const j = document.createElement('div'); j.className = 'fa-js'; j.setAttribute('role', 'alert');
+        let svg = ''; try { svg = TF.dogSVG('neutral', 'Noodle', {}); } catch (e) {}
+        j.innerHTML = `<div class="d">${svg}</div><div class="w">WOOF!!</div>`; document.body.appendChild(j); faPlay();
+        let done = false; const end = () => { if (done) return; done = true; j.remove(); then(); };
+        j.onclick = end; setTimeout(end, 1600); };
+      $('faClaim').onclick = () => faJump(() => {
         const fa = document.querySelector('.fa'); fa.classList.remove('again'); void fa.offsetWidth; fa.classList.add('again');
         fa.querySelector('.fa-body').innerHTML = `<div class="fa-siren">🚨🚨🚨</div>
 <h1>DOUBLE FRAUD ALERT</h1>
@@ -456,8 +468,8 @@ html body main.wrap.fa-mode{margin:0 auto!important;max-width:none!important;pad
 <li>Threat level raised from "mildly suspicious" to "absolutely not".</li>
 </ul>
 <button class="btn-run" id="faRun2">Fine, I'll leave</button>`;
-        faDog('mope'); $('faRun2').onclick = faOut; faPlay();
-      };
+        faDog('mope'); $('faRun2').onclick = faOut;
+      });
       return; }
     await load(); draw();
   }
