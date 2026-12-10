@@ -397,13 +397,15 @@ th[data-sort]{cursor:pointer;user-select:none}th[data-sort]:hover{color:var(--in
     const o = await sb.rpc('is_owner');
     if (o.error || !o.data) { app.innerHTML = `<style>
 html body main.wrap.fa-mode{margin:0 auto!important;max-width:none!important;padding-left:20px!important;padding-right:20px!important}
-@keyframes fa-js-in{0%{transform:scale(.2) rotate(-12deg);opacity:0}12%{transform:scale(1.25) rotate(6deg);opacity:1}24%{transform:scale(1) rotate(-4deg)}36%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1.05) rotate(0)}}
-@keyframes fa-js-flash{0%,30%,60%{background:#C0392B}15%,45%,80%{background:#111}100%{background:#111}}
-@keyframes fa-js-shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-14px,8px)}50%{transform:translate(12px,-10px)}75%{transform:translate(-8px,-6px)}}
-.fa-js{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fa-js-flash .9s steps(1) forwards, fa-js-shake .12s linear 8;cursor:pointer}
-.fa-js .d{width:min(70vw,70vh);animation:fa-js-in .7s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes fa-js-in{0%{transform:scale(.5)}8%{transform:scale(1.9)}14%{transform:scale(1.55)}100%{transform:scale(1.7)}}
+@keyframes fa-js-bg{0%{background:#fff}6%{background:#8B0000}100%{background:#000}}
+@keyframes fa-js-shake{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-28px,16px) rotate(-2deg)}40%{transform:translate(24px,-20px) rotate(2deg)}60%{transform:translate(-18px,-12px) rotate(-1deg)}80%{transform:translate(20px,14px) rotate(1deg)}}
+@keyframes fa-js-txt{0%{transform:scale(3);opacity:0}10%{transform:scale(1);opacity:1}100%{transform:scale(1.15)}}
+.fa-js{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;animation:fa-js-bg .5s steps(1,end) forwards, fa-js-shake .09s linear 18;cursor:pointer}
+.fa-js::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 30%,rgba(120,0,0,.55) 65%,#000 100%)}
+.fa-js .d{width:min(60vw,60vh);animation:fa-js-in .35s cubic-bezier(.1,2,.3,1) forwards;filter:contrast(1.8) brightness(.75) saturate(0) sepia(1) hue-rotate(-50deg) saturate(6) drop-shadow(0 0 30px #f00)}
 .fa-js .d svg{width:100%;height:auto;display:block}
-.fa-js .w{font:900 min(14vw,140px)/1 var(--sans,system-ui);color:#fff;letter-spacing:-.03em;text-shadow:0 6px 0 #C0392B;margin-top:-2vh}
+.fa-js .w{position:absolute;bottom:6vh;z-index:2;white-space:nowrap;font:900 min(11vw,150px)/1 var(--sans,system-ui);color:#fff;letter-spacing:-.03em;text-shadow:0 0 18px #f00,0 8px 0 #8B0000;animation:fa-js-txt .3s ease-out forwards}
 @keyframes fa-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px) rotate(-1deg)}40%,80%{transform:translateX(8px) rotate(1deg)}}
 @keyframes fa-blink{0%,100%{opacity:1}50%{opacity:.25}}
 @keyframes fa-bark{0%,100%{transform:scale(1)}50%{transform:scale(1.15) rotate(-6deg)}}
@@ -445,15 +447,19 @@ html body main.wrap.fa-mode{margin:0 auto!important;max-width:none!important;pad
       faMuteLabel(); document.body.appendChild(faMute);
       const faPlay = () => { faAlarm.currentTime = 0; faAlarm.play().catch(() => {}); };
       faPlay();
-      const faFirst = (e) => { if (e && e.target && e.target.id === 'faMute') return; if (faAlarm.paused) faPlay(); document.removeEventListener('pointerdown', faFirst); document.removeEventListener('keydown', faFirst); };
+      const faFirst = (e) => { if (e && e.target && e.target.id === 'faMute') return; if (faAlarm.paused) { faPlay(); faScream(); } document.removeEventListener('pointerdown', faFirst); document.removeEventListener('keydown', faFirst); };
       document.addEventListener('pointerdown', faFirst); document.addEventListener('keydown', faFirst);
       const faOut = async () => { faAlarm.pause(); faMute.remove(); try { await sb.auth.signOut(); } catch (e) {} location.replace('/'); };
       $('faRun').onclick = faOut; $('out').onclick = (e) => { e.preventDefault(); faOut(); };
+      const faScream = () => { if (faAlarm.muted) return; try { const A = window.AudioContext || window.webkitAudioContext; const c = faScream.c || (faScream.c = new A()); c.resume(); const t = c.currentTime, g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+          const ws = c.createWaveShaper(), k = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; k[i] = Math.tanh(x * 12); } ws.curve = k; ws.connect(g); g.connect(c.destination);
+          [[70, 'sawtooth'], [93, 'square'], [610, 'sawtooth']].forEach(([f, ty], n) => { const o = c.createOscillator(); o.type = ty; o.frequency.setValueAtTime(f * (n === 2 ? 1.6 : 1), t); o.frequency.exponentialRampToValueAtTime(f * (n === 2 ? 0.7 : 0.6), t + 1.5); o.connect(ws); o.start(t); o.stop(t + 1.6); });
+          const b = c.createBuffer(1, c.sampleRate * 0.6, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const ns = c.createBufferSource(); ns.buffer = b; ns.connect(ws); ns.start(t); } catch (e) {} };
       const faJump = (then) => { const j = document.createElement('div'); j.className = 'fa-js'; j.setAttribute('role', 'alert');
-        j.innerHTML = `<div class="d"></div><div class="w">WOOF!!</div>`; document.body.appendChild(j); faPlay();
+        j.innerHTML = `<div class="d"></div><div class="w">GRRAAWOOF!!</div>`; document.body.appendChild(j); faPlay(); faScream(); try { navigator.vibrate && navigator.vibrate([400, 80, 400]); } catch (e) {}
         const fill = (n) => { if (!j.isConnected) return; if (window.TF && TF.dogSVG) { j.querySelector('.d').innerHTML = TF.dogSVG('neutral', 'Noodle', {}); } else if (n < 40) setTimeout(() => fill(n + 1), 50); }; fill(0);
         let done = false; const end = () => { if (done) return; done = true; j.remove(); then(); };
-        j.onclick = end; setTimeout(end, 1800); };
+        j.onclick = end; setTimeout(end, 2200); };
       { const b = document.getElementById('tfBall'); if (b) b.remove(); } faJump(() => {});
       $('faClaim').onclick = () => faJump(() => {
         const fa = document.querySelector('.fa'); fa.classList.remove('again'); void fa.offsetWidth; fa.classList.add('again');
