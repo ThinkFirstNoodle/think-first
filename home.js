@@ -49,13 +49,34 @@
   // Opening: Noodle alone, trembling harder and harder, until he bursts into everything else
   var boom = document.createElement('div'), puff = document.createElement('div'), HOLD = 1750; boom.className = 'boom dog proud'; puff.className = 'puff'; boom.setAttribute('aria-hidden', 'true'); puff.setAttribute('aria-hidden', 'true');
   function pop() { if (t0 || !i0) return; t0 = performance.now(); root.classList.remove('booming'); }
+  // His pieces: [what to keep, crop, middle x%, middle y%, speed across, speed up, spin]
+  var BITS = [['.tail', '', 18, 40, -.62, .95, -620], ['.back-near', '', 29, 79, -.42, .55, -540], ['.back-far', '', 35, 77, -.2, .8, 460], ['.front-near', '', 57, 79, .16, .6, 520], ['.front-far', '', 63, 77, .4, .75, -480],
+    ['.bob>path', 'polygon(0 0,42% 0,47% 48%,41% 56%,48% 64%,43% 100%,0 100%)', 33, 58, -.34, 1.1, -260], ['.bob>path', 'polygon(42% 0,100% 0,100% 100%,43% 100%,48% 64%,41% 56%,47% 48%)', 57, 58, .28, 1, 300],
+    ['.head', '', 76, 40, .5, 1.25, 400], ['.ear', '', 63, 38, .05, 1.4, -760], ['.head>path:first-child,.head>path:first-child+circle', '', 64, 56, .7, .85, 700]], bits = [];
+  function shatter() {
+    bits = BITS.map(function (b) {
+      var d = boom.cloneNode(true), svg = d.firstElementChild; d.className = 'boom bit';
+      $$('*', svg).forEach(function (e) { e.style.visibility = 'hidden'; });
+      $$(b[0], svg).forEach(function (k) { [k].concat($$('*', k)).forEach(function (e) { e.style.visibility = 'visible'; }); });
+      if (b[0] === '.head') $$('.ear,.ear *,.head>path:first-child,.head>path:first-child+circle', svg).forEach(function (e) { e.style.visibility = 'hidden'; });
+      if (b[1]) d.style.clipPath = b[1];
+      d.style.transformOrigin = b[2] + '% ' + b[3] + '%'; stage.appendChild(d); return d;
+    });
+    boom.remove();
+  }
   function opening(now) {
-    if (!boom.parentNode) return;
-    var t = now - i0, w = clamp((t - 450) / (HOLD - 450)), a = w * w, c = clamp(t / 320) - 1, s = 1 + 2.7 * c * c * c + 1.7 * c * c, z = t0 ? clamp((now - t0) / 480) : 0;
+    if (!puff.parentNode) return;
+    var t = now - i0;
     if (!t0 && (t > HOLD || scrollY > 20)) pop();
-    if (z >= 1) { boom.remove(); puff.remove(); return; }
-    boom.style.transform = 'translate(-50%,-50%) translate(' + Math.sin(t * .083) * a * 20 + 'px,' + Math.cos(t * .107) * a * 11 + 'px) rotate(' + Math.sin(t * .071) * a * 9 + 'deg) scale(' + (z ? 1.35 + z * 3 : s * (1 + a * .35)) + ',' + (z ? 1.35 + z * 3 : s * (1 + a * .35 - Math.sin(w * 3.14) * .12)) + ')';
-    boom.style.opacity = z ? clamp(1 - z * 4) : 1; puff.style.opacity = z ? 1 - z : 0; puff.style.transform = 'translate(-50%,-50%) scale(' + (1 - (1 - z) * (1 - z)) + ')';
+    if (!t0) { // sizes are divided by 1.4 because he is drawn 1.4x big, which keeps him sharp
+      var w = clamp((t - 450) / (HOLD - 450)), a = w * w, c = clamp(t / 320) - 1, s = (1 + 2.7 * c * c * c + 1.7 * c * c) * (1 + a * .35) / 1.4;
+      boom.style.transform = 'translate(-50%,-50%) translate(' + Math.sin(t * .083) * a * 20 + 'px,' + Math.cos(t * .107) * a * 11 + 'px) rotate(' + Math.sin(t * .071) * a * 9 + 'deg) scale(' + s + ',' + s * (1 - Math.sin(w * 3.14) * .1) + ')'; return;
+    }
+    if (!bits.length) shatter();
+    var q = Math.max(0, now - t0) / 1000, z = clamp(q / .45), W = innerWidth, H = stage.clientHeight, fast = Math.max(W, H * .7);
+    if (q > 1.9 || scrollY > H) { bits.forEach(function (b) { b.remove(); }); puff.remove(); return; }
+    puff.style.opacity = 1 - z; puff.style.transform = 'translate(-50%,-50%) scale(' + (1 - (1 - z) * (1 - z)) + ')';
+    bits.forEach(function (d, i) { var b = BITS[i]; d.style.transform = 'translate(-50%,-50%) translate(' + b[4] * fast * q + 'px,' + (-b[5] * H * q + 1.25 * H * q * q) + 'px) rotate(' + b[6] * q + 'deg) scale(.96)'; });
   }
   ['pointerdown', 'keydown'].forEach(function (e) { addEventListener(e, pop); });
   function scene(now) {
