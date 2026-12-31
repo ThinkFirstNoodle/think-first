@@ -26,10 +26,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23CFDD3C' stroke='%231F1B16' stroke-width='6'/%3E%3Cpath d='M18 40 q32 22 64 0' stroke='%23fff' stroke-width='6' fill='none'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="home.css?v=f9e59646">
 </head>
 <body>
-<script>document.documentElement.className='js'+(matchMedia('(prefers-reduced-motion: reduce)').matches?'':' motion')</script>
+<script>document.documentElement.className='js'+(matchMedia('(prefers-reduced-motion: reduce)').matches?'':' motion');setTimeout(function(){var c=document.documentElement.classList;if(!c.contains('ready'))c.remove('motion')},6000)</script>
 <p class="hello">hello</p>
 <header class="hd" id="top">
   <a class="brand" href="./"><span class="dog proud" id="navDog"></span>Think First</a>
@@ -120,24 +120,21 @@ Colder weather plays a part.</textarea>
   <div>
     <h2>Dress him up</h2>
     <p>Try first and he’s proud, learns tricks and earns outfits. Skip a lot and he mopes a little.</p>
-    <div class="tray" role="group" aria-label="Outfit"></div>
+    <div class="tray" role="group" aria-label="Outfit"><button id="rand" type="button">Any!</button></div>
     <div class="furs" role="group" aria-label="Fur"></div>
-    <div class="acts"><button class="btn btn-ink" id="save" type="button">Save for my story</button><button class="btn btn-line" id="rand" type="button">Surprise me</button></div>
+    <div class="acts"><button class="btn btn-ink" id="save" type="button">Save for my story</button></div>
     <p class="msg" role="status"></p>
   </div>
   <button class="big-dog dog proud" id="bigDog" type="button" aria-label="Noodle. Click for a trick."></button>
 </section>
 
 <section class="on wrap">
-  <h2>Works on top of</h2>
-  <ul class="apps"><li>ChatGPT</li><li>Claude</li><li>Gemini</li><li>Perplexity</li></ul>
+  <h2>He sits on top of <span>ChatGPT,</span> <span>Claude,</span> <span>Gemini</span> and <span>Perplexity</span></h2>
 </section>
 
-<section class="priv wrap" id="privacy">
-  <div>
+<section class="priv" id="privacy">
     <h2>What Think First sends from your Mac</h2>
-    <p class="zero">0<small> bytes</small></p>
-  </div>
+    <p class="zero">0 bytes</p>
   <dl class="rows">
     <div><dt>No account</dt><dd>No sign-up, no email, no password. Open it and go.</dd></div>
     <div><dt>Read on your Mac</dt><dd>Questions and answers are read on your computer. Nothing is uploaded.</dd></div>
@@ -191,8 +188,9 @@ Colder weather plays a part.</textarea>
   <div class="mark" aria-hidden="true"><div class="dog run carry-ball" id="lapDog"></div><b>Think First</b></div>
   <div class="ft"><a href="privacy.html">Privacy</a><a href="mailto:hello@trythinkfirst.com">Contact</a><span>Independent, and not affiliated with OpenAI, Anthropic, Google or Perplexity.</span></div>
 </footer>
-<script src="noodle-svg.js"></script>
-<script src="home.js"></script>
+<script src="noodle-svg.js?v=a3c6e961"></script>
+<script src="stickers.js?v=1b6839b6"></script>
+<script src="home.js?v=840b3ce7"></script>
 <script src="mailing.js"></script>
 </body>
 </html>

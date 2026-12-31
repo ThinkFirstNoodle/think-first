@@ -6,74 +6,8 @@
   var clamp = function (v) { return Math.max(0, Math.min(1, v)); }, lerp = function (a, b, t) { return a + (b - a) * t; };
   var inOut = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }, outExpo = function (t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); };
   var isSmall = function () { return innerWidth <= 820; };
-  TF.FURS = {
-    golden: { name: 'Golden', fur: '#E2B574', ear: '#8E5B2C', belly: '#F4DDB5' }, chocolate: { name: 'Chocolate', fur: '#9A6644', ear: '#55331F', belly: '#D9B48F' },
-    cream: { name: 'Cream', fur: '#F2E3C4', ear: '#C7A06B', belly: '#FBF3E2' }, grey: { name: 'Grey', fur: '#BDB8B1', ear: '#6E6862', belly: '#E4E0DA' },
-    black: { name: 'Black', fur: '#4A4440', ear: '#2A2522', belly: '#857B72' }, ginger: { name: 'Ginger', fur: '#E39A55', ear: '#A5571F', belly: '#F6D2A8' }
-  };
-  var st = document.createElement('style'); st.textContent = TF.DOG_CSS + '.dog{display:block}'; document.head.appendChild(st);
-  var draw = function (el, mood, look) { el.innerHTML = TF.dogSVG(mood || 'proud', 'Noodle the dog', look || {}); };
+  var draw = TF.draw, sticker = TF.sticker, stick = TF.stick, raster = TF.raster, dogArt = TF.dogArt, fontReady = TF.fontReady;
   ['#navDog', '#showDog', '#runner', '#lapDog'].forEach(function (s) { draw($(s)); });
-
-  /* ---------- Stickers: drawings with a white die-cut edge ---------- */
-  var BALLS = {
-      tennis: { name: 'tennis ball', svg: '<circle cx="50" cy="50" r="46" fill="#CFDD3C" stroke="#1D1D1F" stroke-width="3"/><path d="M14 30 C38 46 38 66 18 82 M86 18 C62 34 62 58 84 74" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' },
-      basketball: { name: 'basketball', svg: '<circle cx="50" cy="50" r="46" fill="#E8833A" stroke="#1D1D1F" stroke-width="3"/><path d="M50 4 V96 M4 50 H96 M19 15 C39 35 39 65 19 85 M81 15 C61 35 61 65 81 85" fill="none" stroke="#1D1D1F" stroke-width="3"/>' },
-      volleyball: { name: 'volleyball', svg: '<circle cx="50" cy="50" r="46" fill="#fff" stroke="#1D1D1F" stroke-width="3"/><path d="M50 50 C50 30 62 15 78 11 A46 46 0 0 1 96 50 C80 48 64 50 50 50Z" fill="#F2C230"/><path d="M50 50 C33 60 16 58 6 46 A46 46 0 0 0 30 91 C40 78 46 64 50 50Z" fill="#2F5BD3"/><path d="M50 50 C50 30 62 15 78 11 M50 50 C33 60 16 58 6 46 M50 50 C63 64 66 82 58 95" fill="none" stroke="#1D1D1F" stroke-width="3"/><circle cx="50" cy="50" r="46" fill="none" stroke="#1D1D1F" stroke-width="3"/>' },
-      soccer: { name: 'football', svg: '<circle cx="50" cy="50" r="46" fill="#fff" stroke="#1D1D1F" stroke-width="3"/><path d="M50 33 L66 45 L60 64 L40 64 L34 45Z" fill="#1D1D1F"/><path d="M50 33 V12 M66 45 L86 38 M60 64 L72 82 M40 64 L28 82 M34 45 L14 38" stroke="#1D1D1F" stroke-width="3"/><path d="M38 6 L50 12 L62 6 Q50 3 38 6Z M90 30 L86 38 L94 52 Q95 40 90 30Z M80 84 L72 82 L64 94 Q74 91 80 84Z M36 94 L28 82 L20 84 Q27 91 36 94Z M6 52 L14 38 L10 30 Q5 40 6 52Z" fill="#1D1D1F"/>' },
-    };
-  var K = '#1D1D1F', L = 'stroke="' + K + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
-  var ART = {
-    tennis: BALLS.tennis.svg, basket: BALLS.basketball.svg, volley: BALLS.volleyball.svg, soccer: BALLS.soccer.svg,
-    bone: '<g transform="rotate(-35 50 50)"><path d="M24 40 a11 11 0 1 1 10 -8 l0 6 h32 l0 -6 a11 11 0 1 1 10 8 v20 a11 11 0 1 1 -10 8 l0 -6 h-32 l0 6 a11 11 0 1 1 -10 -8 a11 11 0 0 1 0 -20Z" fill="#FFF6DF" ' + L + '/></g>',
-    bulb: '<path d="M50 8 a30 30 0 0 1 17 54 c-3 3 -4 6 -4 10 h-26 c0 -4 -1 -7 -4 -10 a30 30 0 0 1 17 -54Z" fill="#FFD84D" ' + L + '/><path d="M38 78 h24 M40 86 h20 M45 93 h10 M41 44 l6 8 l6 -8 l6 8" fill="none" ' + L + '/>',
-    brain: '<path d="M50 20 c-8 -10 -24 -6 -25 5 c-12 1 -16 14 -9 21 c-8 8 -3 22 8 23 c2 13 18 15 26 6 c8 9 24 7 26 -6 c11 -1 16 -15 8 -23 c7 -7 3 -20 -9 -21 c-1 -11 -17 -15 -25 -5Z" fill="#F5B5C4" ' + L + '/><path d="M50 20 v55 M36 33 c6 0 8 4 7 9 M25 48 c5 -3 11 -1 12 5 M36 66 c0 -5 3 -7 7 -7 M64 33 c-6 0 -8 4 -7 9 M75 48 c-5 -3 -11 -1 -12 5 M64 66 c0 -5 -3 -7 -7 -7" fill="none" ' + L + '/>',
-    pencil: '<g transform="rotate(40 50 50)"><path d="M40 18 h20 v56 l-10 18 l-10 -18Z" fill="#F2C230" ' + L + '/><path d="M40 74 h20 l-10 18Z" fill="#FFF0D0" ' + L + '/><path d="M46.500 86 h7 l-3.500 6Z" fill="' + K + '"/><path d="M40 18 v-6 a4 4 0 0 1 4 -4 h12 a4 4 0 0 1 4 4 v6Z" fill="#F5B5C4" ' + L + '/><path d="M50 20 v52" ' + L + '/></g>',
-    paper: '<g transform="rotate(-6 50 50)"><path d="M22 8 h42 l14 14 v70 h-56Z" fill="#fff" ' + L + '/><path d="M64 8 v14 h14" fill="#E8E8EC" ' + L + '/><path d="M32 58 h36 M32 68 h36 M32 78 h22" stroke="#B9B9C0" stroke-width="3" stroke-linecap="round"/><path d="M33 46 l8 -22 l8 22 M36 39 h10 M54 35 h12 M60 29 v12" fill="none" stroke="#C9412E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>',
-    paw: '<circle cx="50" cy="50" r="44" fill="#2F5BD3"/><path d="M50 48 c12 0 22 12 18 22 c-3 8 -12 4 -18 4 c-6 0 -15 4 -18 -4 c-4 -10 6 -22 18 -22Z" fill="#fff"/><ellipse cx="27" cy="46" rx="6.500" ry="9" fill="#fff"/><ellipse cx="41" cy="31" rx="7" ry="10" fill="#fff"/><ellipse cx="59" cy="31" rx="7" ry="10" fill="#fff"/><ellipse cx="73" cy="46" rx="6.500" ry="9" fill="#fff"/>',
-    clock: '<rect x="4" y="26" width="92" height="50" rx="12" fill="' + K + '"/><path d="M26 76 l-5 8 M74 76 l5 8" ' + L + '/>'
-  };
-  // Words drawn on top in the page font
-  var WORDS = { clock: ['11:58', 32, '#FF6B57', 51, 0] };
-  function star(n, r1, r2) { var p = ''; for (var i = 0; i < n * 2; i++) { var a = i * Math.PI / n, r = i % 2 ? r2 : r1; p += (i ? 'L' : 'M') + (50 + Math.cos(a) * r).toFixed(1) + ' ' + (50 + Math.sin(a) * r).toFixed(1); } return p + 'Z'; }
-  ART.woof = '<path d="' + star(14, 47, 38) + '" fill="#C9412E"/>'; WORDS.woof = ['woof!', 25, '#fff', 50, -12];
-  ART.first = '<path d="M16 18 h68 a12 12 0 0 1 12 12 v30 a12 12 0 0 1 -12 12 h-42 l-16 16 v-16 h-10 a12 12 0 0 1 -12 -12 v-30 a12 12 0 0 1 12 -12Z" fill="#fff" ' + L + '/>'; WORDS.first = ['you first', 20, K, 45, 0];
-  function dogArt(mood, look, extra) {
-    var s = TF.dogSVG(mood, '', look).replace(/<ellipse class="shadow"[^>]*>/, '').replace(/^[\s\S]*?<g class="tail">/, '<g class="tail">').replace(/<\/svg>\s*$/, '');
-    return '<style>.eyes-sleep,.carry>g{display:none}' + (extra || '') + '</style>' + s;
-  }
-  var BALL = '.carry>.ball{display:inline}', MOPE = '.head{transform-box:fill-box;transform-origin:10% 75%;transform:rotate(14deg)}.tail{transform-box:fill-box;transform-origin:100% 100%;transform:rotate(-85deg)}';
-  var DOGS = {
-    dBall: ['proud', {}, BALL], dGlasses: ['neutral', { fur: 'cream', accessory: 'glasses' }], dCrown: ['proud', { fur: 'black', accessory: 'crown' }], dMope: ['mope', {}, MOPE],
-    dParty: ['proud', { fur: 'ginger', accessory: 'party' }], dHead: ['neutral', { fur: 'chocolate', accessory: 'headphones' }], dScarf: ['proud', { fur: 'grey', accessory: 'scarf' }],
-    dBow: ['proud', { fur: 'golden', accessory: 'bowtie' }], dFlower: ['proud', { fur: 'cream', accessory: 'flower' }], dBand: ['neutral', { fur: 'ginger', accessory: 'bandana' }],
-    dGlas2: ['proud', { fur: 'black', accessory: 'glasses' }], dCrown2: ['neutral', { fur: 'golden', accessory: 'crown' }]
-  };
-  function raster(inner, vb, W, edge, word) {
-    return new Promise(function (ok) {
-      var H = Math.round(W * vb[3] / vb[2]), im = new Image();
-      im.onload = function () {
-        var a = document.createElement('canvas'), c = a.getContext('2d'), b = document.createElement('canvas'), d = b.getContext('2d'), w = document.createElement('canvas'), e = w.getContext('2d');
-        a.width = b.width = w.width = W + edge * 2; a.height = b.height = w.height = H + edge * 2;
-        c.drawImage(im, edge, edge, W, H);
-        e.drawImage(a, 0, 0); e.globalCompositeOperation = 'source-in'; e.fillStyle = '#fff'; e.fillRect(0, 0, w.width, w.height);
-        for (var i = 0; i < 32; i++) d.drawImage(w, Math.cos(i * Math.PI / 16) * edge * .9, Math.sin(i * Math.PI / 16) * edge * .9);
-        d.drawImage(a, 0, 0);
-        if (word) { d.translate(b.width / 2, edge + H * word[3] / 100); d.rotate(word[4] * Math.PI / 180); d.font = W * word[1] / 100 + 'px "Bagel Fat One"'; d.textAlign = 'center'; d.textBaseline = 'middle'; d.fillStyle = word[2]; d.fillText(word[0], 0, 0); }
-        ok(b);
-      };
-      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.join(' ') + '" width="' + W + '" height="' + H + '">' + inner + '</svg>');
-    });
-  }
-  var made = {};
-  function sticker(name) {
-    if (made[name]) return made[name];
-    var dg = DOGS[name];
-    var p = dg ? raster(dogArt(dg[0], dg[1], dg[2]), [6, -6, 130, 104], 420, 12) : raster(ART[name], [0, 0, 100, 100], 260, 9, WORDS[name]);
-    return made[name] = p.then(function (c) { return new Promise(function (ok) { c.toBlob(function (b) { ok(URL.createObjectURL(b)); }); }); });
-  }
-  function stick(name, img) { sticker(name).then(function (u) { img.src = u; }); return img; }
-  var fontReady = document.fonts ? Promise.race([document.fonts.load('40px "Bagel Fat One"'), new Promise(function (r) { setTimeout(r, 1500); })]) : Promise.resolve();
 
   /* ---------- Header ---------- */
   var hd = $('.hd'), meter = $('.meter'), menu = $('.menu'), lastY = 0;
@@ -92,12 +26,12 @@
   /* ---------- Hero + unpack. [sticker, x, y, width, turn, depth]; x, y = % of screen from the middle ---------- */
   var HERO = {
     pc: [['dBall', -37, -27, 19, -8, 1.5], ['dGlasses', 37, 28, 20, 6, 1.6], ['dCrown', 38, -23, 14, 8, 1.3], ['first', -22, -35, 9, -8, 2], ['volley', 25, -33, 6.5, 0, 2.4], ['brain', -44, 2, 8, -10, 2.2],
-      ['paper', 21, 37, 8.500, 10, 1.8], ['basket', -12, 41, 7, 0, 2.3], ['bulb', 45, 3, 7, 12, 2.2], ['clock', 6, -39, 9.500, -5, 1.9], ['bone', 5, 42, 7.500, 8, 2], ['woof', -8, -41, 8, 6, 2.4], ['pencil', 47, -40, 7, 0, 1.7], ['paw', -47, 41, 6.500, -12, 2.5], ['soccer', -25, 42, 6.500, 0, 2.1]],
+      ['paper', 21, 37, 8.500, 10, 1.8], ['basket', -12, 41, 7, 0, 2.3], ['bulb', 45, 3, 7, 12, 2.2], ['clock', 6, -39, 9.500, -5, 1.9], ['bone', 5, 42, 7.500, 8, 2], ['woof', -8, -41, 8, 6, 2.4], ['pencil', 47, -40, 7, 0, 1.7], ['paw', -39, 44, 5, -12, 2.5], ['soccer', -25, 42, 6.500, 0, 2.1]],
     mo: [['dBall', -27, -32, 44, -8, 1.5], ['dCrown', 30, -27, 34, 8, 1.3], ['dGlasses', 27, 39, 44, 6, 1.6], ['first', 4, -36, 19, -6, 2], ['brain', 40, 26, 17, -10, 2.2], ['clock', -37, -18, 19, -8, 1.9], ['volley', 2, -21, 12, 0, 2.4], ['woof', 4, 27, 18, 8, 2.3], ['basket', 6, 45, 15, 0, 2.2], ['bulb', 44, -39, 14, 12, 2]]
   };
   // Where the window sits in the hero, and where each part ends up: [x, y, turn, scale]
   var SPOT = {
-    pc: { hero: [-34, 24, -9, .56], win: [3, -13, -6, .82], lab: [-6, -34.5, -6, 1], hold: [31, -25, 4, .74], 'try': [35, 8, -5, 1], cmp: [16, 28, 3, 1], dog: [38, 33, 0, 1.05] },
+    pc: { hero: [-38.5, 25, -7, .54], win: [3, -13, -6, .82], lab: [-6, -34.5, -6, 1], hold: [31, -25, 4, .74], 'try': [35, 8, -5, 1], cmp: [16, 28, 3, 1], dog: [38, 33, 0, 1.05] },
     mo: { hero: [-26, 37, -9, .58], win: [-14, -30, -5, .7], lab: [-22, -39.500, -5, 1.2], hold: [15, -19, 4, .7], 'try': [-22, -7, -4, .9], cmp: [7, 4.500, 2, 1], dog: [31, -7, 0, 1.1] }
   };
   var AT = { win: [0, 0], hold: [0, 4.300], 'try': [3, 2], cmp: [0, 3], dog: [9, -16.200], lab: [-6, -9] };
@@ -111,16 +45,28 @@
       return { el: el, x: p[1], y: p[2], r: p[4], d: p[5] };
     });
   }
-  var hexes = [[207, 221, 60], [29, 29, 31]], cur = 0, burst = 0, t0 = 0, mx = 0, my = 0, tx = 0, ty = 0, copy = $('.hero-copy'), how = $('.how-copy'), show = $('.show');
+  var cur = 0, burst = 0, t0 = 0, i0 = 0, mx = 0, my = 0, tx = 0, ty = 0, copy = $('.hero-copy'), how = $('.how-copy'), show = $('.show');
+  // Opening: Noodle alone, trembling harder and harder, until he bursts into everything else
+  var boom = document.createElement('div'), puff = document.createElement('div'), HOLD = 1750; boom.className = 'boom dog proud'; puff.className = 'puff'; boom.setAttribute('aria-hidden', 'true'); puff.setAttribute('aria-hidden', 'true');
+  function pop() { if (t0 || !i0) return; t0 = performance.now(); root.classList.remove('booming'); }
+  function opening(now) {
+    if (!boom.parentNode) return;
+    var t = now - i0, w = clamp((t - 450) / (HOLD - 450)), a = w * w, c = clamp(t / 320) - 1, s = 1 + 2.7 * c * c * c + 1.7 * c * c, z = t0 ? clamp((now - t0) / 480) : 0;
+    if (!t0 && (t > HOLD || scrollY > 20)) pop();
+    if (z >= 1) { boom.remove(); puff.remove(); return; }
+    boom.style.transform = 'translate(-50%,-50%) translate(' + Math.sin(t * .083) * a * 20 + 'px,' + Math.cos(t * .107) * a * 11 + 'px) rotate(' + Math.sin(t * .071) * a * 9 + 'deg) scale(' + (z ? 1.35 + z * 3 : s * (1 + a * .35)) + ',' + (z ? 1.35 + z * 3 : s * (1 + a * .35 - Math.sin(w * 3.14) * .12)) + ')';
+    boom.style.opacity = z ? clamp(1 - z * 4) : 1; puff.style.opacity = z ? 1 - z : 0; puff.style.transform = 'translate(-50%,-50%) scale(' + (1 - (1 - z) * (1 - z)) + ')';
+  }
+  ['pointerdown', 'keydown'].forEach(function (e) { addEventListener(e, pop); });
   function scene(now) {
+    if (i0) opening(now);
     var W = innerWidth, H = stage.clientHeight, total = show.offsetHeight - H, P = clamp((scrollY - show.offsetTop) / total);
     if (scrollY > show.offsetTop + show.offsetHeight) { cur = 1; return; }
     cur += (P - cur) * .16; if (Math.abs(P - cur) < .0004) cur = P;
     burst = t0 ? outExpo(clamp((now - t0) / 1300)) : 0;
     mx += (tx - mx) * .07; my += (ty - my) * .07;
-    var o = clamp(cur / .28), e = o * o, bg = clamp((cur - .13) / .13), k = inOut(clamp((cur - .05) / .25)), u = parseFloat(getComputedStyle(parts.dog).width) / 13;
-    stage.style.backgroundColor = 'rgb(' + hexes[0].map(function (c, i) { return Math.round(lerp(c, hexes[1][i], bg)); }) + ')';
-    hd.classList.toggle('dark', bg > .5); hd.style.color = bg > .5 ? '#fff' : '';
+    var o = clamp(cur / .28), e = o * o, bg = clamp((cur - .08) / .17), k = inOut(clamp((cur - .05) / .25)), u = parseFloat(getComputedStyle(parts.dog).width) / 13;
+    hd.classList.toggle('dark', bg > .9); hd.style.color = bg > .9 ? '#fff' : '';
     pieces.forEach(function (p, i) {
       var f = 1 + e * (1.4 + p.d * 1.500), m = p.d * (1 - o) * 11, dir = i % 2 ? 1 : -1;
       p.el.style.transform = 'translate(-50%,-50%) translate3d(' + (W * p.x / 100 * burst * f - mx * m) + 'px,' + (H * p.y / 100 * burst * f + e * H * .25 * (p.y > 0 ? 1 : -1) - my * m) + 'px,0) rotate(' + (p.r * burst + (1 - burst) * 90 * dir + e * 50 * dir * p.d) + 'deg) scale(' + lerp(.2, 1, burst) * (1 + e * p.d * .9) + ')';
@@ -130,6 +76,8 @@
     copy.style.opacity = (t0 ? cin : 0) * (1 - co); copy.style.transform = 'scale(' + (lerp(.82, 1, back) + co * .25) + ')'; copy.style.visibility = co >= 1 ? 'hidden' : '';
     // The window: from its corner to the middle, then apart
     var S = SPOT[small ? 'mo' : 'pc'], h = S.hero, gx = lerp(W * h[0] / 100 * burst, 0, k), gy = lerp(H * h[1] / 100 * burst, small ? -H * .1 : 0, k), gr = lerp(h[2], 0, k), gs = lerp(h[3] * lerp(.3, 1, burst), small ? 1.150 : 1.250, k), a = gr * Math.PI / 180;
+    // the dark opens like a hole behind the window, so the two colours never mix
+    var rad = bg * bg * Math.hypot(W, H) * .64; stage.style.background = bg >= 1 ? '#1D1D1F' : bg <= 0 ? '' : 'radial-gradient(circle at ' + (W / 2 + gx) + 'px ' + (H / 2 + gy) + 'px,#1D1D1F ' + rad + 'px,#CFDD3C ' + (rad + 1.5) + 'px)';
     ['win', 'hold', 'try', 'cmp', 'dog', 'lab'].forEach(function (n, i) {
       var q = inOut(clamp((cur - .34 - [0, .03, .09, .15, .06, 0][i]) / .2)), s = S[n], ox = AT[n][0] * u * gs, oy = AT[n][1] * u * gs;
       var x = lerp(gx + ox * Math.cos(a) - oy * Math.sin(a), W * s[0] / 100, q), y = lerp(gy + ox * Math.sin(a) + oy * Math.cos(a), H * s[1] / 100, q), hide = n === 'try' || n === 'cmp' || n === 'lab';
@@ -222,13 +170,13 @@
   var look = { accessory: 'crown', fur: 'golden' }, big = $('#bigDog'), msg = $('.msg');
   function dress(hop) {
     draw(big, 'proud', look);
-    $$('.tray button').forEach(function (b, i) { b.setAttribute('aria-pressed', ACC[i][0] === look.accessory); }); $$('.furs button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.f === look.fur); });
+    $$('.tray button:not(#rand)').forEach(function (b, i) { b.setAttribute('aria-pressed', ACC[i][0] === look.accessory); }); $$('.furs button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.f === look.fur); });
     if (hop && motion) { big.classList.remove('hop', 'trick'); void big.offsetWidth; big.classList.add(hop === 2 ? 'trick' : 'hop'); }
   }
   ACC.forEach(function (a) {
     var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', a[1]); b.title = a[1];
     b.innerHTML = TF.dogSVG('neutral', '', { accessory: a[0] }).replace('0 0 140 100', '72 -3 60 72').replace('overflow="visible"', 'style="overflow:hidden"').replace('role="img" aria-label=""', 'aria-hidden="true"');
-    b.onclick = function () { look.accessory = a[0]; msg.textContent = ''; dress(1); }; $('.tray').appendChild(b);
+    b.onclick = function () { look.accessory = a[0]; msg.textContent = ''; dress(1); }; $('.tray').insertBefore(b, $('#rand'));
   });
   Object.keys(TF.FURS).forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.dataset.f = k; b.style.setProperty('--c', TF.FURS[k].fur); b.setAttribute('aria-label', TF.FURS[k].name + ' fur'); b.title = TF.FURS[k].name; b.onclick = function () { look.fur = k; dress(1); }; $('.furs').appendChild(b); });
   big.onclick = function () { dress(2); };
@@ -303,7 +251,11 @@
   fontReady.then(function () {
     build();
     if (!motion) return;
-    Promise.race([Promise.all(HERO[small ? 'mo' : 'pc'].map(function (p) { return sticker(p[0]); })), new Promise(function (r) { setTimeout(r, 1500); })]).then(function () { root.classList.add('ready'); t0 = performance.now(); });
+    Promise.race([Promise.all(HERO[small ? 'mo' : 'pc'].map(function (p) { return sticker(p[0]); })), new Promise(function (r) { setTimeout(r, 1500); })]).then(function () { 
+      root.classList.add('ready');
+      if (scrollY > 20) { t0 = performance.now(); return; } // came back part way down: no opening
+      draw(boom, 'proud'); stage.appendChild(puff); stage.appendChild(boom); root.classList.add('booming'); i0 = performance.now();
+    });
   });
   if (!motion) return;
   addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });

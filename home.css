@@ -67,11 +67,15 @@ h2{font-size:clamp(40px,5.6vw,92px)}
 .how-copy{position:absolute;left:var(--pad);bottom:clamp(40px,9vh,96px);width:min(33vw,520px);z-index:9;color:#fff}
 .how-copy h2{font-size:clamp(38px,4.6vw,78px)}.how-copy p{margin:20px 0 26px;color:#D2D2D6}
 
+.boom,.puff{position:absolute;left:50%;top:52%;z-index:30;pointer-events:none;will-change:transform}
+.boom{width:clamp(210px,27vw,440px)}.puff{width:150vmax;height:150vmax;border-radius:50%;background:#fff;opacity:0;z-index:1}
+.booming .pc,.booming .part{visibility:hidden}
+
 /* 3. chat + try it */
 .talk{display:grid;grid-template-columns:1fr 1.05fr;min-height:100vh}
 .talk-l{background:var(--tongue);padding:104px var(--pad) 120px;display:flex;flex-direction:column;justify-content:center}
 .talk-r{background:#fff;padding:104px var(--pad) 120px;display:flex;flex-direction:column;justify-content:center}
-.chat{display:flex;flex-direction:column;gap:8px;max-width:460px;margin-top:34px;font-weight:650;line-height:1.4}
+.chat{display:flex;flex-direction:column;gap:8px;max-width:560px;margin-top:34px;font-size:18px;font-weight:650;line-height:1.4}
 .chat li{align-self:flex-start;max-width:85%;background:#fff;padding:11px 17px;border-radius:22px 22px 22px 6px;transform-origin:0 100%}
 .chat .me{align-self:flex-end;background:var(--ink);color:#fff;border-radius:22px 22px 6px 22px;transform-origin:100% 100%}
 .chat .big{background:none;padding:6px 0 0}.chat .big img{width:150px}
@@ -110,6 +114,7 @@ h2{font-size:clamp(40px,5.6vw,92px)}
 .tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:560px}
 .tray button{padding:8px;border:3px solid transparent;border-radius:24px;background:rgba(255,255,255,.4);cursor:pointer;transition:transform .25s var(--spring),background-color .15s}
 .tray button:hover{transform:rotate(-6deg) scale(1.08)}.tray [aria-pressed=true]{background:#fff;border-color:var(--ink)}
+.tray #rand{background:var(--ink);color:var(--ball);font:400 clamp(17px,1.7vw,24px)/1 var(--fat)}
 .tray svg{width:100%;height:auto}.tray .shadow{display:none}
 .furs{display:flex;gap:10px;margin:18px 0 24px}
 .furs button{width:44px;height:44px;border-radius:50%;border:4px solid var(--fur);background:var(--c);cursor:pointer;padding:0;box-shadow:0 0 0 2px rgba(29,29,31,.25)}
@@ -118,18 +123,19 @@ h2{font-size:clamp(40px,5.6vw,92px)}
 .big-dog{width:min(44vw,680px);justify-self:center;cursor:pointer;border:0;background:none;padding:0}
 
 /* 6. works with, privacy */
-.on{padding-top:var(--gap)}
-.on>p{font-size:18px;margin-top:14px;max-width:34em}
-.apps{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(24px,5vw,80px);margin-top:clamp(28px,4vw,56px)}
-.apps li{border-top:2px solid var(--ink);padding:14px 0 20px;font:400 clamp(36px,5.4vw,88px)/1.1 var(--fat);letter-spacing:-.015em}
-.priv{padding-top:var(--gap);display:grid;grid-template-columns:1.2fr 1fr;gap:48px clamp(32px,7vw,120px);align-items:end}
-.priv h2{font-size:clamp(34px,3.8vw,60px)}
-.zero{font:400 clamp(110px,19vw,330px)/.86 var(--fat);letter-spacing:-.03em;margin:28px 0 18px}.zero small{font-size:.3em;letter-spacing:-.01em}
+.on{padding-block:var(--gap)}
+.on h2{font-size:clamp(44px,8.3vw,150px);line-height:1.16;text-align:center}
+.on span{display:inline-block;padding:.02em .22em .08em;border-radius:.32em;background:var(--ball);transform:rotate(-2deg)}
+.on span:nth-of-type(2){background:var(--fur);transform:rotate(1.500deg)}.on span:nth-of-type(3){background:var(--blue);color:#fff;transform:rotate(-1.500deg)}.on span:nth-of-type(4){background:var(--ink);color:var(--ball);transform:rotate(2deg)}
+.priv{background:var(--tongue);padding:clamp(80px,9vw,140px) var(--pad)}
+.priv h2{font-size:clamp(34px,4.6vw,78px);max-width:none}
+.zero{font:400 28.4vw/.86 var(--fat);letter-spacing:-.03em;white-space:nowrap;margin:.12em 0 .3em -.02em}
+.priv .rows{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px)}.priv .rows>div{border-top:2px solid var(--ink)}.priv .rows dd{color:inherit}
 .rows>div,.rows>li{padding:20px 0;border-top:1px solid var(--line)}
 .rows dt,.rows b{font-weight:700;font-size:21px;letter-spacing:-.01em;display:block}.rows dd{max-width:32em;color:#3b3b3e}
 
 /* 7. schools */
-.class{position:relative;overflow:hidden;margin-top:var(--gap);background:var(--green);color:#fff;padding:clamp(80px,9vw,144px) var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;min-height:680px}
+.class{position:relative;overflow:hidden;background:var(--green);color:#fff;padding:clamp(80px,9vw,144px) var(--pad);display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;min-height:680px}
 .class-copy{position:relative;z-index:2}
 .class p{max-width:30em;margin:24px 0 28px;font-size:18px}.class .home-link{margin:26px 0 0;font-size:17px}
 .class .btn-line:hover{background:#fff;color:var(--ink);border-color:#fff}
@@ -147,14 +153,16 @@ h2{font-size:clamp(40px,5.6vw,92px)}
 .qa summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;padding:18px 0;font-weight:700;font-size:clamp(18px,1.7vw,24px);line-height:1.3}
 .qa summary::-webkit-details-marker{display:none}.qa summary:after{content:"+";font:400 30px/.9 var(--fat);transition:rotate .25s}.qa[open] summary:after{rotate:45deg}
 .qa p{max-width:44em;padding:0 0 24px}
-.ml-card{border-radius:36px!important}
+[data-ml-inline]{max-width:none!important}[data-ml-inline]>*{max-width:none!important;padding-inline:0!important}
+.ml-card{border-radius:36px!important;background:var(--ball)!important;border:0!important}.ml-card:before{display:none!important}
+.ml-card h3{font:400 clamp(28px,2.8vw,44px)/1.1 var(--fat)!important}.ml-card p{color:inherit!important}
 
 /* 9. end */
 .end{margin-top:clamp(56px,7vw,110px);background:var(--ink);color:#fff;padding:clamp(72px,9vw,140px) var(--pad) 36px;overflow:hidden}
 .end h2{font-size:clamp(44px,7.4vw,124px)}.end .acts{margin:32px 0 0}
 .end .fine{font-size:15px;color:#C9C9CE}
 .mark{position:relative;margin-top:clamp(110px,15vw,240px)}
-.mark b{display:block;font:400 18.6vw/.84 var(--fat);letter-spacing:-.03em;color:var(--ball);white-space:nowrap;margin-left:-.03em}
+.mark b{display:block;font:400 19.2vw/.84 var(--fat);letter-spacing:-.03em;color:var(--ball);white-space:nowrap;margin-left:-.03em}
 .mark .dog{position:absolute;bottom:calc(100% - 2.6vw);left:0;width:13vw}
 .motion .mark .dog{animation:lap 9s linear infinite}
 @keyframes lap{0%{left:-20vw;scale:1 1}49.9%{left:100vw;scale:1 1}50%{left:100vw;scale:-1 1}100%{left:-20vw;scale:-1 1}}
@@ -181,8 +189,7 @@ body{font-size:16px}
 .piles{grid-template-columns:1fr}.piles div{min-height:0}
 .fetch h2{font-size:15vw}
 .dress{grid-template-columns:minmax(0,1fr);padding:80px var(--pad)}.big-dog{order:-1;width:78vw}.dress h2{font-size:16vw}
-.apps{grid-template-columns:1fr}.apps li{padding:10px 0 14px;font-size:13vw}.apps li:last-child{border-bottom:2px solid}
-.priv{grid-template-columns:minmax(0,1fr)}.zero{font-size:34vw}
+.on h2{font-size:12.4vw}.priv h2{font-size:9.4vw}.zero{font-size:27.4vw}.priv .rows{grid-template-columns:minmax(0,1fr);gap:0}
 .class{grid-template-columns:minmax(0,1fr)}.class h2{font-size:12vw}
 .start{grid-template-columns:minmax(0,1fr)}
 .end h2{font-size:12.5vw}.ft span{margin:0}
